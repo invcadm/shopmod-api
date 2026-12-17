@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: shopmod-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: oregon
+    numInstances: 5
+    healthCheckPath: /health
+    envVars:
+      - key: SHOPMOD_MAX_WORKERS
+        value: "500"
+      - key: SHOPMOD_BATCH_WORKERS
+        value: "500"
+      - key: SHOPMOD_PCI_CONCURRENCY
+        value: "500"
+      - key: SHOPMOD_MAX_RETRIES
+        value: "2"
+      - key: SHOPMOD_ALLOW_DIRECT
+        value: "true"
+      - key: SHOPMOD_CARD_DEADLINE_SECONDS
+        value: "28"
+      - key: SHOPMOD_GATE_WAIT_MS
+        value: "3000"
+      - key: SHOPMOD_TLS_INSECURE
+        value: "false"
