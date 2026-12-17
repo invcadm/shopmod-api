@@ -5,9 +5,9 @@ services:
     dockerfilePath: ./Dockerfile
     plan: standard
     region: oregon
-    numInstances: 5
+    numInstances: 1
     healthCheckPath: /health
-    envVars:
+    envVars: &shopmod_env
       - key: SHOPMOD_MAX_WORKERS
         value: "500"
       - key: SHOPMOD_BATCH_WORKERS
@@ -24,3 +24,39 @@ services:
         value: "3000"
       - key: SHOPMOD_TLS_INSECURE
         value: "false"
+  - type: web
+    name: shopmod-api-2
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /health
+    envVars: *shopmod_env
+  - type: web
+    name: shopmod-api-3
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /health
+    envVars: *shopmod_env
+  - type: web
+    name: shopmod-api-4
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /health
+    envVars: *shopmod_env
+  - type: web
+    name: shopmod-api-5
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /health
+    envVars: *shopmod_env
