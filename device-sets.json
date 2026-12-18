@@ -327,7 +327,7 @@
     },
     {
       "id": "set-3",
-      "label": "iQOO iQOO Z7 Pro 5G",
+      "label": "iQOO Z7 Pro 5G",
       "vendor": "iQOO",
       "device": {
         "model": "I2301",
@@ -489,7 +489,7 @@
     },
     {
       "id": "set-4",
-      "label": "vivo vivo V40 5G",
+      "label": "vivo V40 5G",
       "vendor": "vivo",
       "device": {
         "model": "V2348",
@@ -651,7 +651,7 @@
     },
     {
       "id": "set-5",
-      "label": "Oppo Oppo A18",
+      "label": "Oppo A18",
       "vendor": "Oppo",
       "device": {
         "model": "CPH2591",
@@ -813,7 +813,7 @@
     },
     {
       "id": "set-6",
-      "label": "Oppo Oppo Find X8",
+      "label": "Oppo Find X8",
       "vendor": "Oppo",
       "device": {
         "model": "CPH2651",
