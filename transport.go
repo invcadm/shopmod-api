@@ -153,7 +153,6 @@ func chromeLike(p profiles.ClientProfile) bool {
 var (
 	orderXHR = []string{
 		"sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform",
-		"sec-ch-ua-model", "sec-ch-ua-platform-version",
 		"user-agent", "accept", "x-requested-with",
 		"content-type", "origin",
 		"sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest",
@@ -161,98 +160,34 @@ var (
 	}
 	orderNav = []string{
 		"sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform",
-		"sec-ch-ua-model", "sec-ch-ua-platform-version",
 		"upgrade-insecure-requests", "user-agent", "accept",
 		"sec-fetch-site", "sec-fetch-mode", "sec-fetch-user", "sec-fetch-dest",
 		"content-type", "origin", "referer",
 	}
 )
 
-// highEntropyHintKeys are removed unless SHOPMOD_SEND_HIGH_ENTROPY_HINTS=true;
-// real Chrome does not send them until an origin advertises Accept-CH.
-var highEntropyHintKeys = []string{
-	"sec-ch-ua-model", "sec-ch-ua-platform-version", "sec-ch-ua-full-version-list",
-	"sec-ch-ua-arch", "sec-ch-ua-bitness", "sec-ch-ua-form-factors",
-	"sec-ch-device-memory", "sec-ch-dpr", "sec-ch-viewport-width", "sec-ch-viewport-height",
-	"device-memory", "dpr", "viewport-width",
-}
-
-func clearHighEntropyHints(h fhttp.Header) {
-	for _, k := range highEntropyHintKeys {
-		delete(h, k)
-	}
-}
-
 // applyUA stamps the User-Agent and, only for Chromium profiles, the matching
 // client hints. Safari/Firefox never send sec-ch-ua, so a Safari UA carrying
 // Chrome hints (or a Chrome UA with no hints at all) is a contradiction that
 // bot checks score as automated.
-//
-// Low-entropy hints are always sent for Chromium. High-entropy hints (model /
-// platform-version) are only stamped when SHOPMOD_SEND_HIGH_ENTROPY_HINTS=true
-// and the profile carries them; otherwise stale high-entropy keys are cleared.
 func applyUA(h fhttp.Header, uap UAProfile) {
 	h["user-agent"] = []string{uap.UA}
-	// The profile's Accept/Accept-Language are only defaults: an explicit
-	// caller value is never overridden.
+	// The profile's Accept is only a default: an explicit caller Accept is
+	// never overridden.
 	if uap.Accept != "" {
 		if v, ok := h["accept"]; !ok || len(v) == 0 || v[0] == "" {
 			h["accept"] = []string{uap.Accept}
 		}
 	}
-	if uap.AcceptLanguage != "" {
-		if v, ok := h["accept-language"]; !ok || len(v) == 0 || v[0] == "" {
-			h["accept-language"] = []string{uap.AcceptLanguage}
-		}
-	}
 	if uap.ChUA == "" {
-		for _, k := range []string{"sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform"} {
-			delete(h, k)
-		}
-		clearHighEntropyHints(h)
+		delete(h, "sec-ch-ua")
+		delete(h, "sec-ch-ua-mobile")
+		delete(h, "sec-ch-ua-platform")
 		return
 	}
 	h["sec-ch-ua"] = []string{uap.ChUA}
 	h["sec-ch-ua-mobile"] = []string{uap.ChMobile}
 	h["sec-ch-ua-platform"] = []string{uap.ChPlatform}
-	clearHighEntropyHints(h)
-	if cfg.SendHighEntropy && uap.ChModel != "" && uap.ChPlatformVersion != "" {
-		h["sec-ch-ua-model"] = []string{uap.ChModel}
-		h["sec-ch-ua-platform-version"] = []string{uap.ChPlatformVersion}
-	}
-}
-
-// applyUAHeadersMap is applyUA for the map[string]string header builders used
-// by the GraphQL and PCI vault stages, so every stage shares one identity.
-func applyUAHeadersMap(m map[string]string, uap UAProfile) {
-	if m == nil {
-		return
-	}
-	if uap.UA != "" {
-		m["user-agent"] = uap.UA
-	}
-	if uap.AcceptLanguage != "" && strings.TrimSpace(m["accept-language"]) == "" {
-		m["accept-language"] = uap.AcceptLanguage
-	}
-	if uap.ChUA == "" {
-		for _, k := range []string{"sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform"} {
-			delete(m, k)
-		}
-		for _, k := range highEntropyHintKeys {
-			delete(m, k)
-		}
-		return
-	}
-	m["sec-ch-ua"] = uap.ChUA
-	m["sec-ch-ua-mobile"] = uap.ChMobile
-	m["sec-ch-ua-platform"] = uap.ChPlatform
-	for _, k := range highEntropyHintKeys {
-		delete(m, k)
-	}
-	if cfg.SendHighEntropy && uap.ChModel != "" && uap.ChPlatformVersion != "" {
-		m["sec-ch-ua-model"] = uap.ChModel
-		m["sec-ch-ua-platform-version"] = uap.ChPlatformVersion
-	}
 }
 
 // doGQLRequest sends a POST GraphQL request via the spoofed TLS client.

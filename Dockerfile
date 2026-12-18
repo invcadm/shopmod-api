@@ -6,7 +6,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY *.go ./
-COPY user-agent.json addresses.json sites.txt device-sets.json ./
+COPY user-agent.json addresses.json sites.txt ./
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -tags bogdanfinn -ldflags="-s -w" -o checker .

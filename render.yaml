@@ -24,10 +24,6 @@ services:
         value: "3000"
       - key: SHOPMOD_TLS_INSECURE
         value: "false"
-      - key: SHOPMOD_SETS_TTL_SECONDS
-        value: "300"
-      - key: SHOPMOD_SEND_HIGH_ENTROPY_HINTS
-        value: "false"
   - type: web
     name: shopmod-api-2
     runtime: docker

@@ -22,16 +22,12 @@ import (
 // a TLS fingerprint that disagree are one of the strongest automated-traffic
 // signals, so these fields are only ever assigned together.
 type UAProfile struct {
-	UA                string
-	Accept            string // default Accept header for this browser, may be empty
-	ChUA              string // empty = Safari/Firefox (no client hints)
-	ChMobile          string
-	ChPlatform        string
-	TLS               profiles.ClientProfile
-	AcceptLanguage    string
-	ChModel           string // high-entropy hint, only sent when explicitly enabled
-	ChPlatformVersion string // high-entropy hint, only sent when explicitly enabled
-	SetID             string
+	UA         string
+	Accept     string // default Accept header for this browser, may be empty
+	ChUA       string // empty = Safari/Firefox (no client hints)
+	ChMobile   string
+	ChPlatform string
+	TLS        profiles.ClientProfile
 }
 
 // ---------------------------------------------------------------------------
@@ -41,14 +37,10 @@ type UAProfile struct {
 // runtimeConfig is the process-wide tuning read from the environment. All
 // values have safe defaults so a typo never takes the API down.
 type runtimeConfig struct {
-	MaxRetries       int    // SHOPMOD_MAX_RETRIES (legacy MAX_RETRIES), default 2
-	PCIMaxConcurrent int    // SHOPMOD_PCI_CONCURRENCY, default = max workers
-	TLSInsecure      bool   // SHOPMOD_TLS_INSECURE, default false
-	AllowDirect      bool   // SHOPMOD_ALLOW_DIRECT, default true (legacy behavior)
-	SetsTTLSeconds   int    // SHOPMOD_SETS_TTL_SECONDS, default 300; 0 pins the process set
-	SendHighEntropy  bool   // SHOPMOD_SEND_HIGH_ENTROPY_HINTS, default false (only after Accept-CH)
-	DebugToken       string // SHOPMOD_DEBUG_TOKEN; empty disables /debug/device (404)
-	DebugFull        bool   // SHOPMOD_DEBUG_FULL, include full set JSON in /debug/device
+	MaxRetries       int  // SHOPMOD_MAX_RETRIES (legacy MAX_RETRIES), default 2
+	PCIMaxConcurrent int  // SHOPMOD_PCI_CONCURRENCY, default = max workers
+	TLSInsecure      bool // SHOPMOD_TLS_INSECURE, default false
+	AllowDirect      bool // SHOPMOD_ALLOW_DIRECT, default true (legacy behavior)
 }
 
 var cfg = loadRuntimeConfig()
@@ -59,10 +51,6 @@ func loadRuntimeConfig() runtimeConfig {
 		PCIMaxConcurrent: envIntAlias(0, "SHOPMOD_PCI_CONCURRENCY", "PCI_CONCURRENCY"),
 		TLSInsecure:      envBoolAlias(false, "SHOPMOD_TLS_INSECURE", "TLS_INSECURE"),
 		AllowDirect:      envBoolAlias(true, "SHOPMOD_ALLOW_DIRECT", "ALLOW_DIRECT"),
-		SetsTTLSeconds:   envIntAlias(300, "SHOPMOD_SETS_TTL_SECONDS", "SHOPMOD_DEVICE_ROTATION_TTL_SECONDS"),
-		SendHighEntropy:  envBoolAlias(false, "SHOPMOD_SEND_HIGH_ENTROPY_HINTS"),
-		DebugToken:       envRawAlias("SHOPMOD_DEBUG_TOKEN"),
-		DebugFull:        envBoolAlias(false, "SHOPMOD_DEBUG_FULL"),
 	}
 }
 
@@ -417,11 +405,11 @@ func parseUAProfiles(raw []byte) []UAProfile {
 // builtinUAProfiles is the small hand-written fallback used when the fixture
 // file is missing or unreadable.
 var builtinUAProfiles = []UAProfile{
-	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", ChUA: `"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`, ChMobile: "?0", ChPlatform: `"macOS"`, TLS: profiles.Chrome_124},
-	{UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36", ChUA: `"Chromium";v="146", "Google Chrome";v="146", "Not-A.Brand";v="24"`, ChMobile: "?0", ChPlatform: `"Windows"`, TLS: profiles.Chrome_146},
-	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15", TLS: profiles.Safari_16_0},
-	{UA: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_17_0},
-	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3; rv:135.0) Gecko/20100101 Firefox/135.0", TLS: profiles.Firefox_135},
+	{"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", "", `"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`, "?0", `"macOS"`, profiles.Chrome_124},
+	{"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36", "", `"Chromium";v="146", "Google Chrome";v="146", "Not-A.Brand";v="24"`, "?0", `"Windows"`, profiles.Chrome_146},
+	{"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15", "", "", "", "", profiles.Safari_16_0},
+	{"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", "", "", "", "", profiles.Safari_IOS_17_0},
+	{"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3; rv:135.0) Gecko/20100101 Firefox/135.0", "", "", "", "", profiles.Firefox_135},
 }
 
 // profileForUA maps a raw User-Agent to a matching TLS/HTTP2 profile and, for
@@ -468,9 +456,7 @@ func profileForUA(ua string) UAProfile {
 			plat = `"macOS"`
 		case strings.Contains(low, "android"):
 			plat = `"Android"`
-			if strings.Contains(low, "mobile") {
-				mobile = "?1"
-			}
+			mobile = "?1"
 		case strings.Contains(low, "linux"):
 			plat = `"Linux"`
 		}
@@ -490,8 +476,6 @@ func profileForUA(ua string) UAProfile {
 // below the requested major version.
 func chromeProfile(major int) profiles.ClientProfile {
 	switch {
-	case major >= 152:
-		return profiles.Chrome_152
 	case major >= 150:
 		return profiles.Chrome_150
 	case major >= 146:
