@@ -4,7 +4,7 @@ use crate::checkout::validate_card;
 use crate::models::retry_phrase;
 use crate::models::{AUTOSHOPIFY_APPROVED, AUTOSHOPIFY_CHARGED, AUTOSHOPIFY_DEAD, LIVE_RESPONSES};
 use crate::state::AppState;
-use crate::util::{parse_card, py_str, py_truthy};
+use crate::util::{parse_card, percent_decode, py_str, py_truthy};
 use axum::extract::{Query, RawQuery, State};
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Response};
@@ -281,6 +281,86 @@ pub fn parse_autoshopify_query(raw_qs: &str) -> (Option<String>, Option<String>)
     (Some(card_raw), proxy_raw)
 }
 
+struct ResolvedRootQuery {
+    card: String,
+    proxy: Option<String>,
+    site: Option<String>,
+    max_price: Option<f64>,
+}
+
+#[derive(Default, Clone)]
+struct NamedRootParams {
+    card: Option<String>,
+    cc: Option<String>,
+    proxy: Option<String>,
+    site: Option<String>,
+    max_price: Option<f64>,
+}
+
+impl NamedRootParams {
+    /// `card` wins over `cc` when both are non-empty.
+    fn chosen_card(&self) -> Option<String> {
+        self.card
+            .as_ref()
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| self.cc.as_ref().filter(|s| !s.trim().is_empty()))
+            .cloned()
+    }
+}
+
+fn decode_query_component(raw: &str) -> String {
+    // Standard query decoding: '+' is space before %XX decoding so %2B stays '+'.
+    let plus_decoded = raw.replace('+', " ");
+    percent_decode(&plus_decoded)
+}
+
+/// Parse named root query params (`card`, `cc`, `proxy`, `site`, `max_price`)
+/// using standard per-component query decoding.
+fn parse_named_root_params(raw_qs: &str) -> NamedRootParams {
+    let mut params = NamedRootParams::default();
+    let mut max_price_raw: Option<String> = None;
+    for chunk in raw_qs.split('&') {
+        if chunk.is_empty() {
+            continue;
+        }
+        let (k, v) = chunk.split_once('=').unwrap_or((chunk, ""));
+        let key = decode_query_component(k);
+        let value = decode_query_component(v);
+        match key.as_str() {
+            "card" => params.card = Some(value),
+            "cc" => params.cc = Some(value),
+            "proxy" => params.proxy = Some(value),
+            "site" => params.site = Some(value),
+            "max_price" => max_price_raw = Some(value),
+            _ => {}
+        }
+    }
+    params.max_price = max_price_raw.and_then(|v| v.trim().parse::<f64>().ok());
+    params
+}
+
+fn query_starts_with_named_card(qs: &str) -> bool {
+    let first = qs.split('&').next().unwrap_or("").trim();
+    let key = first.split_once('=').map(|(k, _)| k).unwrap_or(first);
+    let decoded_key = decode_query_component(key);
+    decoded_key == "card" || decoded_key == "cc"
+}
+
+fn decoded_query_looks_raw_pipe(qs: &str) -> bool {
+    let first = qs.split('&').next().unwrap_or("").trim();
+    first.contains('|') && !first.contains('=')
+}
+
+/// Order-independent raw-pipe scan on an already percent-decoded query:
+/// first trimmed `&`-separated chunk containing `|` and no `=`.
+fn find_raw_pipe_chunk(decoded_qs: &str) -> Option<String> {
+    decoded_qs
+        .split('&')
+        .map(str::trim)
+        .find(|chunk| chunk.contains('|') && !chunk.contains('='))
+        .map(str::to_string)
+}
+
 /// Map a validate_card() result → autoshopify-shape JSON.
 pub fn autoshopify_response(result: &Value) -> Value {
     let code = result
@@ -374,7 +454,13 @@ pub fn autoshopify_response(result: &Value) -> Value {
     })
 }
 
-async fn autoshopify_route(state: &AppState, card_raw: &str, proxy_raw: Option<&str>) -> Response {
+async fn autoshopify_route(
+    state: &AppState,
+    card_raw: &str,
+    proxy_raw: Option<&str>,
+    site_override: Option<&str>,
+    max_price: Option<f64>,
+) -> Response {
     let card = match parse_card(card_raw) {
         Some(c) => c,
         None => {
@@ -392,24 +478,29 @@ async fn autoshopify_route(state: &AppState, card_raw: &str, proxy_raw: Option<&
         }
     };
 
-    let sites = state.get_sites(false).await;
-    if sites.is_empty() {
-        let synth = json!({
-            "Response": "SITE_ERROR",
-            "Message": "No sites available",
-            "Price": "0.00",
-            "Gateway": "Shopify Payments",
-            "Time": "0.00s",
-            "Site": "",
-            "CC": format!("{}|{}|{}|{}", card.cc, card.month, card.year, card.cvv),
-            "Retry": true,
-        });
-        return json_response(StatusCode::OK, autoshopify_response(&synth));
-    }
-    let site = sites
-        .choose(&mut rand::thread_rng())
-        .cloned()
-        .unwrap_or_default();
+    let site = match site_override.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(s) => s.to_string(),
+        None => {
+            let sites = state.get_sites(false).await;
+            if sites.is_empty() {
+                let synth = json!({
+                    "Response": "SITE_ERROR",
+                    "Message": "No sites available",
+                    "Price": "0.00",
+                    "Gateway": "Shopify Payments",
+                    "Time": "0.00s",
+                    "Site": "",
+                    "CC": format!("{}|{}|{}|{}", card.cc, card.month, card.year, card.cvv),
+                    "Retry": true,
+                });
+                return json_response(StatusCode::OK, autoshopify_response(&synth));
+            }
+            sites
+                .choose(&mut rand::thread_rng())
+                .cloned()
+                .unwrap_or_default()
+        }
+    };
     let result = validate_card(
         state,
         &card.cc,
@@ -419,7 +510,7 @@ async fn autoshopify_route(state: &AppState, card_raw: &str, proxy_raw: Option<&
         &site,
         None,
         proxy_raw,
-        None,
+        max_price,
     )
     .await;
     let response_code = result
@@ -500,9 +591,75 @@ async fn reload_route(State(state): State<Arc<AppState>>) -> Response {
 
 async fn root_route(State(state): State<Arc<AppState>>, RawQuery(raw_qs): RawQuery) -> Response {
     let raw_qs = raw_qs.unwrap_or_default();
-    let (card_raw, proxy_raw) = parse_autoshopify_query(&raw_qs);
-    if let Some(card_raw) = card_raw {
-        return autoshopify_route(&state, &card_raw, proxy_raw.as_deref()).await;
+    let decoded_qs = percent_decode(&raw_qs);
+    let named = parse_named_root_params(&raw_qs);
+    let mut resolved: Option<ResolvedRootQuery> = None;
+
+    // Normal named card/cc parameters always win when present.
+    if let Some(card_raw) = named.chosen_card() {
+        resolved = Some(ResolvedRootQuery {
+            card: card_raw,
+            proxy: named.proxy.clone(),
+            site: named.site.clone(),
+            max_price: named.max_price,
+        });
+    }
+
+    // 1. Existing raw-pipe query form (skip when it is actually a named
+    //    card/cc parameter so literal pipes in named values still work).
+    if resolved.is_none() && !query_starts_with_named_card(&raw_qs) {
+        let (card_raw, proxy_raw) = parse_autoshopify_query(&raw_qs);
+        if let Some(card_raw) = card_raw {
+            resolved = Some(ResolvedRootQuery {
+                card: percent_decode(&card_raw),
+                proxy: proxy_raw
+                    .map(|p| percent_decode(&p))
+                    .or_else(|| named.proxy.clone()),
+                site: named.site.clone(),
+                max_price: named.max_price,
+            });
+        }
+    }
+
+    // 2. Percent-decode the whole raw query and retry the raw-pipe parser
+    //    (handles clients that URL-encode the pipe separators).
+    if resolved.is_none()
+        && !query_starts_with_named_card(&decoded_qs)
+        && decoded_query_looks_raw_pipe(&decoded_qs)
+    {
+        let (card_raw, proxy_raw) = parse_autoshopify_query(&decoded_qs);
+        if let Some(card_raw) = card_raw {
+            resolved = Some(ResolvedRootQuery {
+                card: card_raw,
+                proxy: proxy_raw.or_else(|| named.proxy.clone()),
+                site: named.site.clone(),
+                max_price: named.max_price,
+            });
+        }
+    }
+
+    // 3. Order-independent fallback: find a raw-pipe card chunk anywhere in
+    //    the decoded query and take proxy/site/max_price from named params.
+    if resolved.is_none() {
+        if let Some(card_raw) = find_raw_pipe_chunk(&decoded_qs) {
+            resolved = Some(ResolvedRootQuery {
+                card: card_raw,
+                proxy: named.proxy.clone(),
+                site: named.site.clone(),
+                max_price: named.max_price,
+            });
+        }
+    }
+
+    if let Some(resolved) = resolved {
+        return autoshopify_route(
+            &state,
+            &resolved.card,
+            resolved.proxy.as_deref(),
+            resolved.site.as_deref(),
+            resolved.max_price,
+        )
+        .await;
     }
     json_response(
         StatusCode::OK,
