@@ -2913,10 +2913,19 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 	var ua UAProfile
 	if pinnedUA != nil {
 		ua = *pinnedUA
-	} else if dev, ok := CurrentDeviceSet(); ok {
-		ua = dev.UAProfile()
 	} else {
-		ua = pickUAProfile()
+		switch cfg.UAMode {
+		case "classic":
+			ua = pickClassicUAProfile()
+		case "legacy":
+			ua = pickUAProfile()
+		default:
+			if dev, ok := CurrentDeviceSet(); ok {
+				ua = dev.UAProfile()
+			} else {
+				ua = pickUAProfile()
+			}
+		}
 	}
 	acceptLang := ua.AcceptLanguage
 	if acceptLang == "" {

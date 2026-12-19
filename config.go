@@ -48,11 +48,37 @@ type runtimeConfig struct {
 	SetsTTLSeconds   int    // SHOPMOD_SETS_TTL_SECONDS, default 300; 0 pins the process set
 	SendHighEntropy  bool   // SHOPMOD_SEND_HIGH_ENTROPY_HINTS, default false (only after Accept-CH)
 	RotateOnBlock    bool   // SHOPMOD_ROTATE_ON_BLOCK, default true: rotate set after captcha/checkpoint/login/429/401
+	UAMode           string // SHOPMOD_UA_MODE: "sets" (default) | "classic" (old curated pool per card) | "legacy"
 	DebugToken       string // SHOPMOD_DEBUG_TOKEN; empty disables /debug/device (404)
 	DebugFull        bool   // SHOPMOD_DEBUG_FULL, include full set JSON in /debug/device
 }
 
 var cfg = loadRuntimeConfig()
+
+// classicUAProfiles is the older API's curated per-card UA/TLS pool (desktop
+// Chrome/Edge, Safari and iOS Safari). Kept selectable with
+// SHOPMOD_UA_MODE=classic because it matched TLS profiles without the
+// Android-mobile-UA/desktop-TLS mismatch of the device sets.
+var classicUAProfiles = []UAProfile{
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", ChUA: `"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`, ChMobile: "?0", ChPlatform: `"macOS"`, TLS: profiles.Chrome_124},
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36", ChUA: `"Chromium";v="146", "Google Chrome";v="146", "Not-A.Brand";v="24"`, ChMobile: "?0", ChPlatform: `"macOS"`, TLS: profiles.Chrome_146},
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0", ChUA: `"Chromium";v="146", "Not-A.Brand";v="24", "Microsoft Edge";v="146"`, ChMobile: "?0", ChPlatform: `"macOS"`, TLS: profiles.Chrome_146},
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15", TLS: profiles.Safari_16_0},
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15", TLS: profiles.Safari_16_0},
+	{UA: "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_6_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15", TLS: profiles.Safari_16_0},
+	{UA: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_17_0},
+	{UA: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_17_0},
+	{UA: "Mozilla/5.0 (iPhone; CPU iPhone OS 16_7_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6.1 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_16_0},
+	{UA: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/124.0.6367.88 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_17_0},
+	{UA: "Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", TLS: profiles.Safari_IOS_17_0},
+	{UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36", ChUA: `"Chromium";v="146", "Google Chrome";v="146", "Not-A.Brand";v="24"`, ChMobile: "?0", ChPlatform: `"Windows"`, TLS: profiles.Chrome_146},
+	{UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0", ChUA: `"Chromium";v="146", "Not-A.Brand";v="24", "Microsoft Edge";v="146"`, ChMobile: "?0", ChPlatform: `"Windows"`, TLS: profiles.Chrome_146},
+	{UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", ChUA: `"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`, ChMobile: "?0", ChPlatform: `"Windows"`, TLS: profiles.Chrome_124},
+}
+
+func pickClassicUAProfile() UAProfile {
+	return classicUAProfiles[rand.Intn(len(classicUAProfiles))]
+}
 
 func loadRuntimeConfig() runtimeConfig {
 	return runtimeConfig{
@@ -63,6 +89,7 @@ func loadRuntimeConfig() runtimeConfig {
 		SetsTTLSeconds:   envIntAlias(300, "SHOPMOD_SETS_TTL_SECONDS", "SHOPMOD_DEVICE_ROTATION_TTL_SECONDS"),
 		SendHighEntropy:  envBoolAlias(false, "SHOPMOD_SEND_HIGH_ENTROPY_HINTS"),
 		RotateOnBlock:    envBoolAlias(true, "SHOPMOD_ROTATE_ON_BLOCK"),
+		UAMode:           envChoice("SHOPMOD_UA_MODE", "sets", "sets", "classic", "legacy"),
 		DebugToken:       envRawAlias("SHOPMOD_DEBUG_TOKEN"),
 		DebugFull:        envBoolAlias(false, "SHOPMOD_DEBUG_FULL"),
 	}
