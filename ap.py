@@ -59,7 +59,7 @@ import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from typing import Any, Optional, Literal
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qsl, unquote as urllib_unquote
 
 import aiohttp
 from curl_cffi.requests import AsyncSession, RequestsError
@@ -2168,22 +2168,52 @@ _RETRY_PHRASE = {
 
 
 def _parse_autoshopify_query(raw_qs: str) -> tuple[Optional[str], Optional[str]]:
-    """Raw query string → (card_str, proxy_str).
-    Format: CARD|MM|YY|CVV&proxy=HOST:PORT:USER:PASS
-    Returns (None, None) if the string doesn't look like a card check.
+    """Parse raw query string -> (card_str, proxy_str).
+
+    Accepts both the legacy raw form
+        CARD|MM|YY|CVV&proxy=HOST:PORT:USER:PASS
+    and URL-encoded / parameterized callers
+        CARD%7CMM%7CYY%7CCVV&proxy=...
+        cc=CARD%7CMM%7CYY%7CCVV&proxy=...
+        card=CARD|MM|YY|CVV&proxy=...
+    Returns (None, None) if the request is not a card check.
     """
-    if not raw_qs or "|" not in raw_qs:
+    if not raw_qs:
         return None, None
-    parts = raw_qs.split("&", 1)
-    card_raw = parts[0].strip()
-    proxy_raw = None
-    if len(parts) > 1:
-        rest = parts[1]
-        for chunk in rest.split("&"):
-            if chunk.startswith("proxy="):
-                proxy_raw = chunk[6:].strip()
-                break
-    if "|" not in card_raw:
+    try:
+        pairs = parse_qsl(raw_qs, keep_blank_values=True)
+    except Exception:
+        pairs = []
+
+    card_raw: Optional[str] = None
+    proxy_raw: Optional[str] = None
+    for k, v in pairs:
+        key = urllib_unquote(k).strip()
+        val = urllib_unquote(v).strip()
+        lk = key.lower()
+        if lk == "proxy":
+            if proxy_raw is None and val:
+                proxy_raw = val
+        elif lk in ("cc", "card"):
+            if card_raw is None and val:
+                card_raw = val
+        elif card_raw is None and "|" in key and val == "":
+            # raw pipe format: the whole card string is the query key
+            card_raw = key
+
+    if card_raw is None and "|" in raw_qs:
+        # Fallback for unusual encodings (raw pipe not split as expected).
+        parts = raw_qs.split("&", 1)
+        raw_card = urllib_unquote(parts[0]).strip()
+        if "|" in raw_card:
+            card_raw = raw_card
+        if proxy_raw is None and len(parts) > 1:
+            for chunk in parts[1].split("&"):
+                if chunk.lower().startswith("proxy="):
+                    proxy_raw = urllib_unquote(chunk[6:].strip())
+                    break
+
+    if not card_raw or "|" not in card_raw:
         return None, None
     return card_raw, proxy_raw
 
