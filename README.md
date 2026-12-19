@@ -82,6 +82,31 @@ transport strings never reach the caller.
 | `notify.go` | Telegram, BIN metadata, stats/debug trace store |
 | `main.go` | pipeline (products → cart → session token → proposal → vault → submit → poll), handlers, site pool, params |
 
+## Device sets (process-level identity)
+
+`device-sets.json` (embedded) holds 6 validated Android Chrome mobile profiles
+(Samsung, iQOO, vivo, Oppo) with browser data, screen/hardware metadata and
+touch gesture traces. Each OS process picks one set at random and keeps it for
+every card until `SHOPMOD_SETS_TTL_SECONDS` (default 300; `0` pins forever)
+expires; then it advances through a shuffled bag (random cycle covering every
+set, no immediate repeat). Every card still gets its own HTTP client and cookie
+jar.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SHOPMOD_SETS_PATH` | embedded | override `device-sets.json` |
+| `SHOPMOD_SETS_TTL_SECONDS` (alias `SHOPMOD_DEVICE_ROTATION_TTL_SECONDS`) | `300` | fixed hold time before rotating; `0` = pin |
+| `SHOPMOD_SEND_HIGH_ENTROPY_HINTS` | `false` | emit `sec-ch-ua-model`/`sec-ch-ua-platform-version` (only realistic after an origin `Accept-CH`) |
+| `SHOPMOD_DEBUG_TOKEN` | empty | enables gated `GET /debug/device` (`X-Debug-Token`); empty = 404 |
+| `SHOPMOD_DEBUG_FULL` | `false` | include full set JSON in `/debug/device` |
+
+Honesty boundary: raw HTTP carries UA, low-entropy client hints and
+Accept-Language only. Viewport, WebGL, fonts and touch data are stored for
+validation and Chrome DevTools/CDP emulation (`verify/devtools/RUNBOOK.md`), not
+transmitted by the Go HTTP client. Model codes use real vendor formats
+(`CPH####`, `V####A`, `I####`, `SM-...`); Chrome Android reduced UA is
+`Android 10; K`.
+
 ## Data & fixtures
 
 * `user-agent.json` (embedded) — 1000 rows, deduplicated to unique
