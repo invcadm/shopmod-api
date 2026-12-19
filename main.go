@@ -6320,23 +6320,19 @@ func buildResult(ccRaw string, res CheckResult, elapsed string, site string, pro
 // proxyKey identifies a proxy without the rotating password so a credential
 // rotation does not create a second cache entry for the same host/user.
 func proxyKey(proxyURL string) string {
-	if proxyURL == "" {
-		return ""
-	}
-	u, err := url.Parse(proxyURL)
-	if err != nil || u.Host == "" {
-		return proxyURL
-	}
-	user := ""
-	if u.User != nil {
-		user = u.User.Username()
-	}
-	return u.Host + "|" + user
+	// Key the cooldown by the full proxy URL (including password/session).
+	// Rotating-credential pools reuse host:user with a fresh password per
+	// request; collapsing them to host|user let one dead session poison every
+	// live rotation for up to 30 minutes, forcing DIRECT fallback (429/CAPTCHA).
+	return strings.TrimSpace(proxyURL)
 }
 
 // proxyFaultTTL classifies a proxy error. Only proxy/transport faults may
 // poison the proxy: a store-side HTTP 4xx/5xx (429, 422, 401, sold out) is
 // the site's answer, not a dead egress.
+//
+// Cooldown is capped at the older API's short 2-minute window. A long 30-minute
+// ban on 402/407 kept healthy rotating proxies out of rotation for too long.
 func proxyFaultTTL(err error) time.Duration {
 	if err == nil {
 		return 0
@@ -6345,11 +6341,12 @@ func proxyFaultTTL(err error) time.Duration {
 	switch {
 	case strings.Contains(s, "402") || strings.Contains(s, "407") ||
 		strings.Contains(s, "proxy authentication") || strings.Contains(s, "payment required"):
-		return 30 * time.Minute
-	case strings.Contains(s, "timeout") || strings.Contains(s, "connection refused") ||
+		return 2 * time.Minute
+	case strings.Contains(s, "connection refused") ||
 		strings.Contains(s, "no such host") || strings.Contains(s, "proxyconnect") ||
 		strings.Contains(s, "proxy_") || strings.Contains(s, "conn_err") ||
-		strings.Contains(s, "dial ") || strings.Contains(s, "tls handshake"):
+		strings.Contains(s, "dial ") || strings.Contains(s, "tls handshake") ||
+		strings.Contains(s, "timeout"):
 		return 2 * time.Minute
 	}
 	return 0
