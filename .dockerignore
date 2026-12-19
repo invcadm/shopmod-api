@@ -1,3 +1,4 @@
-target
 .git
-*.exe
+__pycache__
+*.pyc
+requests.txt
