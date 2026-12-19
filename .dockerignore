@@ -1,7 +1,3 @@
+target
 .git
-testdata
-*_test.go
 *.exe
-*.zip
-*.md
-render.yaml

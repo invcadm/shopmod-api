@@ -1,24 +1,17 @@
-FROM golang:1.27-alpine AS builder
-
+FROM rust:latest AS builder
 WORKDIR /app
 
-COPY go.mod go.sum ./
-RUN go mod download
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir -p src && echo 'fn main() {}' > src/main.rs && cargo build --release
 
-COPY *.go ./
-COPY user-agent.json addresses.json sites.txt device-sets.json ./
+COPY src ./src
+RUN touch src/main.rs && cargo build --release
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -tags bogdanfinn -ldflags="-s -w" -o checker .
-
-FROM alpine:3.20
-
-RUN apk add --no-cache ca-certificates tzdata
-
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY --from=builder /app/checker .
-COPY --from=builder /app/sites.txt .
-
-EXPOSE 8081
-
-CMD ["./checker"]
+COPY --from=builder /app/target/release/shopify-validator /app/shopify-validator
+COPY --from=builder /app/Cargo.toml /app/Cargo.toml
+COPY sites.txt ./sites.txt
+EXPOSE 10000
+CMD ["./shopify-validator"]
