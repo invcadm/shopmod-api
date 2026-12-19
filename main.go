@@ -6351,7 +6351,22 @@ func proxyFaultTTL(err error) time.Duration {
 // A card-budget abort is not an egress fault: the request was cancelled by
 // this process, so it must never poison the proxy.
 func markProxyBadIfFault(proxyURL string, err error) {
+	if err == nil || proxyURL == "" {
+		return
+	}
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return
+	}
+	// A slow-but-alive proxy timing out against a slow store is a per-request
+	// deadline, not a dead egress. Poisoning it for minutes forced every later
+	// card onto DIRECT (burned Render IP -> 429/401/CAPTCHA). Only definitive
+	// proxy/auth/connect faults enter cooldown.
+	var te interface{ Timeout() bool }
+	if errors.As(err, &te) && te.Timeout() {
+		return
+	}
+	ls := strings.ToLower(err.Error())
+	if strings.Contains(ls, "timeout") || strings.Contains(ls, "deadline exceeded") || strings.Contains(ls, "awaiting headers") {
 		return
 	}
 	if d := proxyFaultTTL(err); d > 0 {
@@ -6537,6 +6552,7 @@ func handleCheck(w http.ResponseWriter, r *http.Request) {
 			usedSite = site
 			tried[site] = true
 			res = processCard(ctx, parsed.CC, parsed.Mes, parsed.Ano, parsed.CVV, site, proxyNorm)
+			rotateOnBlock(res)
 			// deterministic dead end: drop the site instead of retrying it forever
 			if pinnedSite == "" && res.Code != "" && isCodeEvictable(res.Code) {
 				log.Printf("[evict] site=%s code=%s - dropping site", site, res.Code)
@@ -6737,6 +6753,7 @@ func handleBatch(w http.ResponseWriter, r *http.Request) {
 				usedSiteBatch = site
 				tried[site] = true
 				res = processCard(ctx, parsed.CC, parsed.Mes, parsed.Ano, parsed.CVV, site, proxyNorm)
+				rotateOnBlock(res)
 				// deterministic dead end: drop the site instead of retrying it forever
 				if pinnedSite == "" && res.Code != "" && isCodeEvictable(res.Code) {
 					log.Printf("[evict] site=%s code=%s - dropping site", site, res.Code)

@@ -47,6 +47,7 @@ type runtimeConfig struct {
 	AllowDirect      bool   // SHOPMOD_ALLOW_DIRECT, default true (legacy behavior)
 	SetsTTLSeconds   int    // SHOPMOD_SETS_TTL_SECONDS, default 300; 0 pins the process set
 	SendHighEntropy  bool   // SHOPMOD_SEND_HIGH_ENTROPY_HINTS, default false (only after Accept-CH)
+	RotateOnBlock    bool   // SHOPMOD_ROTATE_ON_BLOCK, default true: rotate set after captcha/checkpoint/login/429/401
 	DebugToken       string // SHOPMOD_DEBUG_TOKEN; empty disables /debug/device (404)
 	DebugFull        bool   // SHOPMOD_DEBUG_FULL, include full set JSON in /debug/device
 }
@@ -61,6 +62,7 @@ func loadRuntimeConfig() runtimeConfig {
 		AllowDirect:      envBoolAlias(true, "SHOPMOD_ALLOW_DIRECT", "ALLOW_DIRECT"),
 		SetsTTLSeconds:   envIntAlias(300, "SHOPMOD_SETS_TTL_SECONDS", "SHOPMOD_DEVICE_ROTATION_TTL_SECONDS"),
 		SendHighEntropy:  envBoolAlias(false, "SHOPMOD_SEND_HIGH_ENTROPY_HINTS"),
+		RotateOnBlock:    envBoolAlias(true, "SHOPMOD_ROTATE_ON_BLOCK"),
 		DebugToken:       envRawAlias("SHOPMOD_DEBUG_TOKEN"),
 		DebugFull:        envBoolAlias(false, "SHOPMOD_DEBUG_FULL"),
 	}

@@ -23,11 +23,13 @@ services:
       - key: SHOPMOD_GATE_WAIT_MS
         value: "3000"
       - key: SHOPMOD_TLS_INSECURE
-        value: "false"
+        value: "true"
       - key: SHOPMOD_SETS_TTL_SECONDS
         value: "300"
       - key: SHOPMOD_SEND_HIGH_ENTROPY_HINTS
         value: "false"
+      - key: SHOPMOD_ROTATE_ON_BLOCK
+        value: "true"
   - type: web
     name: shopmod-api-2
     runtime: docker

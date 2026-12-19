@@ -618,6 +618,48 @@ func (s *deviceSetStore) Current() DeviceSet {
 	return s.sets[s.cur]
 }
 
+// RotateNow forces the next set in the shuffled bag immediately (used after a
+// bot/challenge block so the next card does not reuse a flagged fingerprint).
+func (s *deviceSetStore) RotateNow() DeviceSet {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.sets) == 0 {
+		return DeviceSet{}
+	}
+	if s.cur < 0 {
+		order := s.shuffleIndices()
+		s.cur = order[0]
+		s.order = order[1:]
+		if s.ttl > 0 {
+			s.expires = s.now().Add(s.ttl)
+		}
+		return s.sets[s.cur]
+	}
+	if len(s.sets) > 1 {
+		s.advanceLocked(s.now())
+	}
+	return s.sets[s.cur]
+}
+
+// rotateOnBlockAdaptive rotates the process set after a bot/challenge signal.
+// The old per-card random UA pool avoided reusing one fingerprint for every
+// request; a process-pinned set must at least rotate when the store flags it.
+func rotateOnBlock(res CheckResult) {
+	if deviceSets == nil || !cfg.RotateOnBlock {
+		return
+	}
+	sig := strings.ToUpper(res.Response + " " + res.Code)
+	for _, marker := range []string{
+		"CAPTCHA", "CHECKPOINT", "SITE REQUIRES LOGIN",
+		"FAILED TO GET SESSION TOKEN", "HTTP 429", "HTTP 401",
+	} {
+		if strings.Contains(sig, marker) {
+			deviceSets.RotateNow()
+			return
+		}
+	}
+}
+
 type deviceSetStatus struct {
 	Set            DeviceSet
 	Epoch          int64
