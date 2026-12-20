@@ -1,5 +1,5 @@
 FROM rust:latest AS builder
-RUN apt-get update && apt-get install -y --no-install-recommends cmake perl build-essential pkg-config && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends cmake perl build-essential pkg-config clang libclang-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY captured_checkout_flow.rs ./
