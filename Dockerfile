@@ -1,9 +1,16 @@
-FROM python:3.12-slim
+FROM rust:latest AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends cmake perl build-essential pkg-config && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-COPY ap.py ./
+COPY Cargo.toml Cargo.lock ./
+COPY captured_checkout_flow.rs ./
 COPY sites.txt ./
-ENV PYTHONUNBUFFERED=1
+RUN cargo build --release --bin shopify-checker
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=builder /app/target/release/shopify-checker /app/shopify-checker
+COPY --from=builder /app/sites.txt /app/sites.txt
+ENV PORT=10000
 EXPOSE 10000
-CMD ["python", "ap.py"]
+CMD ["./shopify-checker"]
