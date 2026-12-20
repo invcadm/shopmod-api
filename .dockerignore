@@ -1,7 +1,7 @@
 .git
-__pycache__
-*.pyc
-target/
-experiments/
-captures/
+testdata
+*_test.go
 *.exe
+*.zip
+*.md
+render.yaml

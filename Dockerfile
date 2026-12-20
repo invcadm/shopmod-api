@@ -1,16 +1,24 @@
-FROM rust:latest AS builder
-RUN apt-get update && apt-get install -y --no-install-recommends cmake perl build-essential pkg-config clang libclang-dev && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY Cargo.toml Cargo.lock ./
-COPY captured_checkout_flow.rs ./
-COPY sites.txt ./
-RUN cargo build --release --bin shopify-checker
+FROM golang:1.27-alpine AS builder
 
-FROM debian:trixie-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libstdc++6 libgcc-s1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY --from=builder /app/target/release/shopify-checker /app/shopify-checker
-COPY --from=builder /app/sites.txt /app/sites.txt
-ENV PORT=10000
-EXPOSE 10000
-CMD ["./shopify-checker"]
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY *.go ./
+COPY user-agent.json addresses.json sites.txt ./
+
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -tags bogdanfinn -ldflags="-s -w" -o checker .
+
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata
+
+WORKDIR /app
+COPY --from=builder /app/checker .
+COPY --from=builder /app/sites.txt .
+
+EXPOSE 8081
+
+CMD ["./checker"]
