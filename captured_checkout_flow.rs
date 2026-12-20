@@ -1339,6 +1339,11 @@ pub fn apply_country_address(ctx: &mut FlowContext, country: &str) {
     ctx.phone_country_code = resolved;
 }
 
+fn clear_stale_delivery_state(ctx: &mut FlowContext) {
+    ctx.delivery_handle.clear();
+    ctx.signed_handle.clear();
+}
+
 /// Apply a repair for fixable AP Proposal errors (currency mismatch switches
 /// currency + address country and resets amounts; stale delivery clears the
 /// handle so the next iteration re-proposes shipping/delivery).
@@ -1366,8 +1371,7 @@ pub fn apply_ap_negotiation_fix(ctx: &mut FlowContext, response: &Value) -> bool
             true
         }
         ApProposalRecoveryAction::ReproposeDelivery => {
-            ctx.delivery_handle.clear();
-            ctx.signed_handle.clear();
+            clear_stale_delivery_state(ctx);
             true
         }
         _ => false,
@@ -1661,6 +1665,16 @@ fn insert_ap_proposal_recovery_fields(variables: &mut Value, ctx: &FlowContext) 
     }
 }
 
+fn empty_script_fingerprint() -> Value {
+    json!({
+        "signature": null,
+        "signatureUuid": null,
+        "lineItemScriptChanges": [],
+        "paymentScriptChanges": [],
+        "shippingScriptChanges": [],
+    })
+}
+
 fn ap_proposal_buyer_identity(ctx: &FlowContext, delivery: bool) -> Value {
     let shop_pay_opt_in_phone = if delivery {
         json!({"number": ctx.phone, "countryCode": ctx.country_code})
@@ -1675,7 +1689,7 @@ fn ap_proposal_buyer_identity(ctx: &FlowContext, delivery: bool) -> Value {
         "email": ctx.email,
         "emailChanged": false,
         "phoneCountryCode": ctx.country_code,
-        "marketingConsent": [{"email": {"value": ctx.email}}],
+        "marketingConsent": [],
         "shopPayOptInPhone": shop_pay_opt_in_phone,
         "rememberMe": false,
     })
@@ -1751,13 +1765,7 @@ pub fn ap_proposal_shipping_variables(ctx: &FlowContext) -> Value {
         "note": {"message": null, "customAttributes": []},
         "localizationExtension": {"fields": []},
         "nonNegotiableTerms": null,
-        "scriptFingerprint": {
-            "signature": null,
-            "signatureUuid": null,
-            "lineItemScriptChanges": [],
-            "paymentScriptChanges": [],
-            "shippingScriptChanges": [],
-        },
+        "scriptFingerprint": empty_script_fingerprint(),
         "optionalDuties": {"buyerRefusesDuties": false},
     });
     insert_ap_proposal_recovery_fields(&mut variables, ctx);
@@ -2153,9 +2161,7 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
                     "email": ctx.email,
                     "emailChanged": false,
                     "phoneCountryCode": ctx.phone_country_code,
-                    "marketingConsent": [{
-                        "email": {"value": ctx.email}
-                    }],
+                    "marketingConsent": [],
                     "shopPayOptInPhone": {
                         "number": ctx.phone,
                         "countryCode": ctx.country_code,
@@ -2167,6 +2173,7 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
                 "note": {"message": null, "customAttributes": []},
                 "localizationExtension": {"fields": []},
                 "nonNegotiableTerms": null,
+                "scriptFingerprint": empty_script_fingerprint(),
                 "optionalDuties": {"buyerRefusesDuties": false},
                 "deliveryExpectations": {"deliveryExpectationLines": []},
                 "cartMetafields": [],
@@ -2190,11 +2197,13 @@ pub fn submit_request_body_ap_flow(ctx: &FlowContext) -> Value {
 }
 
 /// Sanitized PollForReceipt body (`16-*`, reqid 1891). Plain JSON, not gzipped
-/// in the capture; only `receiptId` is sent (no sessionToken).
+/// in the capture; carries both `receiptId` and the current `sessionToken`
+/// like `main.go`/`shp.py`.
 pub fn poll_request_body(ctx: &FlowContext) -> Value {
     json!({
         "variables": {
             "receiptId": ctx.receipt_id,
+            "sessionToken": ctx.session_token,
         },
         "operationName": "PollForReceipt",
         "id": POLL_PERSISTED_ID,
@@ -3533,7 +3542,11 @@ pub struct CapturedFields {
     pub submit_first_error_code: Option<String>,
     pub poll_receipt_type: Option<String>,
     pub poll_error_type: Option<String>,
+    pub action_type: Option<String>,
+    pub action_offer_type: Option<String>,
+    pub action_challenge_type: Option<String>,
     pub processing_error_code: Option<String>,
+    pub poll_graphql_error_code: Option<String>,
     /// Safe error detail when PCI `/sessions` lacks a vault session `id`.
     pub pci_sessions_error: Option<String>,
     pub has_offsite_payment_method: Option<bool>,
@@ -3600,9 +3613,19 @@ impl fmt::Debug for CapturedFields {
             )
             .field("poll_receipt_type", &redact_option(&self.poll_receipt_type))
             .field("poll_error_type", &redact_option(&self.poll_error_type))
+            .field("action_type", &redact_option(&self.action_type))
+            .field("action_offer_type", &redact_option(&self.action_offer_type))
+            .field(
+                "action_challenge_type",
+                &redact_option(&self.action_challenge_type),
+            )
             .field(
                 "processing_error_code",
                 &redact_option(&self.processing_error_code),
+            )
+            .field(
+                "poll_graphql_error_code",
+                &redact_option(&self.poll_graphql_error_code),
             )
             .field(
                 "pci_sessions_error",
@@ -3662,6 +3685,20 @@ impl SubmitDiagnostic {
                 .get("processingError")
                 .filter(|error| !error.is_null())
                 .and_then(extract_error_code_from_object)
+        })
+        .or_else(|| {
+            submit
+                .get("receipt")
+                .and_then(|receipt| receipt.get("processingError"))
+                .filter(|error| !error.is_null())
+                .and_then(extract_error_code_from_object)
+        })
+        .or_else(|| {
+            submit.get("reason").and_then(|reason| match reason {
+                Value::String(text) => sanitize_diagnostic_code(text),
+                Value::Object(_) => extract_error_code_from_object(reason),
+                _ => None,
+            })
         });
 
         Self {
@@ -3753,6 +3790,55 @@ pub struct ApProposalFlowReport {
     pub last_error_code: Option<String>,
 }
 
+/// Return `Some(reason)` when an AP proposal flow report/context is not safe to
+/// continue into PCI tokenization and submit. Keeps proposal/bot errors
+/// retryable by callers without submitting stale/placeholder state.
+pub fn ap_proposal_flow_block_reason(
+    report: &ApProposalFlowReport,
+    ctx: &FlowContext,
+) -> Option<String> {
+    if let Some(code) = report
+        .last_error_code
+        .as_deref()
+        .map(str::trim)
+        .filter(|code| !code.is_empty())
+    {
+        if classify_ap_proposal_recovery(&[code.to_string()]) == ApProposalRecoveryAction::Fail {
+            return Some(code.to_string());
+        }
+    }
+    let shipping_ok = report.shipping_result_type.as_deref() == Some("NegotiationResultAvailable");
+    let delivery_ok = report.delivery_result_type.as_deref() == Some("NegotiationResultAvailable");
+    if !shipping_ok || !delivery_ok {
+        return Some(
+            report
+                .last_error_code
+                .clone()
+                .filter(|code| !code.trim().is_empty())
+                .unwrap_or_else(|| "site error: proposal unavailable".to_string()),
+        );
+    }
+    if is_placeholder_value(&ctx.delivery_handle) {
+        return Some(
+            report
+                .last_error_code
+                .clone()
+                .filter(|code| !code.trim().is_empty())
+                .unwrap_or_else(|| "site error: missing delivery handle".to_string()),
+        );
+    }
+    if is_placeholder_value(&ctx.payment_method_identifier) {
+        return Some(
+            report
+                .last_error_code
+                .clone()
+                .filter(|code| !code.trim().is_empty())
+                .unwrap_or_else(|| "site error: missing payment method".to_string()),
+        );
+    }
+    None
+}
+
 /// Pure submit-error classifier. Mirrors Go `classifySubmitErrors` plus
 /// `INVALID_SESSION_TOKEN` -> fresh-token retry; definitive bank/card/bot
 /// codes always map to `Fail`.
@@ -3771,13 +3857,10 @@ pub fn classify_submit_recovery_codes(codes: &[String]) -> SubmitRecoveryAction 
     {
         return SubmitRecoveryAction::RetryToken;
     }
-    let has_unacceptable = normalized
+    if normalized
         .iter()
-        .any(|code| code == "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT");
-    let has_pending = normalized
-        .iter()
-        .any(|code| code == "WAITING_PENDING_TERMS");
-    if has_unacceptable && has_pending {
+        .any(|code| code == "WAITING_PENDING_TERMS")
+    {
         return SubmitRecoveryAction::RetryToken;
     }
 
@@ -3898,6 +3981,14 @@ fn analyze_submit_attempt(value: &Value) -> SubmitAttemptAnalysis {
             let action = classify_submit_recovery_codes(&error_codes);
             if action.is_retryable() {
                 retry_action = Some(action);
+            }
+        }
+        None => {
+            if !error_codes.is_empty() {
+                let action = classify_submit_recovery_codes(&error_codes);
+                if action.is_retryable() {
+                    retry_action = Some(action);
+                }
             }
         }
         _ => {}
@@ -4025,6 +4116,7 @@ pub const DEFAULT_POLL_DELAY_MS: u64 = 500;
 pub enum PollDecision {
     Continue,
     Completed,
+    ActionRequired,
     CaptchaRequired,
     Failed,
     MaxAttempts,
@@ -4039,6 +4131,7 @@ impl PollDecision {
         match self {
             PollDecision::Continue => "CONTINUE",
             PollDecision::Completed => "COMPLETED",
+            PollDecision::ActionRequired => "ACTION_REQUIRED",
             PollDecision::CaptchaRequired => "CAPTCHA_REQUIRED",
             PollDecision::Failed => "FAILED",
             PollDecision::MaxAttempts => "MAX_ATTEMPTS",
@@ -4062,6 +4155,24 @@ pub fn poll_delay_ms(delay_ms: Option<u64>) -> u64 {
     clamp_poll_delay_ms(delay_ms.unwrap_or(DEFAULT_POLL_DELAY_MS))
 }
 
+fn is_charged_receipt_type(receipt: &str) -> bool {
+    matches!(
+        receipt.trim().to_ascii_lowercase().as_str(),
+        "processedreceipt"
+            | "completedreceipt"
+            | "successreceipt"
+            | "successfulreceipt"
+            | "approvedreceipt"
+    )
+}
+
+fn is_failed_receipt_type(receipt: &str) -> bool {
+    matches!(
+        receipt.trim().to_ascii_lowercase().as_str(),
+        "failedreceipt" | "declinedreceipt" | "rejectedreceipt"
+    )
+}
+
 fn poll_decision_from_parts(
     receipt_type: Option<&str>,
     processing_error_code: Option<&str>,
@@ -4076,16 +4187,19 @@ fn poll_decision_from_parts(
     if captcha_required || code_is_captcha {
         return PollDecision::CaptchaRequired;
     }
-    let normalized_type = receipt_type.map(|kind| kind.trim().to_ascii_lowercase());
-    match normalized_type.as_deref() {
-        Some("processedreceipt")
-        | Some("completedreceipt")
-        | Some("successreceipt")
-        | Some("approvedreceipt") => return PollDecision::Completed,
-        Some("failedreceipt") | Some("declinedreceipt") | Some("rejectedreceipt") => {
-            return PollDecision::Failed
+    if let Some(receipt_type) = receipt_type {
+        if is_charged_receipt_type(receipt_type) {
+            return PollDecision::Completed;
         }
-        _ => {}
+        if receipt_type
+            .trim()
+            .eq_ignore_ascii_case("ActionRequiredReceipt")
+        {
+            return PollDecision::ActionRequired;
+        }
+        if is_failed_receipt_type(receipt_type) {
+            return PollDecision::Failed;
+        }
     }
     if processing_error_code
         .map(|code| !code.trim().is_empty())
@@ -4147,13 +4261,18 @@ pub struct PollPlan {
 /// [`MAX_POLL_ATTEMPTS`] (8), and continue delays are clamped to 5 seconds.
 pub fn plan_poll(captured: &CapturedFields, attempts_done: usize, max_attempts: usize) -> PollPlan {
     let effective_max = max_attempts.min(MAX_POLL_ATTEMPTS);
-    let decision = poll_decision_from_parts(
-        captured.poll_receipt_type.as_deref(),
-        captured.processing_error_code.as_deref(),
-        captured.captcha_required,
-        attempts_done,
-        effective_max,
-    );
+    let decision =
+        if captured.poll_receipt_type.is_none() && captured.poll_graphql_error_code.is_some() {
+            PollDecision::Failed
+        } else {
+            poll_decision_from_parts(
+                captured.poll_receipt_type.as_deref(),
+                captured.processing_error_code.as_deref(),
+                captured.captcha_required,
+                attempts_done,
+                effective_max,
+            )
+        };
     let delay_ms = if decision == PollDecision::Continue {
         poll_delay_ms(captured.receipt_poll_delay_ms)
     } else {
@@ -4975,6 +5094,31 @@ impl fmt::Display for DynamicSession {
     }
 }
 
+fn capture_receipt_action_fields(
+    captured: &mut CapturedFields,
+    receipt: Option<&Value>,
+    container: &Value,
+) {
+    let action = receipt
+        .and_then(|receipt| receipt.get("action"))
+        .filter(|value| !value.is_null())
+        .or_else(|| container.get("action").filter(|value| !value.is_null()))
+        .or_else(|| {
+            receipt
+                .and_then(|receipt| find_json_value(receipt, "action"))
+                .filter(|value| !value.is_null())
+        });
+    let Some(action) = action else {
+        return;
+    };
+    let read = |key: &str| action.get(key).and_then(json_as_string);
+    captured.action_type = read("__typename")
+        .or_else(|| read("actionType"))
+        .or_else(|| read("type"));
+    captured.action_offer_type = read("offerType");
+    captured.action_challenge_type = read("challengeType");
+}
+
 impl DynamicSession {
     /// Build a session with Chrome impersonation and redirects disabled on the
     /// underlying wreq client so the manual follower can capture
@@ -5689,6 +5833,7 @@ impl DynamicSession {
                 self.capture_recovery_fields_from_response(response);
             }
             SubmitRecoveryAction::ReproposeDelivery => {
+                clear_stale_delivery_state(&mut self.ctx);
                 self.refresh_session_token_from_response_or_source(response);
                 self.capture_recovery_fields_from_response(response);
                 if let Some(flex_id) = find_payment_flexibility_terms_id(response) {
@@ -5812,6 +5957,9 @@ impl DynamicSession {
     pub fn capture_submit_json(&mut self, value: &Value) {
         let diagnostic = SubmitDiagnostic::from_response(value);
         self.captured.submit_first_error_code = diagnostic.first_error_code;
+        self.captured.action_type = None;
+        self.captured.action_offer_type = None;
+        self.captured.action_challenge_type = None;
         let submit = value
             .pointer("/data/submitForCompletion")
             .or_else(|| find_json_value(value, "submitForCompletion"))
@@ -5836,6 +5984,7 @@ impl DynamicSession {
             if let Some(receipt_type) = receipt.get("__typename").and_then(json_as_string) {
                 self.captured.submit_receipt_type = Some(receipt_type);
             }
+            capture_receipt_action_fields(&mut self.captured, Some(receipt), submit);
             if let Some(id) = receipt
                 .get("id")
                 .and_then(json_as_string)
@@ -5860,9 +6009,28 @@ impl DynamicSession {
         self.captured.poll_receipt_type = None;
         self.captured.processing_error_code = None;
         self.captured.poll_error_type = None;
+        self.captured.action_type = None;
+        self.captured.action_offer_type = None;
+        self.captured.action_challenge_type = None;
+        self.captured.poll_graphql_error_code = None;
         self.captured.has_offsite_payment_method = None;
         self.captured.recovery_action = Value::Null;
         let root = value.get("data").unwrap_or(value);
+        let top_errors = value
+            .get("errors")
+            .and_then(Value::as_array)
+            .filter(|errors| !errors.is_empty())
+            .or_else(|| {
+                root.get("errors")
+                    .and_then(Value::as_array)
+                    .filter(|errors| !errors.is_empty())
+            });
+        if let Some(errors) = top_errors {
+            self.captured.poll_graphql_error_code = errors
+                .iter()
+                .find_map(extract_error_code_from_object)
+                .or_else(|| Some("GRAPHQL_ERROR".to_string()));
+        }
         let poll = root
             .get("pollForReceipt")
             .or_else(|| root.get("poll"))
@@ -5884,6 +6052,17 @@ impl DynamicSession {
             .or_else(|| find_json_string(poll, "__typename"));
         if let Some(receipt_type) = receipt_type {
             self.captured.poll_receipt_type = Some(receipt_type);
+        }
+        capture_receipt_action_fields(&mut self.captured, receipt, poll);
+
+        if let Some(delay) = receipt
+            .and_then(|receipt| receipt.get("pollDelay"))
+            .and_then(json_as_u64)
+            .or_else(|| receipt.and_then(|receipt| find_json_u64(receipt, "pollDelay")))
+            .or_else(|| poll.get("pollDelay").and_then(json_as_u64))
+            .or_else(|| root.get("pollDelay").and_then(json_as_u64))
+        {
+            self.captured.receipt_poll_delay_ms = Some(delay);
         }
 
         let processing_error = poll
@@ -6350,6 +6529,9 @@ impl DynamicSession {
             if !ap_proposal_attempt_allowed(attempt) {
                 break;
             }
+            report.shipping_result_type = None;
+            report.delivery_result_type = None;
+            report.last_error_code = None;
             let shipping = self.proposal_ap_shipping().await?;
             let shipping_json = shipping.json().ok();
             report.shipping_result_type =
@@ -6558,10 +6740,25 @@ impl DynamicSession {
         let response = self
             .send_with_redirects(Method::POST, Url::parse(&url)?, headers, Some(body))
             .await?;
-        if let Ok(json) = response.json() {
-            self.capture_poll_json(&json);
+        match response.json() {
+            Ok(json) => {
+                self.capture_poll_json(&json);
+                Ok(response)
+            }
+            Err(_) => {
+                self.captured.poll_receipt_type = None;
+                self.captured.processing_error_code = None;
+                self.captured.poll_error_type = None;
+                self.captured.action_type = None;
+                self.captured.action_offer_type = None;
+                self.captured.action_challenge_type = None;
+                self.captured.poll_graphql_error_code = Some("invalid_json".to_string());
+                self.captured.has_offsite_payment_method = None;
+                self.captured.recovery_action = Value::Null;
+                self.captured.captcha_required = false;
+                Err(redirect_error("poll response was not valid JSON"))
+            }
         }
-        Ok(response)
     }
 
     /// Poll up to `max_attempts` times (capped at [`MAX_POLL_ATTEMPTS`]),
@@ -6660,8 +6857,18 @@ impl SubmitRecoveryTransport for SessionSubmitRecoveryTransport<'_> {
         Box::pin(async move {
             if self.pending_repropose_delivery {
                 self.pending_repropose_delivery = false;
-                if self.session.proposal_ap_shipping().await.is_ok() {
-                    let _ = self.session.proposal_ap_delivery().await;
+                clear_stale_delivery_state(&mut self.session.ctx);
+                match self.session.run_ap_proposal_flow().await {
+                    Ok(report) => {
+                        if let Some(reason) =
+                            ap_proposal_flow_block_reason(&report, &self.session.ctx)
+                        {
+                            return Err(invalid_input_error(format!(
+                                "repropose delivery failed: {reason}"
+                            )));
+                        }
+                    }
+                    Err(err) => return Err(err),
                 }
             }
             if self.pending_retokenize {
@@ -11376,7 +11583,10 @@ mod tests {
             poll["variables"]["receiptId"].as_str(),
             Some(ctx.receipt_id.as_str())
         );
-        assert!(poll["variables"].get("sessionToken").is_none());
+        assert_eq!(
+            poll["variables"]["sessionToken"].as_str(),
+            Some(ctx.session_token.as_str())
+        );
     }
 
     #[test]
@@ -15798,10 +16008,7 @@ mod tests {
         assert_eq!(buyer["email"], ctx.email);
         assert_eq!(buyer["emailChanged"], false);
         assert_eq!(buyer["phoneCountryCode"], ctx.phone_country_code);
-        assert_eq!(
-            buyer["marketingConsent"],
-            json!([{"email": {"value": ctx.email}}])
-        );
+        assert_eq!(buyer["marketingConsent"], json!([]));
         assert_eq!(buyer["shopPayOptInPhone"]["number"], ctx.phone);
         assert_eq!(buyer["shopPayOptInPhone"]["countryCode"], ctx.country_code);
         assert_eq!(buyer["rememberMe"], false);
@@ -15821,6 +16028,10 @@ mod tests {
         );
         assert_eq!(input["localizationExtension"], json!({"fields": []}));
         assert!(input["nonNegotiableTerms"].is_null());
+        assert_eq!(
+            input["scriptFingerprint"],
+            proposal_request_body_ap_shipping(&ctx)["variables"]["scriptFingerprint"]
+        );
         assert_eq!(
             input["optionalDuties"],
             json!({"buyerRefusesDuties": false})
@@ -16042,10 +16253,7 @@ mod tests {
         assert_eq!(buyer["customer"]["presentmentCurrency"], ctx.currency);
         assert_eq!(buyer["customer"]["countryCode"], ctx.country_code);
         assert_eq!(buyer["email"], ctx.email);
-        assert_eq!(
-            buyer["marketingConsent"],
-            json!([{"email": {"value": ctx.email}}])
-        );
+        assert_eq!(buyer["marketingConsent"], json!([]));
         assert_eq!(
             buyer["shopPayOptInPhone"],
             json!({"countryCode": ctx.country_code})
@@ -16445,8 +16653,13 @@ mod tests {
             ]),
             SubmitRecoveryAction::RetryToken
         );
+        assert_eq!(
+            classify("WAITING_PENDING_TERMS"),
+            SubmitRecoveryAction::RetryToken
+        );
         for definitive in [
             "CAPTCHA_REQUIRED",
+            "CAPTCHA_METADATA_MISSING",
             "CHECKPOINT_REQUIRED",
             "BOT_PROTECTION",
             "CARD_DECLINED",
@@ -16729,6 +16942,13 @@ mod tests {
             ApProposalRecoveryAction::Fail
         );
         assert_eq!(classify("CAPTCHA_REQUIRED"), ApProposalRecoveryAction::Fail);
+        // Negotiate responses routinely include CAPTCHA_METADATA_MISSING among
+        // benign payment-term errors while still returning NegotiationResultAvailable;
+        // main.go ignores it during proposal parsing and only submits fail on it.
+        assert_eq!(
+            classify("CAPTCHA_METADATA_MISSING"),
+            ApProposalRecoveryAction::None
+        );
         assert_eq!(
             classify("PAYMENTS_LAST_NAME_REQUIRED"),
             ApProposalRecoveryAction::None
@@ -16780,6 +17000,197 @@ mod tests {
                 ["sessionToken"],
             "source-html-session-token"
         );
+    }
+
+    #[test]
+    fn submit_diagnostic_parses_safe_submit_failed_reason() {
+        let coded = extract_submit_diagnostic(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitFailed",
+                "reason": "CAPTCHA_REQUIRED"
+            }}
+        }));
+        assert_eq!(coded.submit_typename.as_deref(), Some("SubmitFailed"));
+        assert_eq!(coded.first_error_code.as_deref(), Some("CAPTCHA_REQUIRED"));
+
+        let localized = extract_submit_diagnostic(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitFailed",
+                "reason": "Your card was declined by issuer"
+            }}
+        }));
+        assert!(localized.first_error_code.is_none());
+
+        let too_long = format!("A{}", "B".repeat(64));
+        let long = extract_submit_diagnostic(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitFailed",
+                "reason": too_long
+            }}
+        }));
+        assert!(long.first_error_code.is_none());
+
+        let nested = extract_submit_diagnostic(&json!({
+            "data": {"submitForCompletion": {
+                "__typename": "SubmitFailed",
+                "reason": {"code": "CARD_DECLINED"}
+            }}
+        }));
+        assert_eq!(nested.first_error_code.as_deref(), Some("CARD_DECLINED"));
+    }
+
+    #[test]
+    fn analyze_submit_attempt_classifies_top_level_graphql_errors() {
+        let waiting = analyze_submit_attempt(&json!({
+            "errors": [{"extensions": {"code": "WAITING_PENDING_TERMS"}}]
+        }));
+        assert!(waiting.result_type.is_none());
+        assert_eq!(
+            waiting.first_error_code.as_deref(),
+            Some("WAITING_PENDING_TERMS")
+        );
+        assert_eq!(waiting.retry_action, Some(SubmitRecoveryAction::RetryToken));
+
+        let delivery = analyze_submit_attempt(&json!({
+            "errors": [{"extensions": {"code": "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED"}}]
+        }));
+        assert!(delivery.result_type.is_none());
+        assert_eq!(
+            delivery.retry_action,
+            Some(SubmitRecoveryAction::ReproposeDelivery)
+        );
+
+        let fatal = analyze_submit_attempt(&json!({
+            "errors": [{"extensions": {"code": "CAPTCHA_METADATA_MISSING"}}]
+        }));
+        assert!(fatal.result_type.is_none());
+        assert_eq!(
+            fatal.first_error_code.as_deref(),
+            Some("CAPTCHA_METADATA_MISSING")
+        );
+        assert!(fatal.retry_action.is_none());
+    }
+
+    #[test]
+    fn repropose_delivery_clears_stale_handles() {
+        let mut ctx = FlowContext::default();
+        ctx.delivery_handle = "stale-handle".to_string();
+        ctx.signed_handle = "stale-signed-handle".to_string();
+        clear_stale_delivery_state(&mut ctx);
+        assert!(ctx.delivery_handle.is_empty());
+        assert!(ctx.signed_handle.is_empty());
+
+        let mut session = DynamicSession::new_default().expect("client");
+        session.ctx.delivery_handle = "stale-handle".to_string();
+        session.ctx.signed_handle = "stale-signed-handle".to_string();
+        session.apply_submit_recovery(
+            SubmitRecoveryAction::ReproposeDelivery,
+            &json!({"data": {"submitForCompletion": {
+                "__typename": "SubmitRejected",
+                "errors": [{"code": "DELIVERY_DELIVERY_LINE_DETAIL_CHANGED"}]
+            }}}),
+        );
+        assert!(session.ctx().delivery_handle.is_empty());
+        assert!(session.ctx().signed_handle.is_empty());
+    }
+
+    #[test]
+    fn ap_proposal_flow_gate_blocks_missing_or_fatal_state() {
+        let mut ctx = FlowContext::default();
+        ctx.delivery_handle = "handle-1".to_string();
+        ctx.payment_method_identifier = "payment-method-1".to_string();
+        let ready = ApProposalFlowReport {
+            shipping_result_type: Some("NegotiationResultAvailable".to_string()),
+            delivery_result_type: Some("NegotiationResultAvailable".to_string()),
+            last_error_code: None,
+            ..ApProposalFlowReport::default()
+        };
+        assert_eq!(ap_proposal_flow_block_reason(&ready, &ctx), None);
+
+        let mut fatal = ready.clone();
+        fatal.last_error_code = Some("CAPTCHA_REQUIRED".to_string());
+        assert_eq!(
+            ap_proposal_flow_block_reason(&fatal, &ctx).as_deref(),
+            Some("CAPTCHA_REQUIRED")
+        );
+
+        let mut missing_delivery = ready.clone();
+        missing_delivery.delivery_result_type = None;
+        let reason = ap_proposal_flow_block_reason(&missing_delivery, &ctx).expect("blocked");
+        assert!(reason.starts_with("site error"));
+
+        let mut missing_handle = ctx.clone();
+        missing_handle.delivery_handle = "<REDACTED_SIGNED_HANDLE>".to_string();
+        let reason =
+            ap_proposal_flow_block_reason(&ready, &missing_handle).expect("missing handle");
+        assert!(reason.contains("delivery"));
+
+        let mut missing_pm = ctx.clone();
+        missing_pm.payment_method_identifier.clear();
+        let reason = ap_proposal_flow_block_reason(&ready, &missing_pm).expect("missing pm");
+        assert!(reason.contains("payment"));
+    }
+
+    #[test]
+    fn poll_capture_records_action_poll_delay_and_graphql_errors() {
+        let mut session = DynamicSession::new_default().expect("client");
+        session.capture_poll_json(&json!({
+            "data": {"receipt": {
+                "__typename": "ActionRequiredReceipt",
+                "action": {
+                    "__typename": "CompletePaymentChallenge",
+                    "offerType": "THREE_D_SECURE"
+                },
+                "pollDelay": 900
+            }}
+        }));
+        let fields = session.captured_fields();
+        assert_eq!(
+            fields.poll_receipt_type.as_deref(),
+            Some("ActionRequiredReceipt")
+        );
+        assert_eq!(
+            fields.action_type.as_deref(),
+            Some("CompletePaymentChallenge")
+        );
+        assert_eq!(fields.action_offer_type.as_deref(), Some("THREE_D_SECURE"));
+        assert_eq!(fields.receipt_poll_delay_ms, Some(900));
+        assert_eq!(
+            poll_decision(
+                Some("ActionRequiredReceipt"),
+                None,
+                false,
+                0,
+                MAX_POLL_ATTEMPTS
+            ),
+            PollDecision::ActionRequired
+        );
+        assert!(PollDecision::ActionRequired.is_terminal());
+
+        session.capture_poll_json(&json!({
+            "errors": [{"extensions": {"code": "INVALID_SESSION_TOKEN"}}]
+        }));
+        assert_eq!(
+            session.captured_fields().poll_graphql_error_code.as_deref(),
+            Some("INVALID_SESSION_TOKEN")
+        );
+        let plan = plan_poll(session.captured_fields(), 1, MAX_POLL_ATTEMPTS);
+        assert_eq!(plan.decision, PollDecision::Failed);
+    }
+
+    #[test]
+    fn poll_capture_updates_receipt_poll_delay_for_waiting_receipt() {
+        let mut session = DynamicSession::new_default().expect("client");
+        session.capture_poll_json(&json!({
+            "data": {"receipt": {
+                "__typename": "WaitingReceipt",
+                "pollDelay": 750
+            }}
+        }));
+        assert_eq!(session.captured_fields().receipt_poll_delay_ms, Some(750));
+        let plan = plan_poll(session.captured_fields(), 0, MAX_POLL_ATTEMPTS);
+        assert_eq!(plan.decision, PollDecision::Continue);
+        assert_eq!(plan.delay_ms, 750);
     }
 }
 
@@ -16972,7 +17383,9 @@ pub mod api {
         start_unix: i64,
         counter: AtomicUsize,
         deny_list_path: String,
+        #[allow(dead_code)]
         captcha_api_key: String,
+        #[allow(dead_code)]
         captcha_api_base: String,
     }
 
@@ -17421,6 +17834,19 @@ pub mod api {
         captcha_observed: bool,
     }
 
+    fn check_outcome_stat_bucket(outcome: &str) -> &'static str {
+        match outcome {
+            "charged" => "charged",
+            "approved" => "approved",
+            "declined" => "declined",
+            _ => "error",
+        }
+    }
+
+    fn is_retryable_check_outcome(outcome: &CheckOutcome) -> bool {
+        matches!(outcome.outcome, "error") || outcome.response.starts_with("site error")
+    }
+
     impl CheckOutcome {
         fn to_json(&self, card_raw: &str, proxy_display: &str, elapsed: &str) -> Value {
             let charged = self.outcome == "charged";
@@ -17500,10 +17926,7 @@ pub mod api {
             || upper == "VALIDATION_CUSTOM"
     }
 
-    fn sanitize_api_response(response: &str, code: &str) -> String {
-        if is_bot_api_code(code) {
-            return "CARD_DECLINED".to_string();
-        }
+    fn sanitize_api_response(response: &str, _code: &str) -> String {
         let upper = response.trim().to_ascii_uppercase();
         if matches!(
             upper.as_str(),
@@ -17518,6 +17941,28 @@ pub mod api {
             return "CARD_DECLINED".to_string();
         }
         response.trim().to_string()
+    }
+
+    fn action_required_is_captcha(fields: &CapturedFields) -> bool {
+        let action = fields
+            .action_type
+            .as_deref()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        let offer = fields
+            .action_offer_type
+            .as_deref()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        let challenge = fields
+            .action_challenge_type
+            .as_deref()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        action.contains("captcha") || offer == "captcha" || challenge.contains("captcha")
     }
 
     fn classify_session_outcome(
@@ -17552,41 +17997,123 @@ pub mod api {
             .or_else(|| fields.submit_first_error_code.clone())
             .or_else(|| diag.first_error_code.clone())
             .unwrap_or_default();
-        let receipt_type = fields.poll_receipt_type.clone();
+        let poll_receipt_type = fields.poll_receipt_type.clone();
+        let receipt_type = poll_receipt_type
+            .clone()
+            .or_else(|| fields.submit_receipt_type.clone());
         let submit_type = fields.submit_result_type.clone();
         let mut outcome = "error";
         let mut response = String::new();
         let mut message = String::new();
         let mut code = raw_code.clone();
+        let mut action_captcha = false;
 
         if let Some(receipt) = receipt_type.as_deref() {
-            match receipt.to_ascii_lowercase().as_str() {
-                "processedreceipt" | "successfulreceipt" | "approvedreceipt" => {
-                    outcome = "charged";
-                    response = "ORDER_PLACED".to_string();
-                    message = "Payment Successful".to_string();
-                    code.clear();
+            if is_charged_receipt_type(receipt) {
+                outcome = "charged";
+                response = "ORDER_PLACED".to_string();
+                message = "Payment Successful".to_string();
+                code.clear();
+            } else if receipt.trim().eq_ignore_ascii_case("ActionRequiredReceipt") {
+                if action_required_is_captcha(fields) {
+                    outcome = "error";
+                    response = "CAPTCHA_REQUIRED".to_string();
+                    code = if raw_code.is_empty() {
+                        "CAPTCHA_REQUIRED".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
+                    action_captcha = true;
+                } else {
+                    outcome = "approved";
+                    response = "OTP_REQUIRED".to_string();
+                    code = if raw_code.is_empty() {
+                        "OTP_REQUIRED".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
                 }
-                "failedreceipt" => {
-                    if fields.captcha_required || is_bot_api_code(&raw_code) {
-                        outcome = "declined";
-                        response = "CARD_DECLINED".to_string();
-                        code = if raw_code.is_empty() {
-                            "CAPTCHA_REQUIRED".to_string()
+            } else if is_failed_receipt_type(receipt) {
+                if fields.captcha_required || is_bot_api_code(&raw_code) {
+                    outcome = "error";
+                    response = if raw_code.is_empty() {
+                        "CAPTCHA_REQUIRED".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
+                    code = response.clone();
+                } else if is_approved_api_code(&raw_code) {
+                    outcome = "approved";
+                    response = raw_code.clone();
+                    code = raw_code.clone();
+                } else if is_site_error_api_code(&raw_code)
+                    || raw_code.eq_ignore_ascii_case("WAITING_PENDING_TERMS")
+                {
+                    outcome = "error";
+                    response = if raw_code.is_empty() {
+                        "site error".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
+                    code = raw_code.clone();
+                } else {
+                    outcome = "declined";
+                    response = sanitize_api_response(
+                        if raw_code.is_empty() {
+                            "CARD_DECLINED"
                         } else {
-                            raw_code.clone()
-                        };
-                    } else if is_approved_api_code(&raw_code) {
+                            &raw_code
+                        },
+                        &raw_code,
+                    );
+                    code = if raw_code.is_empty() {
+                        "CARD_DECLINED".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
+                }
+            }
+        }
+
+        if outcome == "error" && response.is_empty() && is_bot_api_code(&raw_code) {
+            response = raw_code.clone();
+            code = raw_code.clone();
+        }
+        if outcome == "error" && response.is_empty() && fields.captcha_required {
+            outcome = "error";
+            response = "CAPTCHA_REQUIRED".to_string();
+            code = "CAPTCHA_REQUIRED".to_string();
+        }
+        if outcome == "error"
+            && response.is_empty()
+            && poll_receipt_type.is_none()
+            && fields.poll_graphql_error_code.is_some()
+        {
+            let poll_code = fields.poll_graphql_error_code.clone().unwrap_or_default();
+            response = poll_code.clone();
+            code = poll_code;
+        }
+        if outcome == "error" && response.is_empty() && submit_type.is_some() {
+            match submit_type.as_deref() {
+                Some("SubmitRejected") | Some("SubmitFailed") => {
+                    if is_approved_api_code(&raw_code) {
                         outcome = "approved";
                         response = raw_code.clone();
                         code = raw_code.clone();
-                    } else if is_site_error_api_code(&raw_code) {
+                    } else if is_bot_api_code(&raw_code) {
+                        outcome = "error";
+                        response = raw_code.clone();
+                        code = raw_code.clone();
+                    } else if is_site_error_api_code(&raw_code)
+                        || raw_code.eq_ignore_ascii_case("WAITING_PENDING_TERMS")
+                    {
                         outcome = "error";
                         response = if raw_code.is_empty() {
                             "site error".to_string()
                         } else {
                             raw_code.clone()
                         };
+                        code = raw_code.clone();
                     } else {
                         outcome = "declined";
                         response = sanitize_api_response(
@@ -17604,63 +18131,27 @@ pub mod api {
                         };
                     }
                 }
-                _ => {}
-            }
-        }
-
-        if outcome == "error" && fields.captcha_required {
-            outcome = "declined";
-            response = "CARD_DECLINED".to_string();
-            code = "CAPTCHA_REQUIRED".to_string();
-        }
-        if outcome == "error" && submit_type.is_some() {
-            match submit_type.as_deref() {
-                Some("SubmitRejected") | Some("SubmitFailed") => {
-                    if is_approved_api_code(&raw_code) {
-                        outcome = "approved";
-                        response = raw_code.clone();
-                    } else if is_bot_api_code(&raw_code) {
-                        outcome = "declined";
-                        response = "CARD_DECLINED".to_string();
-                    } else if is_site_error_api_code(&raw_code) {
-                        outcome = "error";
-                        response = if raw_code.is_empty() {
-                            "site error".to_string()
-                        } else {
-                            raw_code.clone()
-                        };
-                    } else {
-                        outcome = "declined";
-                        response = sanitize_api_response(
-                            if raw_code.is_empty() {
-                                "CARD_DECLINED"
-                            } else {
-                                &raw_code
-                            },
-                            &raw_code,
-                        );
-                        if raw_code.is_empty() {
-                            code = "CARD_DECLINED".to_string();
-                        }
-                    }
-                }
                 Some("SubmitSuccess")
                 | Some("SubmitAlreadyAccepted")
                 | Some("SubmittedForCompletion")
                 | Some("SubmitSuccessWithReceipt") => {
+                    outcome = "error";
                     if poll_observed {
-                        outcome = "declined";
-                        response = "CARD_DECLINED".to_string();
-                        message = "Poll timeout: receipt still pending".to_string();
+                        response = "Poll timeout: receipt still pending".to_string();
+                        message = response.clone();
                     } else {
-                        outcome = "error";
                         response = "Submit accepted but no receipt".to_string();
                     }
                 }
                 Some("CheckpointDenied") => {
-                    outcome = "declined";
-                    response = "CARD_DECLINED".to_string();
-                    code = "CHECKPOINT_REQUIRED".to_string();
+                    outcome = "error";
+                    let checkpoint_code = if raw_code.is_empty() {
+                        "CHECKPOINT_REQUIRED".to_string()
+                    } else {
+                        raw_code.clone()
+                    };
+                    response = checkpoint_code.clone();
+                    code = checkpoint_code;
                 }
                 Some("Throttled") | Some("TooManyRequests") => {
                     outcome = "error";
@@ -17684,6 +18175,12 @@ pub mod api {
         if message.is_empty() {
             message = response.clone();
         }
+        let final_raw_code = if raw_code.is_empty() {
+            code.clone()
+        } else {
+            raw_code
+        };
+        let captcha_required = fields.captcha_required || action_captcha;
         CheckOutcome {
             outcome,
             response,
@@ -17693,10 +18190,10 @@ pub mod api {
             price,
             currency,
             site: site.to_string(),
-            raw_code,
+            raw_code: final_raw_code,
             steps,
-            captcha_required: fields.captcha_required,
-            captcha_observed: poll_observed || fields.captcha_required,
+            captcha_required,
+            captcha_observed: poll_observed || captcha_required,
         }
     }
 
@@ -17944,19 +18441,47 @@ pub mod api {
                 captcha_observed: false,
             };
         }
-        if tokio::time::timeout(
-            Duration::from_secs(8),
-            session.solve_checkout_captcha(&state.captcha_api_key, &state.captcha_api_base),
-        )
-        .await
-        .ok()
-        .and_then(|result| result.ok())
-        .unwrap_or(false)
-        {
-            steps.push("captcha_solved".to_string());
-        }
-        if session.run_ap_proposal_flow().await.is_ok() {
-            steps.push("proposal".to_string());
+        // The pre-proposal captcha solver is intentionally not called in the
+        // active API path: its 60s loop was previously cancelled by an 8s
+        // wrapper and its token was never forwarded into GraphQL.
+        match session.run_ap_proposal_flow().await {
+            Ok(report) => {
+                if let Some(reason) = ap_proposal_flow_block_reason(&report, session.ctx()) {
+                    let raw = report.last_error_code.clone().unwrap_or_default();
+                    let captcha_required = is_bot_api_code(&raw);
+                    return CheckOutcome {
+                        outcome: "error",
+                        response: reason.clone(),
+                        message: reason,
+                        code: raw.clone(),
+                        gateway: "Shopify Payments".to_string(),
+                        price: format!("{:.2}", selection.price),
+                        currency: session.ctx().currency.clone(),
+                        site: site.to_string(),
+                        raw_code: raw,
+                        steps,
+                        captcha_required,
+                        captcha_observed: captcha_required,
+                    };
+                }
+                steps.push("proposal".to_string());
+            }
+            Err(_) => {
+                return CheckOutcome {
+                    outcome: "error",
+                    response: "site error: proposal request failed".to_string(),
+                    message: "site error: proposal request failed".to_string(),
+                    code: String::new(),
+                    gateway: "Shopify Payments".to_string(),
+                    price: format!("{:.2}", selection.price),
+                    currency: session.ctx().currency.clone(),
+                    site: site.to_string(),
+                    raw_code: String::new(),
+                    steps,
+                    captcha_required: false,
+                    captcha_observed: false,
+                };
+            }
         }
         if session.pci_card_fields_js().await.is_ok() {
             steps.push("pci_card_fields".to_string());
@@ -17976,13 +18501,21 @@ pub mod api {
             steps.push("submit".to_string());
         }
         let mut poll_observed = false;
-        if matches!(
-            session.captured_fields().submit_result_type.as_deref(),
-            Some("SubmitSuccess")
-                | Some("SubmitAlreadyAccepted")
-                | Some("SubmittedForCompletion")
-                | Some("SubmitSuccessWithReceipt")
-        ) {
+        let submit_receipt_already_charged = session
+            .captured_fields()
+            .submit_receipt_type
+            .as_deref()
+            .map(is_charged_receipt_type)
+            .unwrap_or(false);
+        if !submit_receipt_already_charged
+            && matches!(
+                session.captured_fields().submit_result_type.as_deref(),
+                Some("SubmitSuccess")
+                    | Some("SubmitAlreadyAccepted")
+                    | Some("SubmittedForCompletion")
+                    | Some("SubmitSuccessWithReceipt")
+            )
+        {
             for attempt in 0..8 {
                 if session.poll_for_receipt().await.is_err() {
                     break;
@@ -18064,12 +18597,7 @@ pub mod api {
             };
             let outcome = process_site_attempt(card, &site, proxy, max_price, &state).await;
             if !site.is_empty() {
-                let stat_outcome = match outcome.outcome {
-                    "charged" => "charged",
-                    "approved" => "approved",
-                    "declined" => "declined",
-                    _ => "error",
-                };
+                let stat_outcome = check_outcome_stat_bucket(outcome.outcome);
                 record_site_result(&site, stat_outcome);
                 if pinned_site.is_none() && is_site_code_evictable(&outcome.raw_code) {
                     evict_site_on_evictable_code_to_path(
@@ -18081,8 +18609,7 @@ pub mod api {
                     );
                 }
             }
-            let retryable =
-                matches!(outcome.outcome, "error") || outcome.response.starts_with("site error");
+            let retryable = is_retryable_check_outcome(&outcome);
             let last_outcome = outcome.outcome;
             let last_response = outcome.response.clone();
             last = Some(outcome);
@@ -18627,6 +19154,295 @@ pub mod api {
             assert_eq!(params.proxy, "host.test:8080:user:pass");
             assert!(params.site.is_empty());
             assert_eq!(params.max_price, None);
+        }
+
+        fn test_session() -> DynamicSession {
+            DynamicSession::new_default().expect("client")
+        }
+
+        fn classify_outcome(session: &DynamicSession, poll_observed: bool) -> CheckOutcome {
+            classify_session_outcome(
+                session,
+                poll_observed,
+                11.95,
+                Some("USD"),
+                "test.myshopify.com",
+                Vec::new(),
+            )
+        }
+
+        fn submit_json(result_type: &str, receipt: Option<Value>, errors: Option<Value>) -> Value {
+            let mut submit = serde_json::Map::new();
+            submit.insert("__typename".to_string(), json!(result_type));
+            if let Some(receipt) = receipt {
+                submit.insert("receipt".to_string(), receipt);
+            }
+            if let Some(errors) = errors {
+                submit.insert("errors".to_string(), errors);
+            }
+            json!({"data": {"submitForCompletion": Value::Object(submit)}})
+        }
+
+        #[test]
+        fn session_outcome_uses_submit_processed_receipt_without_poll() {
+            let mut session = test_session();
+            session.capture_submit_json(&submit_json(
+                "SubmitSuccess",
+                Some(json!({"__typename": "ProcessedReceipt", "id": "receipt-1"})),
+                None,
+            ));
+            let outcome = classify_outcome(&session, false);
+            assert_eq!(outcome.outcome, "charged");
+            assert_eq!(outcome.response, "ORDER_PLACED");
+            assert_eq!(
+                outcome.to_json("411111|12|2026|123", "Not Used", "1.0s")["Charged"],
+                "True"
+            );
+
+            session.capture_poll_json(&json!({
+                "errors": [{"extensions": {"code": "POLL_FAILED"}}]
+            }));
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "charged");
+            assert_eq!(outcome.response, "ORDER_PLACED");
+
+            for alias in [
+                "ProcessedReceipt",
+                "CompletedReceipt",
+                "SuccessReceipt",
+                "SuccessfulReceipt",
+                "ApprovedReceipt",
+            ] {
+                assert_eq!(
+                    poll_decision_from_parts(Some(alias), None, false, 1, MAX_POLL_ATTEMPTS),
+                    PollDecision::Completed,
+                    "alias {alias}"
+                );
+                let mut alias_session = test_session();
+                alias_session.capture_poll_json(&json!({
+                    "data": {"receipt": {"__typename": alias}}
+                }));
+                let alias_outcome = classify_outcome(&alias_session, true);
+                assert_eq!(alias_outcome.outcome, "charged", "alias {alias}");
+                assert_eq!(alias_outcome.response, "ORDER_PLACED", "alias {alias}");
+            }
+        }
+
+        #[test]
+        fn session_outcome_handles_action_required_otp_and_captcha() {
+            let mut session = test_session();
+            session.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "ActionRequiredReceipt",
+                    "action": {"__typename": "CompletePaymentChallenge"}
+                }}
+            }));
+            assert_eq!(
+                session.captured_fields().action_type.as_deref(),
+                Some("CompletePaymentChallenge")
+            );
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "OTP_REQUIRED");
+            assert_eq!(
+                outcome.to_json("411111|12|2026|123", "Not Used", "1.0s")["Approved"],
+                "True"
+            );
+
+            session.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "ActionRequiredReceipt",
+                    "action": {"__typename": "CompletePaymentChallengeV2"}
+                }}
+            }));
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "OTP_REQUIRED");
+
+            session.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "ActionRequiredReceipt",
+                    "action": {"__typename": "CaptchaChallenge"}
+                }}
+            }));
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "CAPTCHA_REQUIRED");
+            assert_eq!(outcome.raw_code, "CAPTCHA_REQUIRED");
+            assert!(outcome.captcha_required);
+            assert_ne!(outcome.response, "CARD_DECLINED");
+
+            let mut submit_session = test_session();
+            submit_session.capture_submit_json(&submit_json(
+                "SubmitSuccess",
+                Some(json!({
+                    "__typename": "ActionRequiredReceipt",
+                    "id": "receipt-2",
+                    "action": {"__typename": "CompletePaymentChallengeV2"}
+                })),
+                None,
+            ));
+            let outcome = classify_outcome(&submit_session, false);
+            assert_eq!(outcome.outcome, "approved");
+            assert_eq!(outcome.response, "OTP_REQUIRED");
+        }
+
+        #[test]
+        fn session_outcome_pending_poll_is_error_not_declined() {
+            let mut session = test_session();
+            session.capture_submit_json(&submit_json(
+                "SubmitSuccess",
+                Some(json!({"__typename": "ProcessingReceipt", "id": "receipt-3"})),
+                None,
+            ));
+            session.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "ProcessingReceipt",
+                    "pollDelay": 700
+                }}
+            }));
+            assert_eq!(session.captured_fields().receipt_poll_delay_ms, Some(700));
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "Poll timeout: receipt still pending");
+            assert_eq!(outcome.message, "Poll timeout: receipt still pending");
+            let rendered = outcome.to_json("411111|12|2026|123", "Not Used", "1.0s");
+            assert_eq!(rendered["Response"], "Poll timeout: receipt still pending");
+            assert_eq!(rendered["Charged"], "False");
+
+            session.capture_poll_json(&json!({
+                "data": {"receipt": {"__typename": "WaitingReceipt", "pollDelay": 800}}
+            }));
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_ne!(outcome.response, "CARD_DECLINED");
+            assert_eq!(outcome.response, "Poll timeout: receipt still pending");
+
+            let mut no_poll = test_session();
+            no_poll.capture_submit_json(&submit_json(
+                "SubmitSuccess",
+                Some(json!({"__typename": "ProcessingReceipt", "id": "receipt-4"})),
+                None,
+            ));
+            let outcome = classify_outcome(&no_poll, false);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "Submit accepted but no receipt");
+        }
+
+        #[test]
+        fn session_outcome_poll_graphql_error_is_error_and_stops_polling() {
+            let mut session = test_session();
+            session.capture_submit_json(&submit_json(
+                "SubmitSuccess",
+                Some(json!({"__typename": "ProcessingReceipt", "id": "receipt-5"})),
+                None,
+            ));
+            session.capture_poll_json(&json!({
+                "errors": [{"extensions": {"code": "INVALID_SESSION_TOKEN"}}]
+            }));
+            assert_eq!(
+                plan_poll(session.captured_fields(), 1, MAX_POLL_ATTEMPTS).decision,
+                PollDecision::Failed
+            );
+            let outcome = classify_outcome(&session, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "INVALID_SESSION_TOKEN");
+            assert_eq!(outcome.raw_code, "INVALID_SESSION_TOKEN");
+        }
+
+        #[test]
+        fn session_outcome_bot_and_checkpoint_errors_are_retryable_errors() {
+            assert_eq!(
+                sanitize_api_response("CAPTCHA_METADATA_MISSING", "CAPTCHA_METADATA_MISSING"),
+                "CAPTCHA_METADATA_MISSING"
+            );
+            for code in [
+                "CAPTCHA_METADATA_MISSING",
+                "CAPTCHA_REQUIRED",
+                "BOT_PROTECTION",
+                "CHECKPOINT_REQUIRED",
+            ] {
+                let mut session = test_session();
+                session.capture_submit_json(&submit_json(
+                    "SubmitRejected",
+                    None,
+                    Some(json!([{"code": code}])),
+                ));
+                let outcome = classify_outcome(&session, false);
+                assert_eq!(outcome.outcome, "error", "code {code}");
+                assert_eq!(outcome.response, code, "code {code}");
+                assert_eq!(outcome.raw_code, code, "code {code}");
+                assert_ne!(outcome.response, "CARD_DECLINED", "code {code}");
+                assert!(is_retryable_check_outcome(&outcome), "code {code}");
+                assert_eq!(check_outcome_stat_bucket(outcome.outcome), "error");
+                assert_eq!(
+                    outcome.to_json("411111|12|2026|123", "Not Used", "1.0s")["Code"],
+                    code
+                );
+            }
+
+            let mut checkpoint = test_session();
+            checkpoint.capture_submit_json(&submit_json("CheckpointDenied", None, None));
+            let outcome = classify_outcome(&checkpoint, false);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "CHECKPOINT_REQUIRED");
+            assert_eq!(outcome.raw_code, "CHECKPOINT_REQUIRED");
+            assert!(is_retryable_check_outcome(&outcome));
+
+            let mut poll_captcha = test_session();
+            poll_captcha.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {
+                        "__typename": "PaymentFailed",
+                        "code": "CAPTCHA_REQUIRED"
+                    }
+                }}
+            }));
+            let outcome = classify_outcome(&poll_captcha, true);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "CAPTCHA_REQUIRED");
+            assert_eq!(outcome.raw_code, "CAPTCHA_REQUIRED");
+            assert!(is_retryable_check_outcome(&outcome));
+
+            let mut submit_failed = test_session();
+            let mut failed = serde_json::Map::new();
+            failed.insert("__typename".to_string(), json!("SubmitFailed"));
+            failed.insert("reason".to_string(), json!("CAPTCHA_METADATA_MISSING"));
+            submit_failed.capture_submit_json(&json!({
+                "data": {"submitForCompletion": Value::Object(failed)}
+            }));
+            let outcome = classify_outcome(&submit_failed, false);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "CAPTCHA_METADATA_MISSING");
+            assert_eq!(outcome.raw_code, "CAPTCHA_METADATA_MISSING");
+
+            let mut declined = test_session();
+            declined.capture_poll_json(&json!({
+                "data": {"receipt": {
+                    "__typename": "FailedReceipt",
+                    "processingError": {
+                        "__typename": "PaymentFailed",
+                        "code": "CARD_DECLINED"
+                    }
+                }}
+            }));
+            let outcome = classify_outcome(&declined, true);
+            assert_eq!(outcome.outcome, "declined");
+            assert_eq!(outcome.response, "CARD_DECLINED");
+            assert!(!is_retryable_check_outcome(&outcome));
+
+            let mut pending_terms = test_session();
+            pending_terms.capture_submit_json(&submit_json(
+                "SubmitRejected",
+                None,
+                Some(json!([{"code": "WAITING_PENDING_TERMS"}])),
+            ));
+            let outcome = classify_outcome(&pending_terms, false);
+            assert_eq!(outcome.outcome, "error");
+            assert_eq!(outcome.response, "WAITING_PENDING_TERMS");
+            assert_eq!(outcome.raw_code, "WAITING_PENDING_TERMS");
+            assert!(is_retryable_check_outcome(&outcome));
         }
     }
 }
