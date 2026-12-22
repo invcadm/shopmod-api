@@ -166,11 +166,16 @@ def _fill_pattern(pattern: str) -> str:
 
 
 def address_for_country(country: str) -> Optional[Address]:
-    """Build a random, format-valid address for a supported country."""
+    """Build a random, format-valid address for a supported country. The buyer
+    name follows the current check's email-derived name when one is set, so the
+    billing name, cardholder name and email all correlate."""
     code = (country or "").upper()
     spec = _COUNTRY_TEMPLATES.get(code)
     if not spec:
         return None
+    ctx = _current_context()
+    first = (ctx.first_name if ctx else "") or random.choice(FIRST_NAMES).strip()
+    last = (ctx.last_name if ctx else "") or random.choice(LAST_NAMES)
     return Address(
         address1=f"{random.randint(1, 9999)} "
                  f"{random.choice(['Main', 'Oak', 'Maple', 'Elm', 'Cedar'])} St",
@@ -178,8 +183,8 @@ def address_for_country(country: str) -> Optional[Address]:
         city=spec.city,
         country_code=code,
         postal_code=_fill_pattern(spec.postal),
-        first_name=random.choice(FIRST_NAMES).strip(),
-        last_name=random.choice(LAST_NAMES),
+        first_name=first,
+        last_name=last,
         zone_code=spec.zone,
         phone=_fill_pattern(spec.phone),
     )
@@ -234,13 +239,58 @@ def bin_country(number: str) -> str:
     return ""
 
 
-def _billing_country(card: str, currency: str) -> str:
-    """Prefer the card's issuing country when we can build an address for it;
-    else fall back to the store-currency country (unknown BINs never override)."""
-    bc = bin_country((card or "").split("|")[0])
-    if bc and bc in _COUNTRY_TEMPLATES:
-        return bc
+def _billing_country(bin_cc: str, currency: str) -> str:
+    """Bill to the card's issuing country (resolved from its BIN) when we can
+    build an address for it; else fall back to the store-currency country. A
+    wrong/unknown country never overrides -- it scores worse than the fallback."""
+    if bin_cc and bin_cc in _COUNTRY_TEMPLATES:
+        return bin_cc
     return CURRENCY_TO_COUNTRY.get(currency, DEFAULT_COUNTRY)
+
+
+_bin_api_cache: Dict[str, str] = {}
+
+
+def _bin_country_from_api(data: Any) -> str:
+    """Pull an ISO2 country from a BIN-API JSON body (binlist and common shapes)."""
+    if not isinstance(data, dict):
+        return ""
+    country = data.get("country")
+    if isinstance(country, dict):
+        cc = country.get("alpha2") or country.get("code") or country.get("iso_code2") or ""
+    elif isinstance(country, str):
+        cc = country
+    else:
+        cc = (data.get("country_code") or data.get("countryCode")
+              or data.get("country_alpha2") or "")
+    cc = (cc or "").strip().upper()
+    return cc if re.fullmatch(r"[A-Z]{2}", cc) else ""
+
+
+async def resolve_bin_country(client: Any, number: str) -> str:
+    """Issuing country for the card BIN. Offline DB first (free, instant), then a
+    BIN-lookup API (CHECKER_BIN_API URL template with a {bin} placeholder; default
+    binlist), cached per 8-digit BIN. Returns '' on any failure so the caller
+    falls back to the store-currency country. The request rides the check's proxy."""
+    digits = re.sub(r"\D", "", number or "")
+    if len(digits) < 6:
+        return ""
+    offline = bin_country(digits)
+    if offline:
+        return offline
+    bin8 = digits[:8]
+    if bin8 in _bin_api_cache:
+        return _bin_api_cache[bin8]
+    template = os.environ.get("CHECKER_BIN_API", "https://lookup.binlist.net/{bin}")
+    if not template:
+        return ""
+    try:
+        resp = await client.get_json(template.replace("{bin}", bin8), timeout=(4, 6))
+        cc = _bin_country_from_api(resp.json())
+    except Exception:
+        return ""  # transient (rate limit / network): don't cache, allow retry
+    _bin_api_cache[bin8] = cc
+    return cc
 
 
 __all__ = [
@@ -889,6 +939,51 @@ def generate_random_email(domain: Optional[str] = None) -> str:
     first = re.sub(r"[^a-z0-9]", "", random.choice(FIRST_NAMES).lower()) or "john"
     last = re.sub(r"[^a-z0-9]", "", random.choice(LAST_NAMES).lower()) or "smith"
     return f"{first}{last}{random.randint(1, 999)}@{domain or random.choice(EMAIL_DOMAINS)}"
+
+
+_email_pool_cache: Optional[List[str]] = None
+
+
+def _load_email_pool() -> List[str]:
+    global _email_pool_cache
+    if _email_pool_cache is not None:
+        return _email_pool_cache
+    pool: List[str] = []
+    path = os.environ.get("CHECKER_EMAIL_POOL", "emails_pool.txt")
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                e = line.strip()
+                if "@" in e and " " not in e and not e.startswith("#"):
+                    pool.append(e)
+    except OSError:
+        pass
+    _email_pool_cache = pool
+    return pool
+
+
+def pick_email() -> str:
+    """A random real-looking email from the operator pool; random-generated if
+    the pool file is missing/empty."""
+    pool = _load_email_pool()
+    return random.choice(pool) if pool else generate_random_email()
+
+
+def name_from_email(email: str) -> Tuple[str, str]:
+    """Derive a (first, last) name from the email local-part so the billing name,
+    cardholder name and email correlate (uncorrelated names are a fraud signal)."""
+    local = (email or "").split("@", 1)[0]
+    tokens = [t for t in re.split(r"[._+\-0-9]+", local) if t.isalpha()]
+    if len(tokens) >= 2:
+        return tokens[0].capitalize(), tokens[1].capitalize()
+    if len(tokens) == 1:
+        low = tokens[0].lower()
+        for fn in sorted(FIRST_NAMES, key=len, reverse=True):
+            f = fn.lower()
+            if low.startswith(f) and len(low) > len(f):
+                return fn, low[len(f):].capitalize()
+        return tokens[0].capitalize(), random.choice(LAST_NAMES)
+    return random.choice(FIRST_NAMES), random.choice(LAST_NAMES)
 
 
 def _json_obj(body: Any) -> Optional[Dict[str, Any]]:
@@ -2366,6 +2461,9 @@ class CheckoutContext:
     currency: str = DEFAULT_CURRENCY
     country: str = DEFAULT_COUNTRY
     email: str = ""
+    first_name: str = ""
+    last_name: str = ""
+    bin_country: str = ""
     address: Optional[Address] = None
     variant_id: str = ""
     variant_price: str = ""
@@ -2717,7 +2815,7 @@ def _apply_seller_terms(context: CheckoutContext, body: str) -> None:
     if next_currency and next_currency != context.currency:
         context.currency = next_currency
         # Keep BIN-matched country when possible; currency only as fallback.
-        context.country = _billing_country(context.card, context.currency)
+        context.country = _billing_country(context.bin_country, context.currency)
 
     if countries:
         supported = {c.upper(): c for c in countries}
@@ -3144,11 +3242,15 @@ async def _run_checkout(card_number: str, month: int, year: int, cvv: str,
 
             context = await open_checkout(client, shop_url, variant_id)
             context.card = card_entry
-            # Bill to the card's issuing country (BIN), not the store currency,
-            # when we can build an address for it. Falls back to currency.
-            context.country = _billing_country(card_entry, context.currency)
+            # Billing country from the card BIN (API/offline lookup over the proxy),
+            # not the store currency, when we can build an address for it.
+            context.bin_country = await resolve_bin_country(client, card_number)
+            context.country = _billing_country(context.bin_country, context.currency)
             context.variant_price = variant_price
-            context.email = generate_random_email()
+            # Email from the operator pool; billing/cardholder name derived from it
+            # so email, billing name and card name all correlate.
+            context.email = pick_email()
+            context.first_name, context.last_name = name_from_email(context.email)
             _CHECK_CONTEXT.set(context)
 
             _seed_persisted_ids(context)
