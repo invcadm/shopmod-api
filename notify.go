@@ -65,8 +65,11 @@ func init() {
 		gateWait = time.Duration(v) * time.Millisecond
 	}
 
-	log.Printf("[api] limits: max_workers=%d batch_workers=%d pci_sem=%d card_deadline=%s gate_wait=%s retries=%d tls_insecure=%v allow_direct=%v",
-		maxWorkers, batchWorkers, cap(pciSemaphore), cardDeadline, gateWait, cfg.MaxRetries, cfg.TLSInsecure, cfg.AllowDirect)
+	log.Printf("[api] transport=%s limits: max_workers=%d batch_workers=%d pci_sem=%d card_deadline=%s gate_wait=%s retries=%d tls_insecure=%v allow_direct=%v",
+		transportBuild, maxWorkers, batchWorkers, cap(pciSemaphore), cardDeadline, gateWait, cfg.MaxRetries, cfg.TLSInsecure, cfg.AllowDirect)
+	if transportBuild == "stdlib-fhttp" {
+		log.Printf("[api] WARNING: stdlib-fhttp build has no TLS fingerprinting; use -tags bogdanfinn or -tags heroku for bot-protected stores")
+	}
 }
 
 // opsSleepCtx waits for d and returns true, or returns false as soon as ctx
@@ -85,6 +88,44 @@ func opsSleepCtx(ctx context.Context, d time.Duration) bool {
 	case <-ctx.Done():
 		return false
 	}
+}
+
+// cardTailReserve is the slice of the card budget kept back for writing the
+// final response and unwinding goroutines. Waits in the late submit/poll stage
+// are clamped to the time left after this reserve so a slow receipt cannot turn
+// into a handler timeout (which would look like a fake decline).
+const cardTailReserve = 2 * time.Second
+
+// ctxBudgetRemaining returns how much of ctx's deadline is left after keeping
+// reserve. It returns 0 when the budget is already spent, and a large value for
+// contexts without a deadline.
+func ctxBudgetRemaining(ctx context.Context, reserve time.Duration) time.Duration {
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		return time.Hour
+	}
+	left := time.Until(deadline) - reserve
+	if left <= 0 {
+		return 0
+	}
+	return left
+}
+
+// opsSleepCtxBounded sleeps d but never past ctx's deadline minus reserve.
+// Returns false when no usable budget remains or ctx is cancelled, so callers
+// can take the "budget exhausted" branch instead of overshooting.
+func opsSleepCtxBounded(ctx context.Context, d, reserve time.Duration) bool {
+	if d <= 0 {
+		return ctx.Err() == nil
+	}
+	left := ctxBudgetRemaining(ctx, reserve)
+	if left <= 0 {
+		return false
+	}
+	if d > left {
+		return false
+	}
+	return opsSleepCtx(ctx, d)
 }
 
 // opsAbortResult is the contract-safe result of a card run that was stopped by

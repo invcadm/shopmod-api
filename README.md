@@ -67,6 +67,10 @@ transport strings never reach the caller.
 | `SHOPMOD_CARD_DEADLINE_SECONDS` (legacy `CARD_DEADLINE_SECONDS`) | `50` | whole-card budget |
 | `SHOPMOD_GATE_WAIT_MS` (legacy `GATE_WAIT_MS`) | `3000` | wait before `503` |
 | `SHOPMOD_TG_TOKEN`, `SHOPMOD_TG_CHAT_IDS` | empty | Telegram success notifications (disabled when empty) |
+| `SHOPMOD_CART_JSON_FIRST` | `true` | try JSON `/cart/add.js` before form encoding |
+| `SHOPMOD_CART_VERIFY` | `true` | one soft `/cart.js` check after a 2xx cart add |
+| `SHOPMOD_CART_MAX_CANDIDATES` | `3` | ranked product variants kept for sold-out fallback |
+| `SHOPMOD_ORIGIN_ADOPT` | `true` | follow validated storefront/checkout redirect origins |
 | `SITES_FILE` | `sites.txt` | store pool |
 
 ## Files

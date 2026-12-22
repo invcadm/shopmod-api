@@ -557,6 +557,11 @@ var codeBotDetect = map[string]bool{
 // throttled submit, an unknown code, a transport failure -- is retryable, so
 // the last attempt does not turn an infrastructure hiccup into a dead card.
 func isRetryableCheck(res CheckResult) bool {
+	if res.NoRetry {
+		// Submit was already accepted or a challenge/pending receipt could
+		// have authorized the card: never resubmit the same card elsewhere.
+		return false
+	}
 	code := rawCodeValue(res.Code)
 	switch {
 	case isCodeApproved(code):

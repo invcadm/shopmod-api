@@ -24,8 +24,14 @@ import (
 	"github.com/bogdanfinn/tls-client/profiles"
 )
 
+// transportBuild identifies the compiled transport for startup diagnostics.
+const transportBuild = "stdlib-fhttp"
+
 // newBrowserClient builds the default HTTP client. The TLS profile is accepted
 // for signature parity with the bogdanfinn build but is not applied here.
+//
+// The supplied cookie jar is honoured so a proxy -> direct fallback keeps the
+// same Shopify cart/session cookies. A missing jar gets a fresh stdJar.
 func newBrowserClient(proxyURL string, _ profiles.ClientProfile, jar cookieJar, timeoutSeconds int) (browserClient, error) {
 	if timeoutSeconds <= 0 {
 		timeoutSeconds = 20
@@ -41,13 +47,15 @@ func newBrowserClient(proxyURL string, _ profiles.ClientProfile, jar cookieJar, 
 	if cfg.TLSInsecure {
 		tr.TLSClientConfig = &utls.Config{InsecureSkipVerify: true} // #nosec G402 -- opt-in via SHOPMOD_TLS_INSECURE
 	}
-	std := newStdJar()
+	if jar == nil {
+		jar = newStdJar()
+	}
 	c := &fhttp.Client{
 		Transport: tr,
-		Jar:       std,
+		Jar:       jar,
 		Timeout:   time.Duration(timeoutSeconds) * time.Second,
 	}
-	return &stdBrowserClient{client: c, jar: std}, nil
+	return &stdBrowserClient{client: c, jar: jar}, nil
 }
 
 func proxyFunc(raw string) func(*fhttp.Request) (*url.URL, error) {
@@ -60,7 +68,7 @@ func proxyFunc(raw string) func(*fhttp.Request) (*url.URL, error) {
 // stdBrowserClient adapts fhttp.Client + a cookie jar to browserClient.
 type stdBrowserClient struct {
 	client *fhttp.Client
-	jar    *stdJar
+	jar    cookieJar
 }
 
 func (c *stdBrowserClient) Do(req *fhttp.Request) (*fhttp.Response, error) {

@@ -9,11 +9,8 @@ import (
 )
 
 const (
-	// pollMaxAttempts is the number of PollForReceipt attempts.
-	// Python parity: shp.py 6445 (for poll_n in range(1, 9)).
-	pollMaxAttempts = 8
-
 	// pollWallClockLimit caps the total time spent polling one receipt.
+	// The card budget (minus cardTailReserve) is the tighter bound.
 	// Python parity: shp.py 6448 (60s guard -> STATUS_RETRY).
 	pollWallClockLimit = 60 * time.Second
 

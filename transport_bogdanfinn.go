@@ -15,6 +15,9 @@ import (
 	"github.com/bogdanfinn/tls-client/profiles"
 )
 
+// transportBuild identifies the compiled transport for startup diagnostics.
+const transportBuild = "bogdanfinn-tls-client"
+
 func newBrowserClient(proxyURL string, profile profiles.ClientProfile, jar cookieJar, timeoutSeconds int) (browserClient, error) {
 	if timeoutSeconds <= 0 {
 		timeoutSeconds = 20
