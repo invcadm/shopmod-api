@@ -3668,7 +3668,6 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 			"deliveryLines":                 buildDeliveryLines(requiresShipping),
 			"noDeliveryRequired":            noDeliveryReq,
 			"useProgressiveRates":           false,
-			"prefetchShippingRatesStrategy": nil,
 			"supportsSplitShipping":         true,
 		},
 		"deliveryExpectations": map[string]interface{}{"deliveryExpectationLines": []interface{}{}},
@@ -4322,7 +4321,6 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 				}},
 				"noDeliveryRequired":            []interface{}{},
 				"useProgressiveRates":           false,
-				"prefetchShippingRatesStrategy": nil,
 				"supportsSplitShipping":         true,
 			}
 		} else {
@@ -4825,7 +4823,6 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 			}},
 			"noDeliveryRequired":            []interface{}{},
 			"useProgressiveRates":           false,
-			"prefetchShippingRatesStrategy": nil,
 			"supportsSplitShipping":         true,
 		}
 	} else {
@@ -4853,7 +4850,6 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 			}},
 			"noDeliveryRequired":            []interface{}{},
 			"useProgressiveRates":           true,
-			"prefetchShippingRatesStrategy": nil,
 			"supportsSplitShipping":         true,
 		}
 	}
@@ -5386,7 +5382,6 @@ submitLoop:
 								}},
 								"noDeliveryRequired":            []interface{}{},
 								"useProgressiveRates":           false,
-								"prefetchShippingRatesStrategy": nil,
 								"supportsSplitShipping":         true,
 							},
 							"deliveryExpectations":  map[string]interface{}{"deliveryExpectationLines": []interface{}{}},
@@ -5439,7 +5434,6 @@ submitLoop:
 							}},
 							"noDeliveryRequired":            []interface{}{},
 							"useProgressiveRates":           false,
-							"prefetchShippingRatesStrategy": nil,
 							"supportsSplitShipping":         true,
 						}
 					}
@@ -5504,7 +5498,6 @@ submitLoop:
 							}},
 							"noDeliveryRequired":            []interface{}{},
 							"useProgressiveRates":           false,
-							"prefetchShippingRatesStrategy": nil,
 							"supportsSplitShipping":         true,
 						},
 						"deliveryExpectations":  map[string]interface{}{"deliveryExpectationLines": []interface{}{}},
@@ -5740,7 +5733,6 @@ submitLoop:
 							}},
 							"noDeliveryRequired":            []interface{}{},
 							"useProgressiveRates":           false,
-							"prefetchShippingRatesStrategy": nil,
 							"supportsSplitShipping":         true,
 						},
 						"deliveryExpectations":  map[string]interface{}{"deliveryExpectationLines": []interface{}{}},
