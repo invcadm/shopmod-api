@@ -393,11 +393,16 @@ async def fetch_product_feed(client: "AsyncTLSClient", shop_url: str) -> List[Di
 MIN_PRODUCT_PRICE = _env_float("MIN_PRODUCT_PRICE", 0.01)
 MAX_PRODUCT_PRICE = _env_float("MAX_PRODUCT_PRICE", 30.0)
 
-CHECKOUT_DEADLINE = _env_float("CHECKOUT_DEADLINE", 60.0)
+CHECKOUT_DEADLINE = _env_float("CHECKOUT_DEADLINE", 120.0)
 
-CONNECT_TIMEOUT = _env_float("CONNECT_TIMEOUT", 10.0)
-READ_TIMEOUT = _env_float("READ_TIMEOUT", 15.0)
-HTTP_GET_RETRIES = _env_int("HTTP_GET_RETRIES", 1)
+CONNECT_TIMEOUT = _env_float("CONNECT_TIMEOUT", 15.0)
+READ_TIMEOUT = _env_float("READ_TIMEOUT", 30.0)
+HTTP_GET_RETRIES = _env_int("HTTP_GET_RETRIES", 2)
+# POST retries resend identical bytes; Shopify checkout mutations dedupe on their
+# attempt/idempotency token, so retrying a transient network error can't double-submit.
+HTTP_POST_RETRIES = _env_int("HTTP_POST_RETRIES", 2)
+RETRY_BASE_DELAY = _env_float("RETRY_BASE_DELAY", 0.4)
+RETRY_MAX_DELAY = _env_float("RETRY_MAX_DELAY", 3.0)
 
 SPEED = _env_float("CHECKOUT_SPEED", 1.0)
 # Human-scale spacing: sub-second end-to-end checkout from one static IP reads
@@ -405,7 +410,7 @@ SPEED = _env_float("CHECKOUT_SPEED", 1.0)
 PACE_MIN_MS = _env_int("PACE_MIN_MS", 400)
 PACE_MAX_MS = _env_int("PACE_MAX_MS", 1200)
 
-POLL_DEADLINE = _env_float("POLL_DEADLINE", 8.0)
+POLL_DEADLINE = _env_float("POLL_DEADLINE", 20.0)
 POLL_MIN_DELAY_MS = _env_int("POLL_MIN_DELAY_MS", 120)
 POLL_MAX_DELAY_MS = _env_int("POLL_MAX_DELAY_MS", 300)
 POLL_NETWORK_RETRIES = _env_int("POLL_NETWORK_RETRIES", 3)
@@ -2177,6 +2182,30 @@ def _accept_language(country: str) -> str:
     return _COUNTRY_LANGUAGE.get((country or "").upper(), "en-US,en;q=0.9")
 
 
+# curl error codes that are transient transport hiccups through a flaky proxy /
+# network -- safe to retry. Never application-level rejections.
+#  7 couldn't connect · 16 HTTP/2 framing · 28 timeout · 35 SSL connect
+#  52 empty reply · 55 send failed · 56 recv failed (your top proxy error)
+#  58/59/60 cert/SSL · 92 HTTP/2 stream closed · 97 proxy CONNECT
+_RETRYABLE_CURL_CODES = frozenset({7, 16, 28, 35, 52, 55, 56, 58, 59, 60, 92, 97})
+
+
+def _is_retryable_net_error(exc: BaseException) -> bool:
+    code = getattr(exc, "code", None)
+    try:
+        if code is not None and int(code) in _RETRYABLE_CURL_CODES:
+            return True
+    except (TypeError, ValueError):
+        pass
+    msg = str(exc).lower()
+    return any(s in msg for s in (
+        "timed out", "timeout", "connection", "proxy", "reset by peer",
+        "receiving data", "sending data", "empty reply", "eof occurred",
+        "curl: (7", "curl: (16", "curl: (28", "curl: (35",
+        "curl: (52", "curl: (55", "curl: (56", "curl: (92", "curl: (97",
+    ))
+
+
 class AsyncTLSClient:
     def __init__(self, proxy_url: str = "", browser: Optional[str] = None,
                  timeout: Optional[Tuple[float, float]] = None):
@@ -2233,29 +2262,35 @@ class AsyncTLSClient:
         if browser:
             self.browser = browser
 
-    async def _get_with_retry(self, url: str, **kwargs: Any) -> Any:
+    async def _send(self, method: str, url: str, retries: int, **kwargs: Any) -> Any:
+        """One HTTP call with transient-error retries (exp backoff + jitter). Only
+        retries flaky-transport errors; application errors and non-net exceptions
+        propagate on the first try. POST resends identical bytes (idempotent via
+        Shopify's attempt token)."""
         kwargs.setdefault("timeout", self.timeout)
         last_exc: Optional[BaseException] = None
-        for attempt in range(max(1, HTTP_GET_RETRIES + 1)):
+        for attempt in range(max(0, retries) + 1):
             try:
+                if method == "POST":
+                    return await self.session.post(url, **kwargs)
                 return await self.session.get(url, **kwargs)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
                 last_exc = exc
-                if attempt >= max(0, HTTP_GET_RETRIES):
+                if attempt >= retries or not _is_retryable_net_error(exc):
                     raise
-                await asyncio.sleep(0.25 * (attempt + 1))
+                delay = min(RETRY_BASE_DELAY * (2 ** attempt), RETRY_MAX_DELAY)
+                await asyncio.sleep(delay + random.uniform(0, delay * 0.3))
         if last_exc is not None:
             raise last_exc
-        raise RuntimeError("GET failed without exception")
+        raise RuntimeError(f"{method} failed without exception")
 
     async def get(self, url: str, **kwargs: Any) -> Any:
-        return await self._get_with_retry(url, **kwargs)
+        return await self._send("GET", url, HTTP_GET_RETRIES, **kwargs)
 
     async def post(self, url: str, **kwargs: Any) -> Any:
-        kwargs.setdefault("timeout", self.timeout)
-        return await self.session.post(url, **kwargs)
+        return await self._send("POST", url, HTTP_POST_RETRIES, **kwargs)
 
     async def get_json(self, url: str, **kwargs: Any) -> Any:
         """GET with JSON negotiation headers (products.json, GraphQL, PCI)."""
@@ -2269,7 +2304,7 @@ class AsyncTLSClient:
             **self.fingerprint_headers(),
         }
         headers.update(kwargs.pop("headers", None) or {})
-        return await self._get_with_retry(url, headers=headers, **kwargs)
+        return await self._send("GET", url, HTTP_GET_RETRIES, headers=headers, **kwargs)
 
     def fingerprint_headers(self) -> Dict[str, str]:
         # curl_cffi's impersonation already sends correct, version-matched client
@@ -2360,7 +2395,7 @@ def _looks_like_html(body: str, content_type: str = "") -> bool:
 
 async def _fetch_products_page(client: AsyncTLSClient, shop_url: str, page: int) -> List[Dict[str, Any]]:
     url = f"{shop_url}/products.json?limit=250&page={page}"
-    for attempt in range(2):
+    for attempt in range(3):
         response = await client.get_json(url)
         if response is None:
             raise StepError(Step.PRODUCT, "products.json returned no response", retryable=True)
@@ -2369,7 +2404,7 @@ async def _fetch_products_page(client: AsyncTLSClient, shop_url: str, page: int)
             raise StepError(Step.PRODUCT, "products.json returned 430 (security block)",
                             retryable=False)
         if response.status_code == 429:
-            if attempt:
+            if attempt >= 2:
                 raise StepError(Step.PRODUCT, "products.json returned 429 (rate limited)",
                                 retryable=True)
             retry_after = resp_headers.get("Retry-After") or "3"
