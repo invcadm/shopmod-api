@@ -5,7 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ape.py .
+COPY ape.py sites.txt ./
 
 EXPOSE 8081
 

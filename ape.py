@@ -3507,11 +3507,164 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="api", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
+# --------------------------------------------------------------------------- #
+# legacy Go-API compatibility routes
+# --------------------------------------------------------------------------- #
+
+_LEGACY_SITES: Optional[List[str]] = None
+
+
+def _legacy_site_pool() -> List[str]:
+    global _LEGACY_SITES
+    if _LEGACY_SITES is not None:
+        return _LEGACY_SITES
+    path = _env_str("SITES_FILE", "sites.txt")
+    sites: List[str] = []
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                raw = line.strip()
+                if not raw or raw.startswith("#"):
+                    continue
+                if "|" in raw:
+                    raw = raw.split("|", 1)[0].strip()
+                if not raw:
+                    continue
+                if "://" not in raw:
+                    raw = "https://" + raw
+                sites.append(raw.rstrip("/"))
+    except OSError:
+        _log.warning("legacy sites file %s is not readable", path)
+    _LEGACY_SITES = sites
+    return sites
+
+
+def _parse_legacy_params(request: Request) -> Tuple[str, str, str]:
+    card = ""
+    site = ""
+    proxy = ""
+    try:
+        pairs = urllib.parse.parse_qsl(request.url.query or "", keep_blank_values=True)
+    except Exception:
+        pairs = []
+    for key, value in pairs:
+        lk = key.strip().lower()
+        if lk in ("cc", "card") and value:
+            card = value.strip()
+        elif lk == "proxy":
+            proxy = value.strip()
+        elif lk == "site":
+            site = value.strip()
+        elif not card and not value and ("|" in key or len(key) >= 13):
+            card = key.strip()
+    if not card:
+        # Also accept the old cc=... query and JSON form.
+        card = (request.query_params.get("cc") or "").strip()
+    return card, site, proxy
+
+
+def _legacy_proxy_label(proxy: str) -> str:
+    raw = (proxy or "").strip()
+    if not raw:
+        return "Not Used"
+    parsed = urllib.parse.urlsplit(raw if "://" in raw else "http://" + raw)
+    if parsed.hostname:
+        host = parsed.hostname
+        try:
+            port = parsed.port
+        except ValueError:
+            port = None
+        return f"{host}:{port} - Live" if port else f"{host} - Live"
+    if "@" in raw:
+        raw = raw.rsplit("@", 1)[1]
+    return f"{raw} - Live"
+
+
+def _legacy_price(price: str) -> str:
+    raw = (price or "").strip()
+    if not raw or raw == "-":
+        return "? USD"
+    match = re.match(r"^([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z]{3})$", raw)
+    if match:
+        return f"{match.group(1)} {match.group(2).upper()}"
+    if raw.upper().endswith("USD") and " " not in raw:
+        return f"{raw[:-3]} USD"
+    if " " not in raw:
+        return f"{raw} USD"
+    return raw
+
+
+def render_legacy(attempt: Attempt, card: str, site: str, proxy: str,
+                  elapsed: float) -> JSONResponse:
+    status = attempt.status
+    code = _clean_text(attempt.code, 160) or "UNKNOWN"
+    if status == "charged":
+        code = "ORDER_PLACED"
+    elif status == "approved" and "3DS" in code.upper():
+        code = "3DS_REQUIRED"
+    return JSONResponse({
+        "Response": code,
+        "Message": "Payment Successful" if status == "charged" else code,
+        "Code": _clean_text(attempt.code, 160) or code,
+        "Site": site,
+        "Proxy": _legacy_proxy_label(proxy),
+        "CC": card,
+        "Price": _legacy_price(attempt.price),
+        "Gate": attempt.gateway or "Shopify Payments",
+        "Charged": "True" if status == "charged" else "False",
+        "Approved": "True" if status == "approved" else "False",
+        "Time": f"{elapsed:.1f}s",
+    })
+
+
+async def _execute_check(cc: str, site: str, proxy: str) -> Tuple[Attempt, float]:
+    started = time.monotonic()
+    _bump("active")
+    _bump("total")
+    try:
+        async with SEMAPHORE:
+            try:
+                attempt = await asyncio.wait_for(
+                    run_attempt(cc, site, proxy),
+                    timeout=SETTINGS.request_timeout,
+                )
+            except asyncio.TimeoutError:
+                attempt = Attempt(
+                    status="error",
+                    code=f"TIMEOUT ({SETTINGS.request_timeout:.0f}s)",
+                    retry=True,
+                )
+            except Exception as exc:  # noqa: BLE001
+                attempt = Attempt(
+                    status="error",
+                    code=f"{type(exc).__name__}: {exc}"[:150],
+                    retry=True,
+                )
+    finally:
+        _bump("active", -1)
+    elapsed = round(time.monotonic() - started, 2)
+    if attempt.retry:
+        _log.info("%s|RETRY:%s", mask_card(cc), attempt.code[:80])
+        _bump("errors")
+    else:
+        _bump({"charged": "charged", "approved": "approved",
+               "declined": "declined"}.get(attempt.status, "errors"))
+    return attempt, elapsed
+
+
 @app.get("/checks")
+@app.get("/health")
+@app.get("/stats")
 async def route_status() -> JSONResponse:
     return JSONResponse({"ok": True, "api": "api", **STATS})
 
 
+@app.get("/debug/device")
+async def route_debug_device() -> JSONResponse:
+    return JSONResponse({"ok": True, "runtime": "python"})
+
+
+@app.api_route("/shopify/v1/check", methods=["GET", "POST"])
 @app.api_route("/check", methods=["GET", "POST"])
 async def route_check(
     request: Request,
@@ -3578,6 +3731,34 @@ async def route_check(
                "declined": "declined"}.get(attempt.status, "errors"))
 
     return render(attempt, cc, site, elapsed)
+
+
+@app.get("/")
+async def route_check_legacy(request: Request) -> JSONResponse:
+    if not _authorized(request):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    if not LIMITER.allow(_client_ip(request)):
+        return JSONResponse({"error": "rate limited"}, status_code=429)
+    if memory_exceeded():
+        return JSONResponse({"error": "Server is busy"}, status_code=503)
+
+    cc, requested_site, proxy = _parse_legacy_params(request)
+    if not cc:
+        return JSONResponse({"error": "Missing CC. Use: /?CC|MM|YY|CVV&proxy=host:port:user:pass"}, status_code=400)
+    if len(cc) > 64 or len(requested_site) > 300 or len(proxy) > 300:
+        return JSONResponse({"error": "Invalid input length"}, status_code=400)
+
+    site = requested_site.strip()
+    if not site:
+        sites = _legacy_site_pool()
+        if not sites:
+            return JSONResponse({"error": "No sites loaded"}, status_code=503)
+        site = random.choice(sites)
+    elif "://" not in site:
+        site = "https://" + site.rstrip("/")
+
+    attempt, elapsed = await _execute_check(cc, site, proxy)
+    return render_legacy(attempt, cc, site, proxy, elapsed)
 
 
 def main() -> None:
