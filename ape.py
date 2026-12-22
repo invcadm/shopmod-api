@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextlib
 import contextvars
 import datetime as _dt
+import gzip
 import ipaddress
 import json
 import logging
@@ -944,6 +946,15 @@ def generate_random_email(domain: Optional[str] = None) -> str:
 _email_pool_cache: Optional[List[str]] = None
 
 
+def _parse_email_pool_text(text: str) -> List[str]:
+    pool: List[str] = []
+    for line in text.splitlines():
+        e = line.strip()
+        if "@" in e and " " not in e and not e.startswith("#"):
+            pool.append(e)
+    return pool
+
+
 def _load_email_pool() -> List[str]:
     global _email_pool_cache
     if _email_pool_cache is not None:
@@ -952,12 +963,20 @@ def _load_email_pool() -> List[str]:
     path = os.environ.get("CHECKER_EMAIL_POOL", "emails_pool.txt")
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                e = line.strip()
-                if "@" in e and " " not in e and not e.startswith("#"):
-                    pool.append(e)
+            pool = _parse_email_pool_text(fh.read())
     except OSError:
         pass
+    if not pool:
+        enc_path = os.environ.get("CHECKER_EMAIL_POOL_ENCRYPTED", "emails_pool.enc")
+        key_b64 = os.environ.get("EMAIL_POOL_KEY", "").strip()
+        if key_b64:
+            try:
+                from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+                raw = open(enc_path, "rb").read()
+                plain = AESGCM(base64.b64decode(key_b64)).decrypt(raw[:12], raw[12:], None)
+                pool = _parse_email_pool_text(gzip.decompress(plain).decode("utf-8", "ignore"))
+            except Exception:
+                pool = []
     _email_pool_cache = pool
     return pool
 
