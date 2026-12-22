@@ -83,6 +83,12 @@ func (c *stdBrowserClient) SetCookies(u *url.URL, cookies []*fhttp.Cookie) {
 	c.jar.SetCookies(u, cookies)
 }
 
+func (c *stdBrowserClient) CloseIdleConnections() {
+	if c.client != nil {
+		c.client.CloseIdleConnections()
+	}
+}
+
 // stdJar is a minimal, race-safe, in-memory cookie jar keyed by host.
 type stdJar struct {
 	mu      sync.Mutex

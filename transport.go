@@ -98,6 +98,7 @@ type browserClient interface {
 	Do(req *fhttp.Request) (*fhttp.Response, error)
 	GetCookies(u *url.URL) []*fhttp.Cookie
 	SetCookies(u *url.URL, cookies []*fhttp.Cookie)
+	CloseIdleConnections()
 }
 
 // cookieJar is the per-attempt cookie store. Each checkout attempt gets its own

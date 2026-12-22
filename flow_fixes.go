@@ -226,6 +226,7 @@ func fetchProductsPathWith(ctx context.Context, domain, path, proxyStr string, u
 		if err != nil {
 			return nil, "", 0, err
 		}
+		defer client.CloseIdleConnections()
 		reqURL := base + path
 		req, err := fhttp.NewRequest("GET", reqURL, nil)
 		if err != nil {
@@ -348,6 +349,7 @@ func fetchTextPathWith(ctx context.Context, domain, path, proxyStr string, uap U
 		if err != nil {
 			return nil, "", err
 		}
+		defer client.CloseIdleConnections()
 		reqURL := base + path
 		req, err := fhttp.NewRequest("GET", reqURL, nil)
 		if err != nil {

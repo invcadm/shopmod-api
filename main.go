@@ -2708,6 +2708,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 	if err != nil {
 		return CheckResult{Success: false, Response: "TLS client error: " + err.Error(), Gateway: gateway, Price: totalPrice, Currency: currency}
 	}
+	defer client.CloseIdleConnections()
 	deliveryRetried := false
 
 	var productCandidates []*ProductResult
@@ -2741,6 +2742,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 	// the same dead-proxy timeout and the card hits the 25s handler deadline.
 	if proxyURL != "" && proxyBad(proxyURL) {
 		if directClient, derr := newFallbackClient(ua.TLS, jar, 7); derr == nil {
+			defer directClient.CloseIdleConnections()
 			log.Printf("[proxy] %s failed product fetch - using DIRECT for the rest of this card", apiProxyDisplay(proxyStr))
 			client = directClient
 			proxyURL = ""
@@ -3056,6 +3058,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 			// Retry without proxy for this candidate before burning the next one.
 			markProxyBadIfFault(proxyURL, res.Err)
 			if clientNP, npErr := newFallbackClient(ua.TLS, jar, 7); npErr == nil {
+				defer clientNP.CloseIdleConnections()
 				res2 := doCartAdd(clientNP, variantID, cartReferer)
 				if res2.OK {
 					client = clientNP // use the no-proxy client going forward
@@ -3125,6 +3128,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 			markProxyBadIfFault(proxyURL, err)
 			clientNPco, npcoErr := newFallbackClient(ua.TLS, jar, 7)
 			if npcoErr == nil {
+				defer clientNPco.CloseIdleConnections()
 				chkReq2, _ := fhttp.NewRequest("POST", checkoutEndpoint, nil)
 				chkReq2.Header = chkReq.Header
 				chkReq2 = chkReq2.WithContext(ctx)
@@ -3207,6 +3211,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 		// A checkout page without a token is usually a store-side challenge
 		// (login/captcha), not a dead proxy: do not poison the proxy here.
 		if directClient, derr := newFallbackClient(ua.TLS, jar, 7); derr == nil {
+			defer directClient.CloseIdleConnections()
 			req2, _ := fhttp.NewRequest("POST", checkoutEndpoint, nil)
 			req2.Header = chkReq.Header
 			req2 = req2.WithContext(ctx)
@@ -4425,6 +4430,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 		log.Printf("[VAULT] client build failed: %v", vaultClientErr)
 		return CheckResult{Success: false, Response: "Vault: TLS client error: " + vaultClientErr.Error(), Gateway: gateway, Price: totalPrice, Currency: currency}
 	}
+	defer vaultClient.CloseIdleConnections()
 
 	// primeVaultCF loads card_fields.js through the same client that will POST
 	// to /sessions, so Cloudflare issues its bot-management cookies on that
@@ -4639,6 +4645,7 @@ func processCardTraced(ctx context.Context, cc, mes, ano, cvv, siteURL string, p
 				directVaultClient = nil
 			}
 			if directVaultClient != nil {
+				defer directVaultClient.CloseIdleConnections()
 				// Prime CF cookies on the direct path
 				primeVaultCF(directVaultClient, "direct")
 				// One direct attempt: if the vault is unreachable on both the
