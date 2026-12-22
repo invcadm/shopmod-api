@@ -251,6 +251,8 @@ def _billing_country(bin_cc: str, currency: str) -> str:
 
 
 _bin_api_cache: Dict[str, str] = {}
+_bin_api_fails = 0
+_bin_api_off = False
 
 
 def _bin_country_from_api(data: Any) -> str:
@@ -283,14 +285,23 @@ async def resolve_bin_country(client: Any, number: str) -> str:
     bin8 = digits[:8]
     if bin8 in _bin_api_cache:
         return _bin_api_cache[bin8]
+    global _bin_api_fails, _bin_api_off
+    if _bin_api_off:
+        return ""  # API proved unreachable this run -> stop taxing every check
     template = os.environ.get("CHECKER_BIN_API", "https://lookup.binlist.net/{bin}")
     if not template:
         return ""
     try:
-        resp = await client.get_json(template.replace("{bin}", bin8), timeout=(4, 6))
+        # Best-effort: ONE short attempt, no retries. Routing a retried lookup
+        # through a flaky proxy to binlist added ~18s to every check -> timeouts.
+        resp = await client._send("GET", template.replace("{bin}", bin8), 0, timeout=(3, 4))
         cc = _bin_country_from_api(resp.json())
     except Exception:
-        return ""  # transient (rate limit / network): don't cache, allow retry
+        _bin_api_fails += 1
+        if _bin_api_fails >= 5:
+            _bin_api_off = True
+        return ""
+    _bin_api_fails = 0
     _bin_api_cache[bin8] = cc
     return cc
 
@@ -2184,10 +2195,12 @@ def _accept_language(country: str) -> str:
 
 # curl error codes that are transient transport hiccups through a flaky proxy /
 # network -- safe to retry. Never application-level rejections.
-#  7 couldn't connect · 16 HTTP/2 framing · 28 timeout · 35 SSL connect
-#  52 empty reply · 55 send failed · 56 recv failed (your top proxy error)
-#  58/59/60 cert/SSL · 92 HTTP/2 stream closed · 97 proxy CONNECT
-_RETRYABLE_CURL_CODES = frozenset({7, 16, 28, 35, 52, 55, 56, 58, 59, 60, 92, 97})
+#  7 couldn't connect · 16 HTTP/2 framing · 35 SSL connect · 52 empty reply
+#  55 send failed · 56 recv failed (your top proxy error) · 58/59/60 cert/SSL
+#  92 HTTP/2 stream closed · 97 proxy CONNECT
+# NOT 28 (timeout): a read-timeout on a slow proxy just times out again on retry,
+# tripling wall-clock (3x30s) and causing the "continuous timeout" grind. Fail fast.
+_RETRYABLE_CURL_CODES = frozenset({7, 16, 35, 52, 55, 56, 58, 59, 60, 92, 97})
 
 
 def _is_retryable_net_error(exc: BaseException) -> bool:
@@ -2199,9 +2212,9 @@ def _is_retryable_net_error(exc: BaseException) -> bool:
         pass
     msg = str(exc).lower()
     return any(s in msg for s in (
-        "timed out", "timeout", "connection", "proxy", "reset by peer",
+        "connection", "proxy", "reset by peer",
         "receiving data", "sending data", "empty reply", "eof occurred",
-        "curl: (7", "curl: (16", "curl: (28", "curl: (35",
+        "curl: (7", "curl: (16", "curl: (35",
         "curl: (52", "curl: (55", "curl: (56", "curl: (92", "curl: (97",
     ))
 
