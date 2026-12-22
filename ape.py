@@ -2232,8 +2232,13 @@ class AsyncTLSClient:
             impersonate=self.browser if self.browser in BROWSER_MAP else DEFAULT_BROWSER,
             timeout=self.timeout,
             curl_options={
-                CurlOpt.CONNECTTIMEOUT: int(CONNECT_TIMEOUT),
-                CurlOpt.TIMEOUT: int(CHECKOUT_DEADLINE),
+                # Do NOT set CurlOpt.TIMEOUT/CONNECTTIMEOUT here: curl_cffi applies
+                # session curl_options AFTER the per-request timeout tuple ("after
+                # all others", utils.py), so they overwrite the (connect,read)
+                # tuple's MS caps -- making EVERY request's hard cap = CHECKOUT_DEADLINE
+                # (120s) instead of 45s (Shopify) / 7s (BIN). That is why fast, live
+                # proxies still "timeout": any stalled/dripping response ran the full
+                # deadline. Let the per-call timeout tuple govern.
                 CurlOpt.LOW_SPEED_LIMIT: 1,
                 CurlOpt.LOW_SPEED_TIME: 30,
                 # Verify TLS by default. Set CHECKER_VERIFY_SSL=0 to relax for
@@ -2904,7 +2909,9 @@ def _apply_seller_terms(context: CheckoutContext, body: str) -> None:
 def _terms_pending(seller: Dict[str, Any]) -> bool:
     if not isinstance(seller, dict):
         return False
-    for key in ("delivery", "deliveryExpectations", "tax", "duty", "payment"):
+    # NOT "payment": it stays PendingTerms until the card is submitted, so gating
+    # on it here forces all 8 wait-loop iterations (8 extra proposals) every check.
+    for key in ("delivery", "deliveryExpectations", "tax", "duty"):
         node = seller.get(key)
         if isinstance(node, dict) and node.get("__typename") == "PendingTerms":
             return True
@@ -3629,7 +3636,9 @@ class Settings:
 
     @classmethod
     def load(cls) -> "Settings":
-        checkout_deadline = _env_float("CHECKOUT_DEADLINE", 60.0)
+        # Single source of truth: the engine's own deadline (module-level,
+        # env-driven), so main's wait_for can't fire before the engine's.
+        checkout_deadline = CHECKOUT_DEADLINE
         return cls(
             # One port, one precedence order. CHECKER_PORT wins over PORT so a
             # supervisor can pin it without fighting the platform default.
