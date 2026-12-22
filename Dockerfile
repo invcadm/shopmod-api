@@ -1,27 +1,12 @@
-FROM golang:1.27-alpine AS builder
+FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY go.mod go.sum ./
-RUN go mod download
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY *.go ./
-COPY user-agent.json addresses.json sites.txt ./
-COPY testdata ./testdata
-
-RUN CGO_ENABLED=0 go test -tags bogdanfinn ./...
-
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -tags bogdanfinn -ldflags="-s -w" -o checker .
-
-FROM alpine:3.20
-
-RUN apk add --no-cache ca-certificates tzdata
-
-WORKDIR /app
-COPY --from=builder /app/checker .
-COPY --from=builder /app/sites.txt .
+COPY ape.py .
 
 EXPOSE 8081
 
-CMD ["./checker"]
+CMD ["python", "ape.py"]
