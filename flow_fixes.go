@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"math/rand"
 	"net/url"
 	"regexp"
@@ -242,9 +243,9 @@ func fetchProductsPathWith(ctx context.Context, domain, path, proxyStr string, u
 		}
 		applyUA(req.Header, uap)
 
-		fetchTimeout := 6 * time.Second
+		fetchTimeout := 5 * time.Second
 		if px != "" {
-			fetchTimeout = 4 * time.Second
+			fetchTimeout = 6 * time.Second
 		}
 		fctx, cancel := context.WithTimeout(ctx, fetchTimeout)
 		defer cancel()
@@ -305,6 +306,7 @@ func fetchProductsPathWith(ctx context.Context, domain, path, proxyStr string, u
 	if proxyURL != "" {
 		products, finalURL, status, fetchErr = tryFetch(proxyURL)
 		if fetchErr != nil && ctx.Err() == nil {
+			log.Printf("[proxy] product fetch failed %s: %s", apiProxyDisplay(proxyStr), proxyErrText(proxyURL, fetchErr))
 			markProxyBadIfFault(proxyURL, fetchErr)
 		}
 	}

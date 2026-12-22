@@ -6184,6 +6184,48 @@ func proxyKey(proxyURL string) string {
 	return strings.TrimSpace(proxyURL)
 }
 
+const (
+	// Hard auth/quota failures mean the proxy session itself is unusable.
+	proxyAuthCooldown = 2 * time.Minute
+	// Transient connect/timeout failures are retried after a short pause so
+	// a slow moment does not remove every proxy in the pool from rotation
+	// for two minutes and force the whole worker pool onto DIRECT.
+	proxyTransientCooldown = 15 * time.Second
+)
+
+// proxyErrText returns an error string safe for logs (no proxy credentials).
+func proxyErrText(proxyURL string, err error) string {
+	if err == nil {
+		return ""
+	}
+	s := err.Error()
+	if proxyURL != "" {
+		if u, perr := url.Parse(proxyURL); perr == nil {
+			if u.User != nil {
+				if pw, ok := u.User.Password(); ok && pw != "" {
+					s = strings.ReplaceAll(s, pw, "***")
+				}
+				if user := u.User.Username(); user != "" {
+					s = strings.ReplaceAll(s, user, "***")
+				}
+			}
+			s = strings.ReplaceAll(s, proxyURL, apiProxyDisplay(proxyURL))
+		}
+	}
+	if len(s) > 220 {
+		s = s[:220]
+	}
+	return s
+}
+
+func coolProxyDown(proxyURL string, d time.Duration, err error) {
+	if proxyURL == "" || d <= 0 {
+		return
+	}
+	log.Printf("[proxy] cooling down %s for %s: %s", apiProxyDisplay(proxyURL), d, proxyErrText(proxyURL, err))
+	markProxyBadFor(proxyURL, d)
+}
+
 // proxyFaultTTL classifies a proxy error. Only proxy/transport faults may
 // poison the proxy: a store-side HTTP 4xx/5xx (429, 422, 401, sold out) is
 // the site's answer, not a dead egress.
@@ -6195,13 +6237,13 @@ func proxyFaultTTL(err error) time.Duration {
 	switch {
 	case strings.Contains(s, "402") || strings.Contains(s, "407") ||
 		strings.Contains(s, "proxy authentication") || strings.Contains(s, "payment required"):
-		return 2 * time.Minute
+		return proxyAuthCooldown
 	case strings.Contains(s, "connection refused") ||
 		strings.Contains(s, "no such host") || strings.Contains(s, "proxyconnect") ||
 		strings.Contains(s, "proxy_") || strings.Contains(s, "conn_err") ||
 		strings.Contains(s, "dial ") || strings.Contains(s, "tls handshake") ||
 		strings.Contains(s, "timeout"):
-		return 2 * time.Minute
+		return proxyTransientCooldown
 	}
 	return 0
 }
@@ -6232,12 +6274,12 @@ func markProxyBadIfFault(proxyURL string, err error) {
 			strings.Contains(ls, "dial timeout") ||
 			(strings.Contains(ls, "dial tcp") && strings.Contains(ls, "timeout"))
 		if proxyTimeout {
-			markProxyBadFor(proxyURL, 2*time.Minute)
+			coolProxyDown(proxyURL, proxyTransientCooldown, err)
 		}
 		return
 	}
 	if d := proxyFaultTTL(err); d > 0 {
-		markProxyBadFor(proxyURL, d)
+		coolProxyDown(proxyURL, d, err)
 	}
 }
 

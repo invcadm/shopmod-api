@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -38,4 +39,24 @@ func TestProxyConnectTimeoutMarksCooldown(t *testing.T) {
 	if d := proxyFaultTTL(errors.New("HTTP 407 Proxy Authentication Required")); d <= 0 || d > 2*time.Minute {
 		t.Fatalf("407 cooldown = %s, want >0 and <=2m", d)
 	}
+	if d := proxyFaultTTL(errors.New("dial tcp 203.0.113.1:8080: i/o timeout")); d <= 0 || d > 30*time.Second {
+		t.Fatalf("transient timeout cooldown = %s, want >0 and <=30s", d)
+	}
+}
+
+func TestProxyErrTextRedactsCredentials(t *testing.T) {
+	proxy := "http://secretuser:secretpass@proxy.example.test:8080"
+	got := proxyErrText(proxy, errors.New("dial "+proxy+": i/o timeout"))
+	if got == "" || containsAny(got, "secretuser", "secretpass") {
+		t.Fatalf("proxy error text leaked credentials: %q", got)
+	}
+}
+
+func containsAny(s string, subs ...string) bool {
+	for _, sub := range subs {
+		if strings.Contains(s, sub) {
+			return true
+		}
+	}
+	return false
 }
