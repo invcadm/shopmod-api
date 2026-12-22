@@ -6176,21 +6176,12 @@ func buildResult(ccRaw string, res CheckResult, elapsed string, site string, pro
 	}
 }
 
-// proxyKey identifies a proxy without the rotating password so a credential
-// rotation does not create a second cache entry for the same host/user.
+// proxyKey identifies a proxy by its full URL (including the password/session).
+// Rotating-credential pools reuse host:user with a fresh password per request;
+// collapsing them to host|user let one dead session poison every live rotation
+// and force DIRECT fallback (429/CAPTCHA).
 func proxyKey(proxyURL string) string {
-	if proxyURL == "" {
-		return ""
-	}
-	u, err := url.Parse(proxyURL)
-	if err != nil || u.Host == "" {
-		return proxyURL
-	}
-	user := ""
-	if u.User != nil {
-		user = u.User.Username()
-	}
-	return u.Host + "|" + user
+	return strings.TrimSpace(proxyURL)
 }
 
 // proxyFaultTTL classifies a proxy error. Only proxy/transport faults may
@@ -6204,11 +6195,12 @@ func proxyFaultTTL(err error) time.Duration {
 	switch {
 	case strings.Contains(s, "402") || strings.Contains(s, "407") ||
 		strings.Contains(s, "proxy authentication") || strings.Contains(s, "payment required"):
-		return 30 * time.Minute
-	case strings.Contains(s, "timeout") || strings.Contains(s, "connection refused") ||
+		return 2 * time.Minute
+	case strings.Contains(s, "connection refused") ||
 		strings.Contains(s, "no such host") || strings.Contains(s, "proxyconnect") ||
 		strings.Contains(s, "proxy_") || strings.Contains(s, "conn_err") ||
-		strings.Contains(s, "dial ") || strings.Contains(s, "tls handshake"):
+		strings.Contains(s, "dial ") || strings.Contains(s, "tls handshake") ||
+		strings.Contains(s, "timeout"):
 		return 2 * time.Minute
 	}
 	return 0
@@ -6217,9 +6209,31 @@ func proxyFaultTTL(err error) time.Duration {
 // markProxyBadIfFault only cools down a proxy for a real egress fault.
 //
 // A card-budget abort is not an egress fault: the request was cancelled by
-// this process, so it must never poison the proxy.
+// this process, so it must never poison the proxy. An ordinary store-response
+// timeout is also per-request, not a dead proxy; only a timeout clearly from
+// the proxy/connect path cools the proxy down.
 func markProxyBadIfFault(proxyURL string, err error) {
+	if err == nil || proxyURL == "" {
+		return
+	}
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return
+	}
+	ls := strings.ToLower(err.Error())
+	var te interface{ Timeout() bool }
+	timeoutLike := (errors.As(err, &te) && te.Timeout()) ||
+		strings.Contains(ls, "timeout") || strings.Contains(ls, "deadline exceeded") ||
+		strings.Contains(ls, "awaiting headers")
+	if timeoutLike {
+		proxyTimeout := strings.Contains(ls, "proxy") ||
+			strings.Contains(ls, "proxyconnect") ||
+			strings.Contains(ls, "connect timeout") ||
+			strings.Contains(ls, "connection timeout") ||
+			strings.Contains(ls, "dial timeout") ||
+			(strings.Contains(ls, "dial tcp") && strings.Contains(ls, "timeout"))
+		if proxyTimeout {
+			markProxyBadFor(proxyURL, 2*time.Minute)
+		}
 		return
 	}
 	if d := proxyFaultTTL(err); d > 0 {
