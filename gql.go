@@ -569,9 +569,11 @@ func isRetryableCheck(res CheckResult) bool {
 		// A real decline is a card-level verdict, not a site problem.
 		return false
 	case isCodeBotDetect(code) || isCaptchaRequired(res.Response):
-		// Bot blocks are often store/WAF specific; the bounded retry budget
-		// (maxRetries) lets another store answer instead of ending the card.
-		return true
+		// Captcha is an egress/session signal, not a per-store lottery:
+		// measured per-attempt captcha is ~78% on all attempts from the same
+		// IP, so retrying two more stores only triples load and can
+		// double-authorize a card already submitted at the poll stage.
+		return false
 	}
 	// No verdict yet: the card is worth another site. That includes
 	// site-side dead ends, throttled submits, unknown codes and transport

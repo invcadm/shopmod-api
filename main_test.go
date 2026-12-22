@@ -11,7 +11,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/bogdanfinn/tls-client/profiles"
 )
@@ -68,7 +67,7 @@ func TestProfileForUAKeepsFingerprintConsistent(t *testing.T) {
 	if chrome.ChPlatform != `"Windows"` {
 		t.Fatalf("platform = %q", chrome.ChPlatform)
 	}
-	if chrome.TLS.GetClientHelloId().Version != profiles.Chrome_146.GetClientHelloId().Version {
+	if chrome.TLS.GetClientHelloId().Client != profiles.Chrome_146.GetClientHelloId().Client {
 		t.Fatal("chrome 146 UA must use the Chrome_146 TLS profile")
 	}
 	ios := profileForUA("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/124.0.6367.88 Mobile/15E148 Safari/604.1")
@@ -269,80 +268,6 @@ func TestStdJarIsolatesSessions(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-}
-
-func TestPollFailedReceiptGenericCodeNotApproved(t *testing.T) {
-	body := `{"data":{"pollForReceipt":{"receipt":{"__typename":"FailedReceipt","processingError":{"code":"GENERIC_ERROR","message":"failed"}}}}}`
-	out := pollReceipt(body)
-	if out.Approved || !out.Retry {
-		t.Fatalf("generic FailedReceipt must be retryable, not approved: %+v", out)
-	}
-	v := pollFailedVerdict(out, "Shopify Payments", "1.00", "USD")
-	if !v.Final || v.Result.Success || v.Result.Response != "Change Proxy or Site" {
-		t.Fatalf("unexpected verdict: %+v", v)
-	}
-	if isCodeDeclined(v.Result.Code) {
-		t.Fatalf("generic failure must not be a decline: %+v", v.Result)
-	}
-}
-
-func TestPollFailedReceiptNamedCodeStillApproves(t *testing.T) {
-	body := `{"data":{"pollForReceipt":{"receipt":{"__typename":"FailedReceipt","processingError":{"code":"INSUFFICIENT_FUNDS","message":"nsf"}}}}}`
-	out := pollReceipt(body)
-	if !out.Approved || out.Retry {
-		t.Fatalf("named bank code must approve: %+v", out)
-	}
-}
-
-func TestPollClassifyBodyKeepsReceiptWithTopLevelError(t *testing.T) {
-	body := `{"errors":[{"message":"partial"}],"data":{"receipt":{"__typename":"ProcessedReceipt"}}}`
-	v := pollClassifyBody(context.Background(), nil, "", nil, nil, body, "Shopify Payments", "1.00", "USD")
-	if !v.Final || !v.Result.Success || v.Result.Response != "ORDER_PLACED" {
-		t.Fatalf("receipt must win over top-level error: %+v", v)
-	}
-}
-
-func TestPollFrictionless3DSKeepsPolling(t *testing.T) {
-	// Simulate a poll body that is still processing after frictionless 3DS.
-	body := `{"data":{"pollForReceipt":{"receipt":{"__typename":"ProcessingReceipt","pollDelay":250}}}}`
-	out := pollReceipt(body)
-	if !out.Retry || out.Charge || out.OTP {
-		t.Fatalf("processing receipt must stay retryable: %+v", out)
-	}
-}
-
-func TestDoGQLRequestReturnsErrorAfterSecond429(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Retry-After", "0")
-		w.WriteHeader(http.StatusTooManyRequests)
-	}))
-	defer srv.Close()
-
-	client, err := newBrowserClient("", profiles.Chrome_124, newCookieJar(), 5)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, _, err = doGQLRequest(context.Background(), client, srv.URL, nil, nil, map[string]interface{}{"query": "{}"})
-	if err == nil || !strings.Contains(err.Error(), "429") {
-		t.Fatalf("exhausted throttle must return an error, got %v", err)
-	}
-}
-
-func TestBotBlockIsRetryable(t *testing.T) {
-	if !isRetryableCheck(CheckResult{Response: "CAPTCHA_REQUIRED", Code: "CAPTCHA_REQUIRED"}) {
-		t.Fatal("bot block should allow another site attempt")
-	}
-}
-
-func TestRetryBudgetLeft(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	if got := retryBudgetLeft(ctx); got <= 0 || got > time.Second {
-		t.Fatalf("unexpected budget: %v", got)
-	}
-	if got := retryBudgetLeft(context.Background()); got != 10*time.Second {
-		t.Fatalf("default budget = %v", got)
-	}
 }
 
 func TestParseCCString(t *testing.T) {

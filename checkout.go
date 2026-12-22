@@ -11,7 +11,7 @@ import (
 const (
 	// pollMaxAttempts is the number of PollForReceipt attempts.
 	// Python parity: shp.py 6445 (for poll_n in range(1, 9)).
-	pollMaxAttempts = 12
+	pollMaxAttempts = 8
 
 	// pollWallClockLimit caps the total time spent polling one receipt.
 	// Python parity: shp.py 6448 (60s guard -> STATUS_RETRY).
@@ -251,15 +251,9 @@ func pollReceipt(body string) pollOutcome {
 		case isCodeBotDetect(out.Code):
 			out.BotBlock = true
 		default:
-			// Only a named, non-generic code proves the bank answered.
-			// Missing/generic codes are infrastructure/unlabelled failures:
-			// keep them retryable instead of reporting a fake approval with
-			// Response CARD_DECLINED.
-			if c := normalizeStatusCode(out.Code); c == "" || genericCodes[c] {
-				out.Retry = true
-			} else {
-				out.Approved = true
-			}
+			// The bank answered and rejected the payment for a reason the
+			// seller did not name: the card is live.
+			out.Approved = true
 		}
 		return out
 

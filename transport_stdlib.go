@@ -41,10 +41,7 @@ func newBrowserClient(proxyURL string, _ profiles.ClientProfile, jar cookieJar, 
 	if cfg.TLSInsecure {
 		tr.TLSClientConfig = &utls.Config{InsecureSkipVerify: true} // #nosec G402 -- opt-in via SHOPMOD_TLS_INSECURE
 	}
-	std, ok := jar.(*stdJar)
-	if !ok || std == nil {
-		std = newStdJar()
-	}
+	std := newStdJar()
 	c := &fhttp.Client{
 		Transport: tr,
 		Jar:       std,

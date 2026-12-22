@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	fhttp "github.com/bogdanfinn/fhttp"
 	"github.com/bogdanfinn/tls-client/profiles"
 	"io"
@@ -252,9 +251,6 @@ func doGQLRequest(ctx context.Context, client browserClient, gqlURL string, para
 			return sc, txt, ctx.Err()
 		}
 		sc, txt, _, err = doOnce()
-		if err == nil && (sc == 429 || sc == 503) {
-			return sc, txt, fmt.Errorf("HTTP %d", sc)
-		}
 	}
 	return sc, txt, err
 }
